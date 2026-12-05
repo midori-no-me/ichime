@@ -3,25 +3,16 @@ import Foundation
 import ObservableDefaults
 
 struct CurrentUser: Codable, Sendable {
-  // MARK: Nested Types
-
-  private enum CodingKeys: String, CodingKey {
-    case id
-    case name
-    case isPremium
-    case premiumUntil
-  }
-
   // MARK: Properties
 
   let id: Int
   let name: String
-  let isPremium: Bool?
+  let isPremium: Bool
   let premiumUntil: Date?
 
   // MARK: Lifecycle
 
-  init(id: Int, name: String, isPremium: Bool?, premiumUntil: Date?) {
+  init(id: Int, name: String, isPremium: Bool, premiumUntil: Date?) {
     self.id = id
     self.name = name
     self.isPremium = isPremium
@@ -33,12 +24,26 @@ struct CurrentUser: Codable, Sendable {
   // MARK: Nested Types
 
   struct Entry: Codable {
-    let tokenDigest: String
     let user: CurrentUser
+    let tokenDigest: String
   }
 
   // MARK: Properties
 
-  @DefaultsKey(userDefaultsKey: "anime365CurrentUser")
-  var entry: Entry? = nil
+  @DefaultsKey(userDefaultsKey: "currentUser")
+  private var entry: Entry? = nil
+
+  // MARK: Functions
+
+  func get() -> Entry? {
+    self.entry
+  }
+
+  func update(entry: Entry) {
+    self.entry = entry
+  }
+
+  func delete() {
+    self.entry = nil
+  }
 }

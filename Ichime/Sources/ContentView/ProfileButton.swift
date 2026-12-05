@@ -28,16 +28,17 @@ struct ProfileButton: View {
   // MARK: Content Properties
 
   var body: some View {
-    let name = self.authSession.currentUser?.name
+    let currentUser = self.authSession.currentUser
+    let name = currentUser?.name
 
     Menu {
       Button {
-        self.sheet = self.authSession.state == .signedOut ? .signIn : .profile
+        self.sheet = currentUser == nil ? .signIn : .profile
       } label: {
         if let name, !name.isEmpty {
           Text(verbatim: name)
         }
-        else if self.authSession.state == .signedOut {
+        else if currentUser == nil {
           Text("Войти")
         }
         else {
@@ -71,11 +72,10 @@ struct ProfileButton: View {
           )
         case .profile:
           ProfileSheet(
+            anime365BaseURLRepository: self.anime365BaseURLRepository,
+            hentai365BaseURLRepository: self.hentai365BaseURLRepository,
             authSession: self.authSession,
-            baseURL: self.selectedWebsite.baseURL(
-              anime365: self.anime365BaseURLRepository,
-              hentai365: self.hentai365BaseURLRepository,
-            ),
+            website: self.selectedWebsite,
           )
         case .settings:
           SettingsView(

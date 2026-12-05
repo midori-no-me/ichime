@@ -59,13 +59,6 @@ extension AuthSession {
 }
 
 private struct WebsiteContentView: View {
-  // MARK: Nested Types
-
-  private struct AuthRefresh: Equatable {
-    let baseURL: URL
-    let state: AuthSession.State
-  }
-
   // MARK: SwiftUI Properties
 
   @AppStorage("lastSelectedWebsite") private var selectedWebsite: Website = .anime365
@@ -83,7 +76,7 @@ private struct WebsiteContentView: View {
       anime365: self.anime365BaseURLRepository,
       hentai365: self.hentai365BaseURLRepository,
     )
-    let refresh = AuthRefresh(baseURL: baseURL, state: self.authSession.state)
+
     Group {
       switch self.selectedWebsite {
       case .anime365:
@@ -102,16 +95,8 @@ private struct WebsiteContentView: View {
         )
       }
     }
-    .task(id: refresh) {
-      guard !Task.isCancelled else { return }
-      switch refresh.state {
-      case .restoring:
-        self.authSession.restore()
-      case .signedIn:
-        try? await self.authSession.refresh(baseURL: refresh.baseURL)
-      case .signedOut, .unavailable:
-        break
-      }
+    .task(id: baseURL) {
+      try? await self.authSession.refresh(baseURL: baseURL)
     }
   }
 }

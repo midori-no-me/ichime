@@ -6,7 +6,7 @@ struct SignInSheet: View {
   @Environment(\.dismiss) private var dismiss
   @State private var email = ""
   @State private var password = ""
-  @State private var signInError: IssueAccessTokenError?
+  @State private var signInError: Error?
 
   // MARK: Properties
 
@@ -74,13 +74,9 @@ struct SignInSheet: View {
     }
     .navigationTitle("Вход")
     .navigationBarTitleDisplayMode(.inline)
-    .alert(error: self.$signInError) { _ in
+    .alert(error: self.$signInError) {
       Button(role: .close) {
         self.signInError = nil
-      }
-    } message: { error in
-      if let reason = error.failureReason {
-        Text(reason)
       }
     }
     .toolbar {
@@ -101,14 +97,14 @@ struct SignInSheet: View {
 
           Task {
             do {
-              try await self.authSession.signIn(email: email, password: password, baseURL: baseURL)
+              try await self.authSession.signIn(baseURL: baseURL, email: email, password: password)
 
               if case .signedIn = self.authSession.state {
                 self.dismiss()
               }
             }
             catch {
-              self.signInError = error as? IssueAccessTokenError ?? .unexpected(underlyingError: error)
+              self.signInError = error
             }
           }
         }

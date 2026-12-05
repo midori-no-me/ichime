@@ -30,6 +30,7 @@ enum IssueAccessTokenError: LocalizedError {
 }
 
 enum GetCurrentUserError: LocalizedError {
+  case identifiedAsGuest
   case unexpectedSiteError(code: Int, message: String)
   case unexpectedSiteStatusCode(statusCode: Int)
   case unexpected(underlyingError: (any Error)? = nil)
@@ -38,6 +39,7 @@ enum GetCurrentUserError: LocalizedError {
 
   var errorDescription: String? {
     switch self {
+    case .identifiedAsGuest: String(localized: "Ошибка получения информации о пользователе.")
     case .unexpectedSiteError: String(localized: "Неизвестная ошибка сайта.")
     case .unexpectedSiteStatusCode: String(localized: "Неожиданный ответ от сайта.")
     case .unexpected: String(localized: "Неизвестная ошибка.")
@@ -46,6 +48,7 @@ enum GetCurrentUserError: LocalizedError {
 
   var failureReason: String? {
     switch self {
+    case .identifiedAsGuest: String(localized: "Несмотря на успешную аутентификацию, сайт идентифицирует пользователя как гостя.")
     case .unexpectedSiteError(let code, let message): String(localized: "Ошибка API \(code): \(message)")
     case .unexpectedSiteStatusCode(let statusCode): String(localized: "Статус-код \(statusCode)")
     case .unexpected(let underlyingError): String(describing: underlyingError)
@@ -96,7 +99,7 @@ struct Anime365AuthAPI: Sendable {
 
   // MARK: Functions
 
-  func issueAccessToken(email: String, password: String, baseURL: URL) async throws(IssueAccessTokenError) -> String {
+  func issueAccessToken(baseURL: URL, email: String, password: String) async throws(IssueAccessTokenError) -> String {
     let client = Client.anime365(baseURL: baseURL, transport: self.transport)
 
     do {
@@ -128,7 +131,7 @@ struct Anime365AuthAPI: Sendable {
     }
   }
 
-  func getCurrentUser(accessToken: String, baseURL: URL) async throws(GetCurrentUserError) -> CurrentUser? {
+  func getCurrentUser(baseURL: URL, accessToken: String) async throws(GetCurrentUserError) -> CurrentUser {
     let client = Client.anime365(baseURL: baseURL, transport: self.transport)
 
     do {
@@ -136,7 +139,9 @@ struct Anime365AuthAPI: Sendable {
       case .ok(let payload):
         let user = try payload.body.json.data
 
-        guard user.isLogined else { return nil }
+        guard user.isLogined else {
+          throw GetCurrentUserError.identifiedAsGuest
+        }
 
         return CurrentUser(
           id: user.id,

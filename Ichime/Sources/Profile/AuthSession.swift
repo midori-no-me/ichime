@@ -5,188 +5,142 @@ import Observation
 @Observable @MainActor final class AuthSession {
   // MARK: Nested Types
 
-  enum State: Equatable {
-    case restoring
-    case unavailable
+  enum State {
     case signedOut
-    case signedIn(UUID)
+    case signingIn
+    case signedIn(CurrentUser)
   }
 
   typealias PublishAuthChange = @MainActor (_ update: @MainActor () -> Void) -> Void
 
-  private struct ProfileRefresh {
-    let id: UUID
-    let baseURL: URL
-    let task: Task<Void, Error>
-  }
-
-  private struct Credential {
+  private final class APICredentials {
     // MARK: Properties
 
-    let id = UUID()
-    let token: String
+    let accessToken: String
     let digest: String
 
     // MARK: Lifecycle
 
-    init(token: String) {
-      self.token = token
-      self.digest = Data(SHA256.hash(data: Data(token.utf8))).base64EncodedString()
+    init(accessToken: String) {
+      self.accessToken = accessToken
+      self.digest = Data(SHA256.hash(data: Data(accessToken.utf8))).base64EncodedString()
     }
   }
 
   // MARK: Properties
 
-  private(set) var state: State = .restoring
-  private(set) var isSigningIn = false
+  private(set) var state: State = .signedOut
 
   private let accessTokenKeychainRepository = AccessTokenKeychainRepository()
-  private let cache = CurrentUserCache()
+  private let currentUserCache = CurrentUserCache()
   private let api = Anime365AuthAPI()
   private let publishAuthChange: PublishAuthChange
-  @ObservationIgnored private var profileRefresh: ProfileRefresh?
-  private var credential: Credential?
+  private var apiCredentials: APICredentials?
 
   // MARK: Computed Properties
 
   var currentUser: CurrentUser? {
-    guard let credential = self.credential, let entry = self.cache.entry, entry.tokenDigest == credential.digest else {
-      return nil
-    }
+    guard case .signedIn(let user) = self.state else { return nil }
+    return user
+  }
 
-    return entry.user
+  var isSigningIn: Bool {
+    if case .signingIn = self.state { return true }
+    return false
   }
 
   // MARK: Lifecycle
 
   init(publishAuthChange: @escaping PublishAuthChange = { update in update() }) {
     self.publishAuthChange = publishAuthChange
+
+    self.restore()
   }
 
   // MARK: Functions
 
-  func restore() {
-    guard self.state == .restoring || self.state == .unavailable else {
-      return
-    }
-
-    do {
-      if let token = try self.accessTokenKeychainRepository.read() {
-        let credential = Credential(token: token)
-
-        self.credential = credential
-        self.state = .signedIn(credential.id)
-      }
-      else {
-        self.cache.entry = nil
-        self.state = .signedOut
-      }
-    }
-    catch {
-      self.state = .unavailable
-    }
-  }
-
-  func signIn(email: String, password: String, baseURL: URL) async throws {
-    guard self.state == .signedOut, !self.isSigningIn else {
-      return
-    }
+  func signIn(baseURL: URL, email: String, password: String) async throws {
+    guard case .signedOut = self.state else { return }
 
     self.publishAuthChange {
-      self.isSigningIn = true
+      self.state = .signingIn
     }
 
     defer {
-      self.publishAuthChange {
-        self.isSigningIn = false
+      if self.isSigningIn {
+        self.publishAuthChange {
+          self.state = .signedOut
+        }
       }
     }
 
-    let token = try await self.api.issueAccessToken(email: email, password: password, baseURL: baseURL)
+    let accessToken = try await self.api.issueAccessToken(
+      baseURL: baseURL,
+      email: email,
+      password: password,
+    )
 
-    try Task.checkCancellation()
+    let apiCredentials: APICredentials = .init(accessToken: accessToken)
 
-    try self.accessTokenKeychainRepository.save(token)
+    let currentUser = try await self.api.getCurrentUser(baseURL: baseURL, accessToken: accessToken)
 
-    let credential = Credential(token: token)
+    try self.accessTokenKeychainRepository.save(accessToken)
+    self.apiCredentials = apiCredentials
+    self.currentUserCache.update(entry: .init(user: currentUser, tokenDigest: apiCredentials.digest))
 
     self.publishAuthChange {
-      self.cache.entry = nil
-      self.credential = credential
-      self.state = .signedIn(credential.id)
+      self.state = .signedIn(currentUser)
     }
   }
 
   func refresh(baseURL: URL) async throws {
-    try Task.checkCancellation()
-    guard let credential = self.credential else {
+    guard let credentials = self.apiCredentials, !self.isSigningIn else { return }
+
+    let currentUser: CurrentUser?
+    do {
+      currentUser = try await self.api.getCurrentUser(
+        baseURL: baseURL,
+        accessToken: credentials.accessToken,
+      )
+    }
+    catch .identifiedAsGuest {
+      currentUser = nil
+    }
+
+    guard self.apiCredentials === credentials, !self.isSigningIn, !Task.isCancelled else { return }
+    guard let currentUser else {
+      self.signOut()
       return
     }
 
-    if let refresh = self.profileRefresh, refresh.baseURL == baseURL {
-      try await refresh.task.value
-
-      return
-    }
-
-    self.profileRefresh?.task.cancel()
-
-    let refreshID = UUID()
-    let refreshTask = Task {
-      defer {
-        if self.profileRefresh?.id == refreshID {
-          self.profileRefresh = nil
-        }
-      }
-
-      let user = try await self.api.getCurrentUser(accessToken: credential.token, baseURL: baseURL)
-
-      try Task.checkCancellation()
-
-      guard self.credential?.id == credential.id else {
-        return
-      }
-
-      if let user {
-        let entry = CurrentUserCache.Entry(tokenDigest: credential.digest, user: user)
-
-        if self.currentUser == nil {
-          self.publishAuthChange {
-            self.cache.entry = entry
-          }
-        }
-        else {
-          self.cache.entry = entry
-        }
-      }
-      else {
-        do {
-          try self.signOut()
-        }
-        catch {
-          self.publishAuthChange {
-            self.cache.entry = nil
-          }
-          throw error
-        }
-      }
-    }
-
-    self.profileRefresh = ProfileRefresh(id: refreshID, baseURL: baseURL, task: refreshTask)
-
-    try await refreshTask.value
-  }
-
-  func signOut() throws {
-    try self.accessTokenKeychainRepository.delete()
-
-    self.profileRefresh?.task.cancel()
-    self.profileRefresh = nil
+    self.currentUserCache.update(entry: .init(user: currentUser, tokenDigest: credentials.digest))
 
     self.publishAuthChange {
-      self.credential = nil
-      self.cache.entry = nil
+      self.state = .signedIn(currentUser)
+    }
+  }
+
+  func signOut() {
+    self.publishAuthChange {
       self.state = .signedOut
     }
+
+    self.currentUserCache.delete()
+    try? self.accessTokenKeychainRepository.delete()
+    self.apiCredentials = nil
+  }
+
+  private func restore() {
+    guard let accessToken = try? self.accessTokenKeychainRepository.read(),
+      let entry = self.currentUserCache.get()
+    else {
+      return
+    }
+
+    let credentials = APICredentials(accessToken: accessToken)
+    guard entry.tokenDigest == credentials.digest else { return }
+
+    self.apiCredentials = credentials
+    self.state = .signedIn(entry.user)
   }
 }
