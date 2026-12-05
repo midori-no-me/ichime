@@ -43,7 +43,7 @@ struct SettingsView: View {
           Anime365BaseURLView(repository: self.anime365BaseURLRepository)
         } label: {
           HStack {
-            Text("Anime 365")
+            Text(verbatim: "Anime 365")
 
             Spacer()
 
@@ -56,7 +56,7 @@ struct SettingsView: View {
           Hentai365BaseURLView(repository: self.hentai365BaseURLRepository)
         } label: {
           HStack {
-            Text("Hentai 365")
+            Text(verbatim: "Hentai 365")
 
             Spacer()
 
@@ -70,7 +70,7 @@ struct SettingsView: View {
       } header: {
         Text("О приложении")
       } footer: {
-        Text("\(self.appName) \(self.appVersion) (\(self.appBuild)) \(self.isDebugBuild ? "Debug" : "")")
+        Text(verbatim: "\(self.appName) \(self.appVersion) (\(self.appBuild)) \(self.isDebugBuild ? "Debug" : "")")
       }
     }
     .navigationTitle("Настройки")

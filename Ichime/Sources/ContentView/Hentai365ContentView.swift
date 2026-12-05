@@ -34,8 +34,8 @@ struct Hentai365ContentView: View {
               )
             }
           }
-          .navigationTitle("Hentai 365")
-          .navigationSubtitle(hentai365BaseURLRepository.baseURL.host() ?? "")
+          .navigationTitle(.init(verbatim: "Hentai 365"))
+          .navigationSubtitle(.init(verbatim: hentai365BaseURLRepository.baseURL.host() ?? ""))
         }
       }
 

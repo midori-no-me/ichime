@@ -37,8 +37,8 @@ struct Anime365ContentView: View {
               )
             }
           }
-          .navigationTitle("Anime 365")
-          .navigationSubtitle(anime365BaseURLRepository.baseURL.host() ?? "")
+          .navigationTitle(.init(verbatim: "Anime 365"))
+          .navigationSubtitle(.init(verbatim: anime365BaseURLRepository.baseURL.host() ?? ""))
         }
       }
 
