@@ -1,5 +1,6 @@
 import Anime365APIClient
 import Foundation
+import OpenAPIRuntime
 import OpenAPIURLSession
 
 enum IssueAccessTokenError: LocalizedError {
@@ -13,7 +14,7 @@ enum IssueAccessTokenError: LocalizedError {
   var errorDescription: String? {
     switch self {
     case .credentialsRejected: String(localized: "Неверные почта или пароль.")
-    case .unexpectedSiteError: String(localized: "Неизвестная ошибка сайта.")
+    case .unexpectedSiteError: String(localized: "Неожиданный ответ от сайта.")
     case .unexpectedSiteStatusCode: String(localized: "Неожиданный ответ от сайта.")
     case .unexpected: String(localized: "Неизвестная ошибка.")
     }
@@ -22,8 +23,8 @@ enum IssueAccessTokenError: LocalizedError {
   var failureReason: String? {
     switch self {
     case .unexpectedSiteError(let code, let message): String(localized: "Ошибка API \(code): \(message)")
-    case .unexpectedSiteStatusCode(let statusCode): String(localized: "Статус-код \(statusCode)")
-    case .unexpected(let underlyingError): String(describing: underlyingError)
+    case .unexpectedSiteStatusCode(let statusCode): String(localized: "Статус-код \(statusCode).")
+    case .unexpected(let underlyingError): underlyingError?.localizedDescription
     default: nil
     }
   }
@@ -40,7 +41,7 @@ enum GetCurrentUserError: LocalizedError {
   var errorDescription: String? {
     switch self {
     case .identifiedAsGuest: String(localized: "Ошибка получения информации о пользователе.")
-    case .unexpectedSiteError: String(localized: "Неизвестная ошибка сайта.")
+    case .unexpectedSiteError: String(localized: "Неожиданный ответ от сайта.")
     case .unexpectedSiteStatusCode: String(localized: "Неожиданный ответ от сайта.")
     case .unexpected: String(localized: "Неизвестная ошибка.")
     }
@@ -50,8 +51,8 @@ enum GetCurrentUserError: LocalizedError {
     switch self {
     case .identifiedAsGuest: String(localized: "Несмотря на успешную аутентификацию, сайт идентифицирует пользователя как гостя.")
     case .unexpectedSiteError(let code, let message): String(localized: "Ошибка API \(code): \(message)")
-    case .unexpectedSiteStatusCode(let statusCode): String(localized: "Статус-код \(statusCode)")
-    case .unexpected(let underlyingError): String(describing: underlyingError)
+    case .unexpectedSiteStatusCode(let statusCode): String(localized: "Статус-код \(statusCode).")
+    case .unexpected(let underlyingError): underlyingError?.localizedDescription
     }
   }
 }
@@ -127,7 +128,7 @@ struct Anime365AuthAPI: Sendable {
       throw error
     }
     catch {
-      throw .unexpected(underlyingError: error)
+      throw .unexpected(underlyingError: (error as? ClientError)?.underlyingError ?? error)
     }
   }
 
@@ -158,7 +159,7 @@ struct Anime365AuthAPI: Sendable {
       throw error
     }
     catch {
-      throw .unexpected(underlyingError: error)
+      throw .unexpected(underlyingError: (error as? ClientError)?.underlyingError ?? error)
     }
   }
 }

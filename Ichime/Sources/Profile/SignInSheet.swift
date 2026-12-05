@@ -73,9 +73,13 @@ struct SignInSheet: View {
     }
     .navigationTitle("Вход")
     .navigationBarTitleDisplayMode(.inline)
-    .alert(error: self.$signInError) {
+    .alert(error: self.$signInError) { _ in
       Button(role: .close) {
         self.signInError = nil
+      }
+    } message: { error in
+      if let reason = (error as? any LocalizedError)?.failureReason {
+        Text(reason)
       }
     }
     .toolbar {
@@ -103,7 +107,9 @@ struct SignInSheet: View {
               }
             }
             catch {
-              if let issueError = error as? IssueAccessTokenError, case .credentialsRejected = issueError, self.password == password {
+              if let issueError = error as? IssueAccessTokenError, case .credentialsRejected = issueError,
+                self.password == password
+              {
                 self.password = ""
               }
 
