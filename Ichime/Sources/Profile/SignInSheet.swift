@@ -37,7 +37,6 @@ struct SignInSheet: View {
       } footer: {
         Text("Вход через социальные сети не поддерживается. Необходимо установить пароль на сайте.")
       }
-      .disabled(self.authSession.isSigningIn)
 
       Section {
         switch self.website {
@@ -104,10 +103,15 @@ struct SignInSheet: View {
               }
             }
             catch {
+              if let issueError = error as? IssueAccessTokenError, case .credentialsRejected = issueError, self.password == password {
+                self.password = ""
+              }
+
               self.signInError = error
             }
           }
         }
+        .buttonStyle(.borderedProminent)
         .disabled(self.trimmedEmail.isEmpty || self.password.isEmpty || self.authSession.isSigningIn)
       }
     }
