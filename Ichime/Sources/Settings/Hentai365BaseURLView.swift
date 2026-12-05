@@ -6,6 +6,10 @@ struct Hentai365BaseURLView: View {
 
   let repository: Hentai365BaseURLRepository
 
+  private let knownMirrors: [String] = [
+    "https://hentai365.org",
+  ]
+
   private var parsedBaseURL: Result<URL, Error> {
     Result {
       let url = try URL(self.baseURLText.trimmingCharacters(in: .whitespacesAndNewlines), strategy: .url)
@@ -55,6 +59,18 @@ struct Hentai365BaseURLView: View {
         }
       } footer: {
         Text("Укажите в формате `https://hentai365.org`.")
+      }
+
+      Section("Известные зеркала сайта") {
+        ForEach(self.knownMirrors.sorted(), id: \.self) { mirrorURL in
+          Button(action: {
+            withAnimation {
+              self.baseURLText = mirrorURL
+            }
+          }) {
+            Text(verbatim: mirrorURL)
+          }
+        }
       }
     }
     .navigationTitle("Адрес Hentai 365")

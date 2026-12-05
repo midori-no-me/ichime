@@ -104,10 +104,11 @@ import Observation
       )
     }
     catch .identifiedAsGuest {
-      currentUser = nil
+      self.signOut()
+      return
     }
 
-    guard self.apiCredentials === credentials, !self.isSigningIn, !Task.isCancelled else { return }
+    guard self.apiCredentials === credentials, !self.isSigningIn else { return }
     guard let currentUser else {
       self.signOut()
       return

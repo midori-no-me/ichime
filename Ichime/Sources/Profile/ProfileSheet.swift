@@ -22,7 +22,7 @@ struct ProfileSheet: View {
     return .init("Профиль")
   }
 
-  private func premiumValue(currentUser: CurrentUser) -> String {
+  private func premiumDescription(currentUser: CurrentUser) -> String {
     if currentUser.isPremium, let premiumUntil = currentUser.premiumUntil {
       .init(localized: "до \(premiumUntil.formatted())")
     } else {
@@ -40,22 +40,26 @@ struct ProfileSheet: View {
 
               Spacer()
 
-              Text(verbatim: premiumValue(currentUser: currentUser))
+              Text(verbatim: premiumDescription(currentUser: currentUser))
                 .foregroundStyle(.secondary)
             }
           }
 
           Section {
             Button("Выйти", role: .destructive) {
-              self.authSession.signOut()
-
               self.dismiss()
+
+              self.authSession.signOut()
             }
           }
+        }
+        .refreshable {
+          try? await self.authSession.refresh(baseURL: self.website.baseURL(anime365: self.anime365BaseURLRepository, hentai365: self.hentai365BaseURLRepository))
         }
       }
     }
     .navigationTitle(self.navigationTitle)
+    .toolbarTitleDisplayMode(.large)
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
       ToolbarItem(placement: .cancellationAction) {
