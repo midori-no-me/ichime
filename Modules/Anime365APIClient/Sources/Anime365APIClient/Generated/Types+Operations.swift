@@ -69,12 +69,12 @@ public enum Operations {
                     /// - Remark: Generated from `#/paths/me/GET/responses/200/content/json`.
                     public struct JsonPayload: Codable, Hashable, Sendable {
                         /// - Remark: Generated from `#/paths/me/GET/responses/200/content/json/data`.
-                        public var data: Components.Schemas.User?
+                        public var data: Components.Schemas.User
                         /// Creates a new `JsonPayload`.
                         ///
                         /// - Parameters:
                         ///   - data:
-                        public init(data: Components.Schemas.User? = nil) {
+                        public init(data: Components.Schemas.User) {
                             self.data = data
                         }
                         public enum CodingKeys: String, CodingKey {
@@ -106,8 +106,6 @@ public enum Operations {
                     self.body = body
                 }
             }
-            /// Текущий пользователь.
-            ///
             /// - Remark: Generated from `#/paths//me/get(getMe)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
@@ -229,49 +227,19 @@ public enum Operations {
                     /// - Remark: Generated from `#/paths/login/GET/responses/200/content/json`.
                     @frozen public enum JsonPayload: Codable, Hashable, Sendable {
                         /// - Remark: Generated from `#/paths/login/GET/responses/200/content/json/case1`.
-                        public struct Case1Payload: Codable, Hashable, Sendable {
-                            /// - Remark: Generated from `#/paths/login/GET/responses/200/content/json/case1/data`.
-                            public var data: Components.Schemas.AccessToken
-                            /// Creates a new `Case1Payload`.
-                            ///
-                            /// - Parameters:
-                            ///   - data:
-                            public init(data: Components.Schemas.AccessToken) {
-                                self.data = data
-                            }
-                            public enum CodingKeys: String, CodingKey {
-                                case data
-                            }
-                        }
-                        /// - Remark: Generated from `#/paths/login/GET/responses/200/content/json/case1`.
-                        case case1(Operations.Login.Output.Ok.Body.JsonPayload.Case1Payload)
+                        case AccessTokenResponse(Components.Schemas.AccessTokenResponse)
                         /// - Remark: Generated from `#/paths/login/GET/responses/200/content/json/case2`.
-                        public struct Case2Payload: Codable, Hashable, Sendable {
-                            /// - Remark: Generated from `#/paths/login/GET/responses/200/content/json/case2/error`.
-                            public var error: Components.Schemas._Error
-                            /// Creates a new `Case2Payload`.
-                            ///
-                            /// - Parameters:
-                            ///   - error:
-                            public init(error: Components.Schemas._Error) {
-                                self.error = error
-                            }
-                            public enum CodingKeys: String, CodingKey {
-                                case error
-                            }
-                        }
-                        /// - Remark: Generated from `#/paths/login/GET/responses/200/content/json/case2`.
-                        case case2(Operations.Login.Output.Ok.Body.JsonPayload.Case2Payload)
+                        case ErrorResponse(Components.Schemas.ErrorResponse)
                         public init(from decoder: any Swift.Decoder) throws {
                             var errors: [any Swift.Error] = []
                             do {
-                                self = .case1(try .init(from: decoder))
+                                self = .AccessTokenResponse(try .init(from: decoder))
                                 return
                             } catch {
                                 errors.append(error)
                             }
                             do {
-                                self = .case2(try .init(from: decoder))
+                                self = .ErrorResponse(try .init(from: decoder))
                                 return
                             } catch {
                                 errors.append(error)
@@ -284,9 +252,9 @@ public enum Operations {
                         }
                         public func encode(to encoder: any Swift.Encoder) throws {
                             switch self {
-                            case let .case1(value):
+                            case let .AccessTokenResponse(value):
                                 try value.encode(to: encoder)
-                            case let .case2(value):
+                            case let .ErrorResponse(value):
                                 try value.encode(to: encoder)
                             }
                         }

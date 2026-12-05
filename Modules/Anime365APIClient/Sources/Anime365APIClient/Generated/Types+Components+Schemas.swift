@@ -28,6 +28,21 @@ extension Components {
                 case accessToken = "access_token"
             }
         }
+        /// - Remark: Generated from `#/components/schemas/AccessTokenResponse`.
+        public struct AccessTokenResponse: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AccessTokenResponse/data`.
+            public var data: Components.Schemas.AccessToken
+            /// Creates a new `AccessTokenResponse`.
+            ///
+            /// - Parameters:
+            ///   - data:
+            public init(data: Components.Schemas.AccessToken) {
+                self.data = data
+            }
+            public enum CodingKeys: String, CodingKey {
+                case data
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/Error`.
         public struct _Error: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/Error/code`.
@@ -49,6 +64,21 @@ extension Components {
             public enum CodingKeys: String, CodingKey {
                 case code
                 case message
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ErrorResponse`.
+        public struct ErrorResponse: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ErrorResponse/error`.
+            public var error: Components.Schemas._Error
+            /// Creates a new `ErrorResponse`.
+            ///
+            /// - Parameters:
+            ///   - error:
+            public init(error: Components.Schemas._Error) {
+                self.error = error
+            }
+            public enum CodingKeys: String, CodingKey {
+                case error
             }
         }
         /// - Remark: Generated from `#/components/schemas/User`.

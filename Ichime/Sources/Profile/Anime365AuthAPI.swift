@@ -1,6 +1,5 @@
 import Anime365APIClient
 import Foundation
-import OpenAPIRuntime
 import OpenAPIURLSession
 
 enum IssueAccessTokenError: LocalizedError {
@@ -24,7 +23,7 @@ enum IssueAccessTokenError: LocalizedError {
     switch self {
     case .unexpectedSiteError(let code, let message): String(localized: "Ошибка API \(code): \(message)")
     case .unexpectedSiteStatusCode(let statusCode): String(localized: "Статус-код \(statusCode)")
-    case .unexpected(let underlyingError): authErrorDetails(underlyingError)
+    case .unexpected(let underlyingError): String(describing: underlyingError)
     default: nil
     }
   }
@@ -49,27 +48,13 @@ enum GetCurrentUserError: LocalizedError {
     switch self {
     case .unexpectedSiteError(let code, let message): String(localized: "Ошибка API \(code): \(message)")
     case .unexpectedSiteStatusCode(let statusCode): String(localized: "Статус-код \(statusCode)")
-    case .unexpected(let underlyingError): authErrorDetails(underlyingError)
+    case .unexpected(let underlyingError): String(describing: underlyingError)
     }
   }
 }
 
-private func authErrorDetails(_ error: (any Error)?) -> String? {
-  guard let error else { return nil }
-  let cause = (error as? ClientError)?.underlyingError ?? error
-  return cause.localizedDescription.replacingOccurrences(
-    of: #"([?&](?:email|password|access_token)=)[^&#\s]*"#,
-    with: "$1•••",
-    options: [.regularExpression, .caseInsensitive],
-  )
-}
-
 struct Anime365AuthAPI: Sendable {
   // MARK: Nested Types
-
-  private struct SiteErrorResponse: Decodable {
-    let error: Components.Schemas._Error
-  }
 
   private final class RedirectDelegate: NSObject, URLSessionTaskDelegate {
     func urlSession(
@@ -109,13 +94,6 @@ struct Anime365AuthAPI: Sendable {
     self.appID = appID
   }
 
-  // MARK: Static Functions
-
-  private static func decodeSiteError(_ body: HTTPBody?) async -> Components.Schemas._Error? {
-    guard let body, let data = try? await Data(collecting: body, upTo: 4096) else { return nil }
-    return try? JSONDecoder().decode(SiteErrorResponse.self, from: data).error
-  }
-
   // MARK: Functions
 
   func issueAccessToken(email: String, password: String, baseURL: URL) async throws(IssueAccessTokenError) -> String {
@@ -125,21 +103,20 @@ struct Anime365AuthAPI: Sendable {
       switch try await client.login(query: .init(app: self.appID, email: email, password: password)) {
       case .ok(let response):
         switch try response.body.json {
-        case .case1(let payload):
+        case .AccessTokenResponse(let payload):
           let token = payload.data.accessToken
-          guard !token.isEmpty else { throw IssueAccessTokenError.unexpected() }
+
           return token
-        case .case2(let payload):
+
+        case .ErrorResponse(let payload):
+          if payload.error.code == 403 {
+            throw IssueAccessTokenError.credentialsRejected
+          }
+
           throw IssueAccessTokenError.unexpectedSiteError(code: payload.error.code, message: payload.error.message)
         }
 
-      case .undocumented(let statusCode, let payload):
-        if let error = await Self.decodeSiteError(payload.body) {
-          throw IssueAccessTokenError.unexpectedSiteError(code: error.code, message: error.message)
-        }
-        if statusCode == 403 {
-          throw IssueAccessTokenError.credentialsRejected
-        }
+      case .undocumented(let statusCode, _):
         throw IssueAccessTokenError.unexpectedSiteStatusCode(statusCode: statusCode)
       }
     }
@@ -157,22 +134,18 @@ struct Anime365AuthAPI: Sendable {
     do {
       switch try await client.getMe(query: .init(accessToken: accessToken)) {
       case .ok(let payload):
-        guard let user = try payload.body.json.data else {
-          throw GetCurrentUserError.unexpected()
-        }
+        let user = try payload.body.json.data
 
         guard user.isLogined else { return nil }
+
         return CurrentUser(
           id: user.id,
-          name: user.name,
+          name: user.name.trimmingCharacters(in: .whitespacesAndNewlines),
           isPremium: user.isPremium,
-          premiumUntil: CurrentUser.parsePremiumUntil(user.premiumUntil),
+          premiumUntil: ApiDateDecoder.decode(user.premiumUntil),
         )
 
-      case .undocumented(let statusCode, let payload):
-        if let error = await Self.decodeSiteError(payload.body) {
-          throw GetCurrentUserError.unexpectedSiteError(code: error.code, message: error.message)
-        }
+      case .undocumented(let statusCode, _):
         throw GetCurrentUserError.unexpectedSiteStatusCode(statusCode: statusCode)
       }
     }

@@ -19,11 +19,11 @@ paths:
         - $ref: '#/components/parameters/accessToken'
       responses:
         '200':
-          description: Текущий пользователь.
           content:
             application/json:
               schema:
                 type: object
+                required: [data]
                 properties:
                   data: { $ref: '#/components/schemas/User' }
 
@@ -53,14 +53,8 @@ paths:
             application/json:
               schema:
                 oneOf:
-                  - type: object
-                    required: [data]
-                    properties:
-                      data: { $ref: '#/components/schemas/AccessToken' }
-                  - type: object
-                    required: [error]
-                    properties:
-                      error: { $ref: '#/components/schemas/Error' }
+                  - $ref: '#/components/schemas/AccessTokenResponse'
+                  - $ref: '#/components/schemas/ErrorResponse'
 
 components:
   parameters:
@@ -77,12 +71,24 @@ components:
       properties:
         access_token: { type: string }
 
+    AccessTokenResponse:
+      type: object
+      required: [data]
+      properties:
+        data: { $ref: '#/components/schemas/AccessToken' }
+
     Error:
       type: object
       required: [code, message]
       properties:
         code: { type: integer, example: 403 }
         message: { type: string, example: "Authorization required." }
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error: { $ref: '#/components/schemas/Error' }
 
     User:
       type: object
