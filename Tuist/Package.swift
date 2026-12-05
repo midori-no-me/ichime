@@ -1,28 +1,16 @@
-// swift-tools-version: 6.2
-
+// swift-tools-version: 6.4
 import PackageDescription
 
 #if TUIST
-  import ProjectDescription
+  import struct ProjectDescription.PackageSettings
 
-  let packageSettings: PackageSettings = .init(
-    productTypes: [
-      "Anime365Kit": .framework,
-      "AppdbFramework": .framework,
-      "Collections": .framework,
-      "ShikimoriApiClient": .framework,
-      "ThirdPartyVideoPlayer": .framework,
-    ]
-  )
+  let packageSettings: PackageSettings = .init(productTypes: [:])
 #endif
 
 let package = Package(
-  name: "Ichime",
+  name: "Inazuma",
   dependencies: [
-    .package(path: "../Packages/Anime365Kit"),
-    .package(path: "../Packages/ShikimoriApiClient"),
-    .package(path: "../Packages/ThirdPartyVideoPlayer"),
-    .package(url: "https://github.com/appdb-official/AppdbSDK.git", .upToNextMinor(from: "1.6.2")),
-    .package(url: "https://github.com/apple/swift-collections.git", .upToNextMinor(from: "1.6.0")),
-  ]
+    .package(url: "https://github.com/fatbobman/ObservableDefaults.git", .upToNextMinor(from: "1.8.10")),
+    .package(url: "https://github.com/apple/swift-collections.git", .upToNextMinor(from: "1.7.5")),
+  ],
 )

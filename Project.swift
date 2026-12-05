@@ -1,319 +1,99 @@
 import ProjectDescription
 
-let appVersion = Environment.appVersion.getString(default: "1.0.0")
-let buildVersion = Environment.buildNumber.getString(default: "1")
-let tvOSDeploymentTarget = "26.0"
-
 let developmentTeam = Environment.developmentTeam.getString(default: "")
-let forceAppGroups = Environment.forceAppGroups.getString(default: "").isEmpty ? "NO" : "YES"
 
-private func baseSettings() -> SettingsDictionary {
-  var baseSettings: SettingsDictionary = [
-    "CURRENT_PROJECT_VERSION": .string(buildVersion),
-    "ICHIME_FORCE_APP_GROUPS": .string(forceAppGroups),
-    "INFOPLIST_KEY_CFBundleDisplayName": "Ichime",
-    "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.entertainment",
-    "MARKETING_VERSION": .string(appVersion),
-    "SWIFT_STRICT_CONCURRENCY": "complete",
+private func ichimeSettings() -> SettingsDictionary {
+  var ichimeSettings: SettingsDictionary = [
+    "ENABLE_USER_SCRIPT_SANDBOXING": "NO",
     "SWIFT_VERSION": "6.0",
   ]
 
   if !developmentTeam.isEmpty {
-    baseSettings["DEVELOPMENT_TEAM"] = .string(developmentTeam)
+    ichimeSettings["DEVELOPMENT_TEAM"] = .string(developmentTeam)
   }
 
-  return baseSettings
+  return ichimeSettings
 }
 
-private func extensionSafeFrameworkSettings() -> Settings {
-  .settings(
-    base: [
-      "APPLICATION_EXTENSION_API_ONLY": "YES"
-    ]
-  )
-}
-
-let packageDependencies: [TargetDependency] = [
-  .external(name: "Anime365Kit"),
-  .external(name: "AppdbFramework"),
-  .external(name: "Collections"),
-  .external(name: "ShikimoriApiClient"),
-  .external(name: "ThirdPartyVideoPlayer"),
-]
-
-let domainDependencies: [TargetDependency] = [
-  .target(name: "IchimeCore"),
-  .target(name: "IchimePreferences"),
-  .target(name: "IchimeAnime365"),
-  .target(name: "IchimeShow"),
-  .target(name: "IchimeCalendar"),
-  .target(name: "IchimeCurrentlyWatching"),
-  .target(name: "IchimeEpisode"),
-  .target(name: "IchimeMoment"),
-  .target(name: "IchimeMyLists"),
-  .target(name: "IchimeProfile"),
-  .target(name: "IchimeVideoPlayer"),
-]
-
-let appGroupEntitlements: Entitlements = .dictionary([
-  "com.apple.security.application-groups": ["group.dev.midorinome.ichime.group"]
-])
-
-let project = Project(
+let project: Project = .init(
   name: "Ichime",
-  options: .options(
-    defaultKnownRegions: ["ru"],
-    developmentRegion: "ru",
-    textSettings: .textSettings(indentWidth: 2)
-  ),
-  settings: .settings(
-    base: baseSettings(),
-    configurations: [
-      .debug(name: .debug),
-      .release(name: .release),
-    ]
-  ),
+  options: .options(defaultKnownRegions: ["ru"], developmentRegion: "ru"),
   targets: [
     .target(
-      name: "IchimeCore",
-      destinations: .tvOS,
-      product: .framework,
-      bundleId: "dev.midorinome.ichime.core",
-      deploymentTargets: .tvOS(tvOSDeploymentTarget),
-      sources: ["Modules/IchimeCore/Sources/**"],
-      dependencies: [
-        .external(name: "AppdbFramework")
-      ],
-      settings: extensionSafeFrameworkSettings()
-    ),
-    .target(
-      name: "IchimePreferences",
-      destinations: .tvOS,
-      product: .framework,
-      bundleId: "dev.midorinome.ichime.preferences",
-      deploymentTargets: .tvOS(tvOSDeploymentTarget),
-      sources: ["Modules/IchimePreferences/Sources/**"],
-      dependencies: [
-        .external(name: "Collections")
-      ],
-      settings: extensionSafeFrameworkSettings()
-    ),
-    .target(
-      name: "IchimeAnime365",
-      destinations: .tvOS,
-      product: .framework,
-      bundleId: "dev.midorinome.ichime.anime365",
-      deploymentTargets: .tvOS(tvOSDeploymentTarget),
-      sources: ["Modules/IchimeAnime365/Sources/**"],
-      dependencies: [
-        .external(name: "Anime365Kit"),
-        .external(name: "Collections"),
-        .target(name: "IchimeCore"),
-      ],
-      settings: extensionSafeFrameworkSettings()
-    ),
-    .target(
-      name: "IchimeShow",
-      destinations: .tvOS,
-      product: .framework,
-      bundleId: "dev.midorinome.ichime.show",
-      deploymentTargets: .tvOS(tvOSDeploymentTarget),
-      sources: ["Modules/IchimeShow/Sources/**"],
-      dependencies: [
-        .external(name: "Anime365Kit"),
-        .external(name: "Collections"),
-        .external(name: "ShikimoriApiClient"),
-        .target(name: "IchimeAnime365"),
-        .target(name: "IchimePreferences"),
-      ],
-      settings: extensionSafeFrameworkSettings()
-    ),
-    .target(
-      name: "IchimeCalendar",
-      destinations: .tvOS,
-      product: .framework,
-      bundleId: "dev.midorinome.ichime.calendar",
-      deploymentTargets: .tvOS(tvOSDeploymentTarget),
-      sources: ["Modules/IchimeCalendar/Sources/**"],
-      dependencies: [
-        .external(name: "Collections"),
-        .external(name: "ShikimoriApiClient"),
-        .target(name: "IchimeAnime365"),
-        .target(name: "IchimeShow"),
-      ],
-      settings: extensionSafeFrameworkSettings()
-    ),
-    .target(
-      name: "IchimeCurrentlyWatching",
-      destinations: .tvOS,
-      product: .framework,
-      bundleId: "dev.midorinome.ichime.currentlywatching",
-      deploymentTargets: .tvOS(tvOSDeploymentTarget),
-      sources: ["Modules/IchimeCurrentlyWatching/Sources/**"],
-      dependencies: [
-        .external(name: "Anime365Kit"),
-        .external(name: "Collections"),
-        .target(name: "IchimeAnime365"),
-        .target(name: "IchimeShow"),
-      ],
-      settings: extensionSafeFrameworkSettings()
-    ),
-    .target(
-      name: "IchimeEpisode",
-      destinations: .tvOS,
-      product: .staticFramework,
-      bundleId: "dev.midorinome.ichime.episode",
-      deploymentTargets: .tvOS(tvOSDeploymentTarget),
-      sources: ["Modules/IchimeEpisode/Sources/**"],
-      dependencies: [
-        .external(name: "Anime365Kit"),
-        .external(name: "Collections"),
-        .target(name: "IchimeAnime365"),
-        .target(name: "IchimePreferences"),
-        .target(name: "IchimeShow"),
-      ]
-    ),
-    .target(
-      name: "IchimeMoment",
-      destinations: .tvOS,
-      product: .staticFramework,
-      bundleId: "dev.midorinome.ichime.moment",
-      deploymentTargets: .tvOS(tvOSDeploymentTarget),
-      sources: ["Modules/IchimeMoment/Sources/**"],
-      dependencies: [
-        .external(name: "Anime365Kit"),
-        .external(name: "Collections"),
-        .target(name: "IchimeAnime365"),
-        .target(name: "IchimeShow"),
-      ]
-    ),
-    .target(
-      name: "IchimeMyLists",
-      destinations: .tvOS,
-      product: .staticFramework,
-      bundleId: "dev.midorinome.ichime.mylists",
-      deploymentTargets: .tvOS(tvOSDeploymentTarget),
-      sources: ["Modules/IchimeMyLists/Sources/**"],
-      dependencies: [
-        .external(name: "Anime365Kit"),
-        .external(name: "Collections"),
-        .target(name: "IchimeAnime365"),
-        .target(name: "IchimeShow"),
-      ]
-    ),
-    .target(
-      name: "IchimeProfile",
-      destinations: .tvOS,
-      product: .staticFramework,
-      bundleId: "dev.midorinome.ichime.profile",
-      deploymentTargets: .tvOS(tvOSDeploymentTarget),
-      sources: ["Modules/IchimeProfile/Sources/**"],
-      dependencies: [
-        .external(name: "Anime365Kit"),
-        .target(name: "IchimeAnime365"),
-        .target(name: "IchimeMyLists"),
-      ]
-    ),
-    .target(
-      name: "IchimeVideoPlayer",
-      destinations: .tvOS,
-      product: .staticFramework,
-      bundleId: "dev.midorinome.ichime.videoplayer",
-      deploymentTargets: .tvOS(tvOSDeploymentTarget),
-      sources: ["Modules/IchimeVideoPlayer/Sources/**"]
-    ),
-    .target(
       name: "Ichime",
-      destinations: .tvOS,
+      destinations: [.iPhone, .iPad],
       product: .app,
       bundleId: "dev.midorinome.ichime",
-      deploymentTargets: .tvOS(tvOSDeploymentTarget),
+      deploymentTargets: .multiplatform(iOS: "27.2"),
       infoPlist: .extendingDefault(with: [
-        "CFBundleShortVersionString": "$(MARKETING_VERSION)",
-        "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
-        "CFBundleURLTypes": [
-          [
-            "CFBundleURLSchemes": ["ichime"]
-          ]
-        ],
-        "LSApplicationQueriesSchemes": [
-          "infuse",
-          "vlc-x-callback",
-        ],
-        "ICHForceAppGroups": "$(ICHIME_FORCE_APP_GROUPS)",
-        "UIRequiredDeviceCapabilities": ["arm64"],
+        "UILaunchScreen": ["UIColorName": "", "UIImageName": ""],
+        "UIApplicationSceneManifest": ["UIApplicationSupportsMultipleScenes": false],
       ]),
-      sources: [
-        "Ichime/Sources/**"
+      resources: ["Resources/Settings.bundle"],
+      buildableFolders: ["Ichime/Sources", "Ichime/Resources"],
+      dependencies: [
+        .external(name: "Collections"),
+        .external(name: "ObservableDefaults"),
       ],
-      resources: [
-        "Ichime/Resources/AppIcon.icon",
-        "Ichime/Resources/Assets.xcassets",
-        "Ichime/Resources/Settings.bundle",
+      settings: .settings(base: ichimeSettings()),
+      additionalFiles: [
+        ".editorconfig",
+        ".env",
+        ".env.example",
+        ".gitignore",
+        ".periphery.yml",
+        ".swift-format",
+        ".swiftformat",
+        ".swiftlint.yml",
+        "AGENTS.md",
+        "Makefile",
+        "README.md",
       ],
-      entitlements: appGroupEntitlements,
-      dependencies: packageDependencies + domainDependencies + [
-        .target(name: "TopShelf")
-      ],
-      settings: .settings(
-        base: [
-          "ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES": """
-          "App Icon - Gawr Gura"
-          "App Icon - Hentai 365"
-          """
-        ]
-      )
     ),
     .target(
-      name: "TopShelf",
-      destinations: .tvOS,
-      product: .tvTopShelfExtension,
-      bundleId: "dev.midorinome.ichime.TopShelf",
-      deploymentTargets: .tvOS(tvOSDeploymentTarget),
-      infoPlist: .extendingDefault(with: [
-        "CFBundleDisplayName": "$(PRODUCT_NAME) TopShelf",
-        "CFBundleShortVersionString": "$(MARKETING_VERSION)",
-        "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
-        "ICHForceAppGroups": "$(ICHIME_FORCE_APP_GROUPS)",
-        "NSExtension": [
-          "NSExtensionPointIdentifier": "com.apple.tv-top-shelf",
-          "NSExtensionPrincipalClass": "$(PRODUCT_MODULE_NAME).ContentProvider",
-        ],
-        "UIRequiredDeviceCapabilities": ["arm64"],
+      name: "IchimeTests",
+      destinations: .iOS,
+      product: .unitTests,
+      bundleId: "dev.midorinome.ichime-tests",
+      infoPlist: .default,
+      buildableFolders: ["Ichime/Tests"],
+      dependencies: [.target(name: "Ichime")],
+    ),
+    .target(
+      name: "Periphery",
+      destinations: .macOS,
+      product: .framework,
+      bundleId: "",
+      sources: [],
+      scripts: [
+        .pre(
+          script: """
+            unset SWIFT_INSTALL_MODULE_FOR_DEPLOYMENT
+            unset TEST_FRAMEWORK_SEARCH_PATHS
+            unset TEST_LIBRARY_SEARCH_PATHS
+
+            if command -v periphery >/dev/null 2>&1; then
+              PERIPHERY=periphery
+            elif [ -x /opt/homebrew/bin/periphery ]; then
+              PERIPHERY=/opt/homebrew/bin/periphery
+            elif [ -x /usr/local/bin/periphery ]; then
+              PERIPHERY=/usr/local/bin/periphery
+            else
+              echo "warning: periphery not found, run 'brew install periphery'"
+              exit 0
+            fi
+
+            cd "$SRCROOT"
+            "$PERIPHERY" scan --format xcode -- -destination "generic/platform=iOS Simulator"
+            """,
+          name: "Periphery",
+          basedOnDependencyAnalysis: false,
+        )
+      ],
+      settings: .settings(base: [
+        "ENABLE_USER_SCRIPT_SANDBOXING": "NO",
+        "DEFINES_MODULE": "NO",
       ]),
-      sources: [
-        "TopShelf/Sources/**"
-      ],
-      entitlements: appGroupEntitlements,
-      dependencies: [
-        .external(name: "ShikimoriApiClient"),
-        .target(name: "IchimeAnime365"),
-        .target(name: "IchimeCalendar"),
-        .target(name: "IchimeCore"),
-        .target(name: "IchimeCurrentlyWatching"),
-      ],
-      settings: .settings(
-        base: [
-          "APPLICATION_EXTENSION_API_ONLY": "YES",
-          "LD_RUNPATH_SEARCH_PATHS": [
-            "$(inherited)",
-            "@executable_path/Frameworks",
-            "@executable_path/../../Frameworks",
-          ],
-        ]
-      )
     ),
   ],
-  additionalFiles: [
-    ".editorconfig",
-    ".env.example",
-    ".gitignore",
-    ".github/**",
-    ".periphery.yml",
-    ".swift-format",
-    ".swiftformat",
-    ".swiftlint.yml",
-    "Makefile",
-    "README.md",
-  ]
 )
