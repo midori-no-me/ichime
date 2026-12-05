@@ -22,7 +22,7 @@ struct Hentai365ContentView: View {
       Tab("Главная", systemImage: "house", value: .home) {
         NavigationStack {
           ScrollView(.vertical) {
-            Text("Главная")
+            Text("Hentai 365")
           }
           .toolbar {
             ToolbarItem {

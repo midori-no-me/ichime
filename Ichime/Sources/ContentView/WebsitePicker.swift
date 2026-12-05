@@ -6,7 +6,16 @@ struct WebsitePicker: View {
   // MARK: Content Properties
 
   var body: some View {
-    Picker("Сайт", selection: self.$selectedWebsite) {
+    let selection = Binding(
+      get: { self.selectedWebsite },
+      set: { website in
+        withAnimation {
+          self.selectedWebsite = website
+        }
+      },
+    )
+
+    Picker("Сайт", selection: selection) {
       ForEach(Website.allCases, id: \.self) { website in
         Text(website.title).tag(website)
       }

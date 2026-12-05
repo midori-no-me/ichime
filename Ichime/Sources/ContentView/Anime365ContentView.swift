@@ -24,7 +24,7 @@ struct Anime365ContentView: View {
       Tab("Главная", systemImage: "house", value: .home) {
         NavigationStack {
           ScrollView(.vertical) {
-            Text("Главная")
+            Text("Anime 365")
 
           }
           .toolbar {
