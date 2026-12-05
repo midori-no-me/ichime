@@ -34,6 +34,7 @@ let project: Project = .init(
       dependencies: [
         .external(name: "Anime365APIClient"),
         .external(name: "Collections"),
+        .external(name: "Keychain"),
         .external(name: "ObservableDefaults"),
         .external(name: "OpenAPIURLSession"),
       ],
