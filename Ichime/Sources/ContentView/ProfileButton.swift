@@ -1,37 +1,88 @@
 import SwiftUI
 
 struct ProfileButton: View {
+  // MARK: Nested Types
+
+  private enum Sheet: String, Identifiable {
+    case signIn
+    case profile
+    case settings
+
+    // MARK: Computed Properties
+
+    var id: Self { self }
+  }
+
+  // MARK: SwiftUI Properties
+
+  @State private var sheet: Sheet?
+
+  // MARK: Properties
+
   let anime365BaseURLRepository: Anime365BaseURLRepository
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
+  let authSession: AuthSession
 
   @Binding var selectedWebsite: Website
 
-  let name: String
-
-  @State private var showSettingsSheet = false
+  // MARK: Content Properties
 
   var body: some View {
+    let name = self.authSession.currentUser?.name
+
     Menu {
-      Button(action: {}) {
-        Text(verbatim: self.name)
+      Button {
+        self.sheet = self.authSession.state == .signedOut ? .signIn : .profile
+      } label: {
+        if let name, !name.isEmpty {
+          Text(verbatim: name)
+        }
+        else if self.authSession.state == .signedOut {
+          Text("Войти")
+        }
+        else {
+          Text("Профиль")
+        }
       }
 
       WebsitePicker(selectedWebsite: self.$selectedWebsite)
         .pickerStyle(.inline)
 
       Button("Настройки") {
-        self.showSettingsSheet = true
+        self.sheet = .settings
       }
     } label: {
-      InitialsLabel(name: self.name)
+      if let name, !name.isEmpty {
+        InitialsLabel(name: name)
+      }
+      else {
+        Label("Профиль", systemImage: "person.crop.circle.badge.plus")
+      }
     }
-    .accessibilityLabel(Text(verbatim: self.name))
-    .sheet(isPresented: self.$showSettingsSheet) {
+    .sheet(item: self.$sheet) { sheet in
       NavigationStack {
-        SettingsView(
-          anime365BaseURLRepository: self.anime365BaseURLRepository,
-          hentai365BaseURLRepository: self.hentai365BaseURLRepository,
-        )
+        switch sheet {
+        case .signIn:
+          SignInSheet(
+            anime365BaseURLRepository: self.anime365BaseURLRepository,
+            hentai365BaseURLRepository: self.hentai365BaseURLRepository,
+            authSession: self.authSession,
+            website: self.selectedWebsite,
+          )
+        case .profile:
+          ProfileSheet(
+            authSession: self.authSession,
+            baseURL: self.selectedWebsite.baseURL(
+              anime365: self.anime365BaseURLRepository,
+              hentai365: self.hentai365BaseURLRepository,
+            ),
+          )
+        case .settings:
+          SettingsView(
+            anime365BaseURLRepository: self.anime365BaseURLRepository,
+            hentai365BaseURLRepository: self.hentai365BaseURLRepository,
+          )
+        }
       }
     }
   }

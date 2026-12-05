@@ -7,9 +7,9 @@ enum BaseURLValidationError: LocalizedError {
   var errorDescription: String? {
     switch self {
     case .unsupportedScheme:
-      "Адрес сайта должен начинаться с http:// или https://."
+        .init(localized: "Адрес сайта должен начинаться с http:// или https://.")
     case .missingHost:
-      "Укажите имя сайта после http:// или https://."
+        .init(localized: "Укажите имя сайта после http:// или https://.")
     }
   }
 }

@@ -8,6 +8,7 @@ struct Hentai365ContentView: View {
 
   let anime365BaseURLRepository: Anime365BaseURLRepository
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
+  let authSession: AuthSession
 
   // MARK: SwiftUI Properties
 
@@ -29,8 +30,8 @@ struct Hentai365ContentView: View {
               ProfileButton(
                 anime365BaseURLRepository: anime365BaseURLRepository,
                 hentai365BaseURLRepository: hentai365BaseURLRepository,
+                authSession: self.authSession,
                 selectedWebsite: self.$selectedWebsite,
-                name: "Pupa Lupa",
               )
             }
           }

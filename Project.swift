@@ -1,6 +1,7 @@
 import ProjectDescription
 
 let developmentTeam = Environment.developmentTeam.getString(default: "")
+let anime365AppID = Environment.anime365AppId.getString(default: "")
 
 private func ichimeSettings() -> SettingsDictionary {
   var ichimeSettings: SettingsDictionary = [
@@ -26,6 +27,7 @@ let project: Project = .init(
       bundleId: "dev.midorinome.ichime",
       deploymentTargets: .multiplatform(iOS: "27.2"),
       infoPlist: .extendingDefault(with: [
+        "Anime365AppID": .string(anime365AppID),
         "UILaunchScreen": ["UIColorName": "", "UIImageName": ""],
         "UIApplicationSceneManifest": ["UIApplicationSupportsMultipleScenes": false],
       ]),

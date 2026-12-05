@@ -13,29 +13,9 @@ public import Foundation
 extension Components {
     /// Types generated from the `#/components/parameters` section of the OpenAPI document.
     public enum Parameters {
-        /// Размер страницы (по умолчанию 50, максимум 1000).
+        /// Токен доступа.
         ///
-        /// - Remark: Generated from `#/components/parameters/limit`.
-        public typealias Limit = Swift.Int
-        /// Сколько записей пропустить (медленно для больших списков, см. afterId).
-        ///
-        /// - Remark: Generated from `#/components/parameters/offset`.
-        public typealias Offset = Swift.Int
-        /// Список нужных полей через запятую, чтобы уменьшить ответ.
-        ///
-        /// - Remark: Generated from `#/components/parameters/fields`.
-        public typealias Fields = Swift.String
-        /// Токен доступа (см. раздел "Авторизация").
-        ///
-        /// - Remark: Generated from `#/components/parameters/accessTokenQuery`.
-        public typealias AccessTokenQuery = Swift.String
-        /// Сколько записей вернуть.
-        ///
-        /// - Remark: Generated from `#/components/parameters/personalLimit`.
-        public typealias PersonalLimit = Swift.Int
-        /// Сколько записей пропустить.
-        ///
-        /// - Remark: Generated from `#/components/parameters/personalOffset`.
-        public typealias PersonalOffset = Swift.Int
+        /// - Remark: Generated from `#/components/parameters/accessToken`.
+        public typealias AccessToken = Swift.String
     }
 }
