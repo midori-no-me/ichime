@@ -32,6 +32,7 @@ let project: Project = .init(
       resources: ["Resources/Settings.bundle"],
       buildableFolders: ["Ichime/Sources", "Ichime/Resources"],
       dependencies: [
+        .external(name: "Anime365APIClient"),
         .external(name: "Collections"),
         .external(name: "ObservableDefaults"),
       ],

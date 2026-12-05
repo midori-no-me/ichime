@@ -1,0 +1,9 @@
+generate:
+  - types
+  - client
+accessModifier: public
+namingStrategy: idiomatic
+additionalFileComments:
+  - swift-format-ignore-file
+  - swiftformat:disable all
+  - swiftlint:disable all

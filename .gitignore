@@ -66,8 +66,8 @@ DerivedData/
 graph.dot
 Derived/
 
-### Tuist managed dependencies ###
-Tuist/.build
+### Swift package build artifacts ###
+.build/
 
 ### dotenv
 /.env
