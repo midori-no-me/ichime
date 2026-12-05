@@ -35,6 +35,7 @@ let project: Project = .init(
         .external(name: "Anime365APIClient"),
         .external(name: "Collections"),
         .external(name: "ObservableDefaults"),
+        .external(name: "OpenAPIURLSession"),
       ],
       settings: .settings(base: ichimeSettings()),
       additionalFiles: [

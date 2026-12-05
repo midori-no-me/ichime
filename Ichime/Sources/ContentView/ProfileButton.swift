@@ -1,8 +1,14 @@
 import SwiftUI
 
 struct ProfileButton: View {
-  let name: String
+  let anime365BaseURLRepository: Anime365BaseURLRepository
+  let hentai365BaseURLRepository: Hentai365BaseURLRepository
+
   @Binding var selectedWebsite: Website
+
+  let name: String
+
+  @State private var showSettingsSheet = false
 
   var body: some View {
     Menu {
@@ -10,37 +16,23 @@ struct ProfileButton: View {
         Text(verbatim: self.name)
       }
 
-      Picker("Сайт", selection: self.$selectedWebsite) {
-        ForEach(Website.allCases, id: \.self) { website in
-          Text(website.title).tag(website)
-        }
-      }
-      .pickerStyle(.inline)
+      WebsitePicker(selectedWebsite: self.$selectedWebsite)
+        .pickerStyle(.inline)
 
       Button("Настройки") {
+        self.showSettingsSheet = true
       }
     } label: {
       InitialsLabel(name: self.name)
     }
     .accessibilityLabel(Text(verbatim: self.name))
-  }
-}
-
-#Preview {
-  @Previewable @State var selectedWebsite: Website = .anime365
-
-  NavigationStack {
-    Color.clear
-      .toolbar {
-        ToolbarItem {
-          ProfileButton(name: "W", selectedWebsite: $selectedWebsite)
-        }
-        ToolbarItem {
-          ProfileButton(name: "W W", selectedWebsite: $selectedWebsite)
-        }
-        ToolbarItem {
-          ProfileButton(name: "🌻 🐈", selectedWebsite: $selectedWebsite)
-        }
+    .sheet(isPresented: self.$showSettingsSheet) {
+      NavigationStack {
+        SettingsView(
+          anime365BaseURLRepository: self.anime365BaseURLRepository,
+          hentai365BaseURLRepository: self.hentai365BaseURLRepository,
+        )
       }
+    }
   }
 }

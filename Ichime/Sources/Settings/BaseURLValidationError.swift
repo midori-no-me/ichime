@@ -1,0 +1,15 @@
+import Foundation
+
+enum BaseURLValidationError: LocalizedError {
+  case unsupportedScheme
+  case missingHost
+
+  var errorDescription: String? {
+    switch self {
+    case .unsupportedScheme:
+      "Адрес сайта должен начинаться с http:// или https://."
+    case .missingHost:
+      "Укажите имя сайта после http:// или https://."
+    }
+  }
+}

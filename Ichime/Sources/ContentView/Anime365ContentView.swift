@@ -8,9 +8,12 @@ struct Anime365ContentView: View {
     case search
   }
 
+  let anime365BaseURLRepository: Anime365BaseURLRepository
+  let hentai365BaseURLRepository: Hentai365BaseURLRepository
+
   // MARK: SwiftUI Properties
 
-  @AppStorage("selectedTabAnime365") private var selectedTab: Tabs = .home
+  @AppStorage("lastSelectedTabAnime365") private var selectedTab: Tabs = .home
 
   @Binding var selectedWebsite: Website
 
@@ -26,11 +29,16 @@ struct Anime365ContentView: View {
           }
           .toolbar {
             ToolbarItem {
-              ProfileButton(name: "Lupa Pupa", selectedWebsite: self.$selectedWebsite)
+              ProfileButton(
+                anime365BaseURLRepository: anime365BaseURLRepository,
+                hentai365BaseURLRepository: hentai365BaseURLRepository,
+                selectedWebsite: self.$selectedWebsite,
+                name: "Pupa Lupa",
+              )
             }
           }
           .navigationTitle("Anime 365")
-          .navigationSubtitle("smotret-anime.app")
+          .navigationSubtitle(anime365BaseURLRepository.baseURL.host() ?? "")
         }
       }
 
