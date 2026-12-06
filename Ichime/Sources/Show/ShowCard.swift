@@ -108,32 +108,43 @@ struct ShowCard: View {
 }
 
 #Preview("Horizontal Row") {
-  let loadedCard = ShowCard(
-    imageURL: URL(string: "https://smotret-anime.app/posters/43887.15308912024.jpg")!,
-    topChips: ["9.32"],
-    bottomChips: ["Фильм", "Лето 2025"],
-    label: "Fools Night"
-  )
+  let cards: [ShowCard] = [
+    .placeholder,
+    .init(
+      imageURL: URL(string: "https://smotret-anime.app/posters/35594.18010109794.jpg")!,
+      topChips: ["9.05"],
+      bottomChips: ["Фильм", "Осень 2025"],
+      label: "Chainsaw Man Movie: Reze-hen",
+    ),
+    .init(
+      imageURL: URL(string: "https://smotret-anime.app/posters/38695.19793837204.jpg")!,
+      topChips: ["6.80"],
+      bottomChips: ["Осень 2026"],
+      label: "Mezametara Saikyou Soubi to Uchuusenmochi Datta node, Ikkodate Mezashite Youhei toshite Jiyuu ni Ikitai",
+    ),
+    .init(
+      imageURL: URL(string: "https://smotret-anime.app/posters/43887.15308912024.jpg")!,
+      topChips: ["8.35"],
+      bottomChips: ["ONA", "Осень 2026"],
+      label: "Fool Night",
+    ),
+    .init(
+      imageURL: URL(string: "https://smotret-anime.app/posters/37484.7695567764.jpg")!,
+      topChips: ["7.40"],
+      bottomChips: ["Осень 2026"],
+      label: "Romelia Senki",
+    ),
+  ]
 
   NavigationStack {
     ScrollView(.vertical) {
       ScrollView(.horizontal) {
-        LazyHStack(alignment: .top, spacing: 12) {
-          ForEach(0..<100) { index in
-            (index < 1 ? ShowCard.placeholder : loadedCard)
-              .containerRelativeFrame(
-                .horizontal,
-                count: 4,
-                span: 1,
-                spacing: 12
-              )
-          }
+        ShowCardHStack(cards: Array(cards.indices), loadMore: nil) { index in
+          cards[index]
         }
         .padding()
-        .scrollClipDisabled()
       }
       .scrollIndicators(.hidden)
     }
-    .background(Color.gray.ignoresSafeArea())
   }
 }

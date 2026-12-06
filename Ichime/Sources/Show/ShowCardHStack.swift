@@ -65,59 +65,39 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
   }
 }
 
-struct ShowCardType: Identifiable, Hashable {
-  let id: Int
-  let imageURL: URL?
-  let topChips: [String]
-  let bottomChips: [String]
-  let label: String
-}
-
 #Preview {
-  let cards: [ShowCardType] = [
+  let cards: [ShowCard] = [
     .init(
-      id: 38695,
+      imageURL: URL(string: "https://smotret-anime.app/posters/35594.18010109794.jpg")!,
+      topChips: ["9.05"],
+      bottomChips: ["Фильм", "Осень 2025"],
+      label: "Chainsaw Man Movie: Reze-hen",
+    ),
+    .init(
       imageURL: URL(string: "https://smotret-anime.app/posters/38695.19793837204.jpg")!,
-      topChips: ["9.32"],
-      bottomChips: ["Фильм", "Лето 2025"],
+      topChips: ["6.80"],
+      bottomChips: ["Осень 2026"],
       label: "Mezametara Saikyou Soubi to Uchuusenmochi Datta node, Ikkodate Mezashite Youhei toshite Jiyuu ni Ikitai",
     ),
     .init(
-      id: 43887,
       imageURL: URL(string: "https://smotret-anime.app/posters/43887.15308912024.jpg")!,
-      topChips: ["9.32"],
-      bottomChips: ["Фильм", "Лето 2025"],
+      topChips: ["8.35"],
+      bottomChips: ["ONA", "Осень 2026"],
       label: "Fool Night",
     ),
     .init(
-      id: 37484,
       imageURL: URL(string: "https://smotret-anime.app/posters/37484.7695567764.jpg")!,
-      topChips: ["9.32"],
-      bottomChips: ["Фильм", "Лето 2025"],
+      topChips: ["7.40"],
+      bottomChips: ["Осень 2026"],
       label: "Romelia Senki",
-    ),
-    .init(
-      id: 39195,
-      imageURL: URL(string: "https://smotret-anime.app/posters/39195.3589070494.jpg")!,
-      topChips: ["9.32"],
-      bottomChips: ["Фильм", "Лето 2025"],
-      label: "Ao no Hako Season 2",
     ),
   ]
 
   NavigationStack {
     ScrollView(.vertical) {
       ScrollView(.horizontal) {
-        ShowCardHStack(
-          cards: cards,
-          loadMore: {}
-        ) { card in
-          ShowCard(
-            imageURL: card.imageURL,
-            topChips: card.topChips,
-            bottomChips: card.bottomChips,
-            label: card.label,
-          )
+        ShowCardHStack(cards: Array(cards.indices), loadMore: nil) { index in
+          cards[index]
         }
         .padding()
       }
