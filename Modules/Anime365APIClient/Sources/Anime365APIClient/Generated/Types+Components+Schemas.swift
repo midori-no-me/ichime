@@ -124,8 +124,8 @@ extension Components {
                 case error
             }
         }
-        /// - Remark: Generated from `#/components/schemas/ImageURL`.
-        public typealias ImageURL = Foundation.URL
+        /// - Remark: Generated from `#/components/schemas/URL`.
+        public typealias Url = Foundation.URL
         /// - Remark: Generated from `#/components/schemas/WatchNextItem`.
         public struct WatchNextItem: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/WatchNextItem/series`.
@@ -135,7 +135,7 @@ extension Components {
                 /// - Remark: Generated from `#/components/schemas/WatchNextItem/series/title`.
                 public var title: Swift.String
                 /// - Remark: Generated from `#/components/schemas/WatchNextItem/series/posterUrl`.
-                public var posterUrl: Components.Schemas.ImageURL
+                public var posterUrl: Components.Schemas.Url
                 /// Creates a new `SeriesPayload`.
                 ///
                 /// - Parameters:
@@ -145,7 +145,7 @@ extension Components {
                 public init(
                     id: Swift.Int,
                     title: Swift.String,
-                    posterUrl: Components.Schemas.ImageURL
+                    posterUrl: Components.Schemas.Url
                 ) {
                     self.id = id
                     self.title = title

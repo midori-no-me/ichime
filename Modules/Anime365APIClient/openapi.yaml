@@ -21,7 +21,7 @@ paths:
         - name: email
           in: query
           required: true
-          schema: { type: string }
+          schema: { type: string, format: email }
         - name: password
           in: query
           required: true
@@ -136,7 +136,7 @@ components:
       properties:
         error: { $ref: '#/components/schemas/Error' }
 
-    ImageURL:
+    URL:
       type: string
       format: uri
 
@@ -150,7 +150,7 @@ components:
           properties:
             id: { type: integer }
             title: { type: string, example: "Чёрный клевер / Black Clover (2017)" }
-            posterUrl: { $ref: '#/components/schemas/ImageURL' }
+            posterUrl: { $ref: '#/components/schemas/URL' }
 
         episode:
           type: object

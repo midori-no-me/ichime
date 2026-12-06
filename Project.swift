@@ -52,6 +52,8 @@ let project: Project = .init(
         ".swiftlint.yml",
         "AGENTS.md",
         "Makefile",
+        "Modules/Anime365APIClient/openapi-generator-config.yaml",
+        "Modules/Anime365APIClient/openapi.yaml",
         "README.md",
       ],
     ),

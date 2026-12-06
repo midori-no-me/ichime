@@ -5,7 +5,7 @@ accessModifier: public
 namingStrategy: idiomatic
 typeOverrides:
   schemas:
-    ImageURL: Foundation.URL
+    URL: Foundation.URL
 additionalFileComments:
   - swift-format-ignore-file
   - swiftformat:disable all
