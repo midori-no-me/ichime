@@ -14,86 +14,50 @@ extension Components {
     /// Types generated from the `#/components/schemas` section of the OpenAPI document.
     public enum Schemas {
         /// - Remark: Generated from `#/components/schemas/AccessToken`.
-        public struct AccessToken: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/AccessToken/access_token`.
-            public var accessToken: Swift.String
-            /// Creates a new `AccessToken`.
+        public typealias AccessToken = Swift.String
+        /// - Remark: Generated from `#/components/schemas/AccessTokenCredentials`.
+        public struct AccessTokenCredentials: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AccessTokenCredentials/access_token`.
+            public var accessToken: Components.Schemas.AccessToken
+            /// Creates a new `AccessTokenCredentials`.
             ///
             /// - Parameters:
             ///   - accessToken:
-            public init(accessToken: Swift.String) {
+            public init(accessToken: Components.Schemas.AccessToken) {
                 self.accessToken = accessToken
             }
             public enum CodingKeys: String, CodingKey {
                 case accessToken = "access_token"
             }
         }
-        /// - Remark: Generated from `#/components/schemas/AccessTokenResponse`.
-        public struct AccessTokenResponse: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/AccessTokenResponse/data`.
-            public var data: Components.Schemas.AccessToken
-            /// Creates a new `AccessTokenResponse`.
+        /// - Remark: Generated from `#/components/schemas/AccessTokenCredentialsResponseBody`.
+        public struct AccessTokenCredentialsResponseBody: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AccessTokenCredentialsResponseBody/data`.
+            public var data: Components.Schemas.AccessTokenCredentials
+            /// Creates a new `AccessTokenCredentialsResponseBody`.
             ///
             /// - Parameters:
             ///   - data:
-            public init(data: Components.Schemas.AccessToken) {
+            public init(data: Components.Schemas.AccessTokenCredentials) {
                 self.data = data
             }
             public enum CodingKeys: String, CodingKey {
                 case data
             }
         }
-        /// - Remark: Generated from `#/components/schemas/Error`.
-        public struct _Error: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/Error/code`.
-            public var code: Swift.Int
-            /// - Remark: Generated from `#/components/schemas/Error/message`.
-            public var message: Swift.String
-            /// Creates a new `_Error`.
-            ///
-            /// - Parameters:
-            ///   - code:
-            ///   - message:
-            public init(
-                code: Swift.Int,
-                message: Swift.String
-            ) {
-                self.code = code
-                self.message = message
-            }
-            public enum CodingKeys: String, CodingKey {
-                case code
-                case message
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/ErrorResponse`.
-        public struct ErrorResponse: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/ErrorResponse/error`.
-            public var error: Components.Schemas._Error
-            /// Creates a new `ErrorResponse`.
-            ///
-            /// - Parameters:
-            ///   - error:
-            public init(error: Components.Schemas._Error) {
-                self.error = error
-            }
-            public enum CodingKeys: String, CodingKey {
-                case error
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/User`.
-        public struct User: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/User/isLogined`.
+        /// - Remark: Generated from `#/components/schemas/CurrentUser`.
+        public struct CurrentUser: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CurrentUser/isLogined`.
             public var isLogined: Swift.Bool
-            /// - Remark: Generated from `#/components/schemas/User/id`.
+            /// - Remark: Generated from `#/components/schemas/CurrentUser/id`.
             public var id: Swift.Int
-            /// - Remark: Generated from `#/components/schemas/User/name`.
+            /// - Remark: Generated from `#/components/schemas/CurrentUser/name`.
             public var name: Swift.String
-            /// - Remark: Generated from `#/components/schemas/User/isPremium`.
+            /// - Remark: Generated from `#/components/schemas/CurrentUser/isPremium`.
             public var isPremium: Swift.Bool
-            /// - Remark: Generated from `#/components/schemas/User/premiumUntil`.
+            /// - Remark: Generated from `#/components/schemas/CurrentUser/premiumUntil`.
             public var premiumUntil: Swift.String
-            /// Creates a new `User`.
+            /// Creates a new `CurrentUser`.
             ///
             /// - Parameters:
             ///   - isLogined:
@@ -120,6 +84,136 @@ extension Components {
                 case name
                 case isPremium
                 case premiumUntil
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/Error`.
+        public struct _Error: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/Error/code`.
+            public var code: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/Error/message`.
+            public var message: Swift.String
+            /// Creates a new `_Error`.
+            ///
+            /// - Parameters:
+            ///   - code:
+            ///   - message:
+            public init(
+                code: Swift.Int,
+                message: Swift.String
+            ) {
+                self.code = code
+                self.message = message
+            }
+            public enum CodingKeys: String, CodingKey {
+                case code
+                case message
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ErrorResponseBody`.
+        public struct ErrorResponseBody: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ErrorResponseBody/error`.
+            public var error: Components.Schemas._Error
+            /// Creates a new `ErrorResponseBody`.
+            ///
+            /// - Parameters:
+            ///   - error:
+            public init(error: Components.Schemas._Error) {
+                self.error = error
+            }
+            public enum CodingKeys: String, CodingKey {
+                case error
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ImageURL`.
+        public typealias ImageURL = Foundation.URL
+        /// - Remark: Generated from `#/components/schemas/WatchNextItem`.
+        public struct WatchNextItem: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/WatchNextItem/series`.
+            public struct SeriesPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/WatchNextItem/series/id`.
+                public var id: Swift.Int
+                /// - Remark: Generated from `#/components/schemas/WatchNextItem/series/title`.
+                public var title: Swift.String
+                /// - Remark: Generated from `#/components/schemas/WatchNextItem/series/posterUrl`.
+                public var posterUrl: Components.Schemas.ImageURL
+                /// Creates a new `SeriesPayload`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                ///   - title:
+                ///   - posterUrl:
+                public init(
+                    id: Swift.Int,
+                    title: Swift.String,
+                    posterUrl: Components.Schemas.ImageURL
+                ) {
+                    self.id = id
+                    self.title = title
+                    self.posterUrl = posterUrl
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case id
+                    case title
+                    case posterUrl
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/WatchNextItem/series`.
+            public var series: Components.Schemas.WatchNextItem.SeriesPayload
+            /// - Remark: Generated from `#/components/schemas/WatchNextItem/episode`.
+            public struct EpisodePayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/WatchNextItem/episode/id`.
+                public var id: Swift.Int
+                /// - Remark: Generated from `#/components/schemas/WatchNextItem/episode/episodeFull`.
+                public var episodeFull: Swift.String
+                /// Creates a new `EpisodePayload`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                ///   - episodeFull:
+                public init(
+                    id: Swift.Int,
+                    episodeFull: Swift.String
+                ) {
+                    self.id = id
+                    self.episodeFull = episodeFull
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case id
+                    case episodeFull
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/WatchNextItem/episode`.
+            public var episode: Components.Schemas.WatchNextItem.EpisodePayload
+            /// Creates a new `WatchNextItem`.
+            ///
+            /// - Parameters:
+            ///   - series:
+            ///   - episode:
+            public init(
+                series: Components.Schemas.WatchNextItem.SeriesPayload,
+                episode: Components.Schemas.WatchNextItem.EpisodePayload
+            ) {
+                self.series = series
+                self.episode = episode
+            }
+            public enum CodingKeys: String, CodingKey {
+                case series
+                case episode
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/WatchNextResponseBody`.
+        public struct WatchNextResponseBody: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/WatchNextResponseBody/data`.
+            public var data: [Components.Schemas.WatchNextItem]
+            /// Creates a new `WatchNextResponseBody`.
+            ///
+            /// - Parameters:
+            ///   - data:
+            public init(data: [Components.Schemas.WatchNextItem]) {
+                self.data = data
+            }
+            public enum CodingKeys: String, CodingKey {
+                case data
             }
         }
     }

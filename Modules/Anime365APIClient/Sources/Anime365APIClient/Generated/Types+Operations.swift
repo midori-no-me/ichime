@@ -12,10 +12,182 @@
 public import Foundation
 /// API operations, with input and output types, generated from `#/paths` in the OpenAPI document.
 public enum Operations {
+    /// Получить access_token по логину и паролю
+    ///
+    /// - Remark: HTTP `GET /login`.
+    /// - Remark: Generated from `#/paths//login/get(login)`.
+    public enum Login {
+        public static let id: Swift.String = "login"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/login/GET/query`.
+            public struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/login/GET/query/app`.
+                public var app: Swift.String
+                /// - Remark: Generated from `#/paths/login/GET/query/email`.
+                public var email: Swift.String
+                /// - Remark: Generated from `#/paths/login/GET/query/password`.
+                public var password: Swift.String
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - app:
+                ///   - email:
+                ///   - password:
+                public init(
+                    app: Swift.String,
+                    email: Swift.String,
+                    password: Swift.String
+                ) {
+                    self.app = app
+                    self.email = email
+                    self.password = password
+                }
+            }
+            public var query: Operations.Login.Input.Query
+            /// - Remark: Generated from `#/paths/login/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.Login.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.Login.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.Login.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - query:
+            ///   - headers:
+            public init(
+                query: Operations.Login.Input.Query,
+                headers: Operations.Login.Input.Headers = .init()
+            ) {
+                self.query = query
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/login/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/login/GET/responses/200/content/json`.
+                    @frozen public enum JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/login/GET/responses/200/content/json/case1`.
+                        case AccessTokenCredentialsResponseBody(Components.Schemas.AccessTokenCredentialsResponseBody)
+                        /// - Remark: Generated from `#/paths/login/GET/responses/200/content/json/case2`.
+                        case ErrorResponseBody(Components.Schemas.ErrorResponseBody)
+                        public init(from decoder: any Swift.Decoder) throws {
+                            var errors: [any Swift.Error] = []
+                            do {
+                                self = .AccessTokenCredentialsResponseBody(try .init(from: decoder))
+                                return
+                            } catch {
+                                errors.append(error)
+                            }
+                            do {
+                                self = .ErrorResponseBody(try .init(from: decoder))
+                                return
+                            } catch {
+                                errors.append(error)
+                            }
+                            throw Swift.DecodingError.failedToDecodeOneOfSchema(
+                                type: Self.self,
+                                codingPath: decoder.codingPath,
+                                errors: errors
+                            )
+                        }
+                        public func encode(to encoder: any Swift.Encoder) throws {
+                            switch self {
+                            case let .AccessTokenCredentialsResponseBody(value):
+                                try value.encode(to: encoder)
+                            case let .ErrorResponseBody(value):
+                                try value.encode(to: encoder)
+                            }
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/login/GET/responses/200/content/application\/json`.
+                    case json(Operations.Login.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Operations.Login.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.Login.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.Login.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Выпущенный токен или ошибка. В этом эндпоинте API отвечает ошибками со статус-кодом 200.
+            ///
+            /// - Remark: Generated from `#/paths//login/get(login)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.Login.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.Login.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
     /// Текущий пользователь
-    ///
-    /// Возвращает аккаунт, связанный с переданным `access_token`. Для гостей поле `isLogined` равно `false`.
-    ///
     ///
     /// - Remark: HTTP `GET /me`.
     /// - Remark: Generated from `#/paths//me/get(getMe)`.
@@ -24,15 +196,13 @@ public enum Operations {
         public struct Input: Sendable, Hashable {
             /// - Remark: Generated from `#/paths/me/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// Токен доступа.
-                ///
                 /// - Remark: Generated from `#/paths/me/GET/query/access_token`.
-                public var accessToken: Components.Parameters.AccessToken?
+                public var accessToken: Components.Parameters.AccessTokenOptional?
                 /// Creates a new `Query`.
                 ///
                 /// - Parameters:
-                ///   - accessToken: Токен доступа.
-                public init(accessToken: Components.Parameters.AccessToken? = nil) {
+                ///   - accessToken:
+                public init(accessToken: Components.Parameters.AccessTokenOptional? = nil) {
                     self.accessToken = accessToken
                 }
             }
@@ -69,12 +239,12 @@ public enum Operations {
                     /// - Remark: Generated from `#/paths/me/GET/responses/200/content/json`.
                     public struct JsonPayload: Codable, Hashable, Sendable {
                         /// - Remark: Generated from `#/paths/me/GET/responses/200/content/json/data`.
-                        public var data: Components.Schemas.User
+                        public var data: Components.Schemas.CurrentUser
                         /// Creates a new `JsonPayload`.
                         ///
                         /// - Parameters:
                         ///   - data:
-                        public init(data: Components.Schemas.User) {
+                        public init(data: Components.Schemas.CurrentUser) {
                             self.data = data
                         }
                         public enum CodingKeys: String, CodingKey {
@@ -106,6 +276,8 @@ public enum Operations {
                     self.body = body
                 }
             }
+            /// Информация о текущем авторизованном пользователе. Если пользователь не авторизован, ответ тоже вернется, но поле `isLogined` будет иметь значение `false`.
+            ///
             /// - Remark: Generated from `#/paths//me/get(getMe)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
@@ -158,63 +330,58 @@ public enum Operations {
             }
         }
     }
-    /// Получить access_token по логину и паролю
+    /// Серии к просмотру
     ///
-    /// Обменивает e-mail и пароль аккаунта на `access_token` для приложения `app`.
-    ///
-    ///
-    /// - Remark: HTTP `GET /login`.
-    /// - Remark: Generated from `#/paths//login/get(login)`.
-    public enum Login {
-        public static let id: Swift.String = "login"
+    /// - Remark: HTTP `GET /me/watch-next`.
+    /// - Remark: Generated from `#/paths//me/watch-next/get(getWatchNext)`.
+    public enum GetWatchNext {
+        public static let id: Swift.String = "getWatchNext"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/login/GET/query`.
+            /// - Remark: Generated from `#/paths/me/watch-next/GET/query`.
             public struct Query: Sendable, Hashable {
-                /// Идентификатор приложения.
-                ///
-                /// - Remark: Generated from `#/paths/login/GET/query/app`.
-                public var app: Swift.String
-                /// - Remark: Generated from `#/paths/login/GET/query/email`.
-                public var email: Swift.String
-                /// - Remark: Generated from `#/paths/login/GET/query/password`.
-                public var password: Swift.String
+                /// - Remark: Generated from `#/paths/me/watch-next/GET/query/access_token`.
+                public var accessToken: Components.Parameters.AccessTokenOptional?
+                /// - Remark: Generated from `#/paths/me/watch-next/GET/query/limit`.
+                public var limit: Components.Parameters.PaginationLimit?
+                /// - Remark: Generated from `#/paths/me/watch-next/GET/query/offset`.
+                public var offset: Components.Parameters.PaginationOffset?
                 /// Creates a new `Query`.
                 ///
                 /// - Parameters:
-                ///   - app: Идентификатор приложения.
-                ///   - email:
-                ///   - password:
+                ///   - accessToken:
+                ///   - limit:
+                ///   - offset:
                 public init(
-                    app: Swift.String,
-                    email: Swift.String,
-                    password: Swift.String
+                    accessToken: Components.Parameters.AccessTokenOptional? = nil,
+                    limit: Components.Parameters.PaginationLimit? = nil,
+                    offset: Components.Parameters.PaginationOffset? = nil
                 ) {
-                    self.app = app
-                    self.email = email
-                    self.password = password
+                    self.accessToken = accessToken
+                    self.limit = limit
+                    self.offset = offset
                 }
             }
-            public var query: Operations.Login.Input.Query
-            /// - Remark: Generated from `#/paths/login/GET/header`.
+            public var query: Operations.GetWatchNext.Input.Query
+            /// - Remark: Generated from `#/paths/me/watch-next/GET/header`.
             public struct Headers: Sendable, Hashable {
-                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.Login.AcceptableContentType>]
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetWatchNext.AcceptableContentType>]
                 /// Creates a new `Headers`.
                 ///
                 /// - Parameters:
                 ///   - accept:
-                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.Login.AcceptableContentType>] = .defaultValues()) {
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetWatchNext.AcceptableContentType>] = .defaultValues()) {
                     self.accept = accept
                 }
             }
-            public var headers: Operations.Login.Input.Headers
+            public var headers: Operations.GetWatchNext.Input.Headers
             /// Creates a new `Input`.
             ///
             /// - Parameters:
             ///   - query:
             ///   - headers:
             public init(
-                query: Operations.Login.Input.Query,
-                headers: Operations.Login.Input.Headers = .init()
+                query: Operations.GetWatchNext.Input.Query = .init(),
+                headers: Operations.GetWatchNext.Input.Headers = .init()
             ) {
                 self.query = query
                 self.headers = headers
@@ -222,50 +389,15 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/login/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/me/watch-next/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/login/GET/responses/200/content/json`.
-                    @frozen public enum JsonPayload: Codable, Hashable, Sendable {
-                        /// - Remark: Generated from `#/paths/login/GET/responses/200/content/json/case1`.
-                        case AccessTokenResponse(Components.Schemas.AccessTokenResponse)
-                        /// - Remark: Generated from `#/paths/login/GET/responses/200/content/json/case2`.
-                        case ErrorResponse(Components.Schemas.ErrorResponse)
-                        public init(from decoder: any Swift.Decoder) throws {
-                            var errors: [any Swift.Error] = []
-                            do {
-                                self = .AccessTokenResponse(try .init(from: decoder))
-                                return
-                            } catch {
-                                errors.append(error)
-                            }
-                            do {
-                                self = .ErrorResponse(try .init(from: decoder))
-                                return
-                            } catch {
-                                errors.append(error)
-                            }
-                            throw Swift.DecodingError.failedToDecodeOneOfSchema(
-                                type: Self.self,
-                                codingPath: decoder.codingPath,
-                                errors: errors
-                            )
-                        }
-                        public func encode(to encoder: any Swift.Encoder) throws {
-                            switch self {
-                            case let .AccessTokenResponse(value):
-                                try value.encode(to: encoder)
-                            case let .ErrorResponse(value):
-                                try value.encode(to: encoder)
-                            }
-                        }
-                    }
-                    /// - Remark: Generated from `#/paths/login/GET/responses/200/content/application\/json`.
-                    case json(Operations.Login.Output.Ok.Body.JsonPayload)
+                    /// - Remark: Generated from `#/paths/me/watch-next/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.WatchNextResponseBody)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
                     /// - Throws: An error if `self` is not `.json`.
                     /// - SeeAlso: `.json`.
-                    public var json: Operations.Login.Output.Ok.Body.JsonPayload {
+                    public var json: Components.Schemas.WatchNextResponseBody {
                         get throws {
                             switch self {
                             case let .json(body):
@@ -275,24 +407,26 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.Login.Output.Ok.Body
+                public var body: Operations.GetWatchNext.Output.Ok.Body
                 /// Creates a new `Ok`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.Login.Output.Ok.Body) {
+                public init(body: Operations.GetWatchNext.Output.Ok.Body) {
                     self.body = body
                 }
             }
-            /// - Remark: Generated from `#/paths//login/get(login)/responses/200`.
+            /// Список серий к просмотру.
+            ///
+            /// - Remark: Generated from `#/paths//me/watch-next/get(getWatchNext)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
-            case ok(Operations.Login.Output.Ok)
+            case ok(Operations.GetWatchNext.Output.Ok)
             /// The associated value of the enum case if `self` is `.ok`.
             ///
             /// - Throws: An error if `self` is not `.ok`.
             /// - SeeAlso: `.ok`.
-            public var ok: Operations.Login.Output.Ok {
+            public var ok: Operations.GetWatchNext.Output.Ok {
                 get throws {
                     switch self {
                     case let .ok(response):
@@ -300,6 +434,57 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/me/watch-next/GET/responses/403/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/me/watch-next/GET/responses/403/content/application\/json`.
+                    case json(Components.Schemas.ErrorResponseBody)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.ErrorResponseBody {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetWatchNext.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetWatchNext.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Ошибка авторизации.
+            ///
+            /// - Remark: Generated from `#/paths//me/watch-next/get(getWatchNext)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.GetWatchNext.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Operations.GetWatchNext.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }

@@ -107,12 +107,12 @@ struct Anime365AuthAPI: Sendable {
       switch try await client.login(query: .init(app: self.appID, email: email, password: password)) {
       case .ok(let response):
         switch try response.body.json {
-        case .AccessTokenResponse(let payload):
+        case .AccessTokenCredentialsResponseBody(let payload):
           let token = payload.data.accessToken
 
           return token
 
-        case .ErrorResponse(let payload):
+        case .ErrorResponseBody(let payload):
           if payload.error.code == 403 {
             throw IssueAccessTokenError.credentialsRejected
           }

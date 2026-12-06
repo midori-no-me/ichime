@@ -5,39 +5,18 @@ info:
   version: "1.0"
   description: |
     API сайта Anime 365.
-    
+
     Эта спецификация поддерживается вручную проектом Ichime. Официальная спецификация не актуальная, но ознакомиться с ней можно тут: https://smotret-anime.app/api/openapi.yaml
 
 paths:
-  /me:
-    get:
-      operationId: getMe
-      summary: Текущий пользователь
-      description: |
-        Возвращает аккаунт, связанный с переданным `access_token`. Для гостей поле `isLogined` равно `false`.
-      parameters:
-        - $ref: '#/components/parameters/accessToken'
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [data]
-                properties:
-                  data: { $ref: '#/components/schemas/User' }
-
   /login:
     get:
       operationId: login
       summary: Получить access_token по логину и паролю
-      description: |
-        Обменивает e-mail и пароль аккаунта на `access_token` для приложения `app`.
       parameters:
         - name: app
           in: query
           required: true
-          description: Идентификатор приложения.
           schema: { type: string }
         - name: email
           in: query
@@ -49,48 +28,92 @@ paths:
           schema: { type: string, format: password }
       responses:
         '200':
+          description: 'Выпущенный токен или ошибка. В этом эндпоинте API отвечает ошибками со статус-кодом 200.'
           content:
             application/json:
               schema:
                 oneOf:
-                  - $ref: '#/components/schemas/AccessTokenResponse'
-                  - $ref: '#/components/schemas/ErrorResponse'
+                  - $ref: '#/components/schemas/AccessTokenCredentialsResponseBody'
+                  - $ref: '#/components/schemas/ErrorResponseBody'
+
+  /me:
+    get:
+      operationId: getMe
+      summary: Текущий пользователь
+      parameters:
+        - $ref: '#/components/parameters/AccessTokenOptional'
+      responses:
+        '200':
+          description: 'Информация о текущем авторизованном пользователе. Если пользователь не авторизован, ответ тоже вернется, но поле `isLogined` будет иметь значение `false`.'
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/CurrentUser' }
+
+  /me/watch-next:
+    get:
+      operationId: getWatchNext
+      summary: Серии к просмотру
+      parameters:
+        - $ref: '#/components/parameters/AccessTokenOptional'
+        - $ref: '#/components/parameters/PaginationLimit'
+        - $ref: '#/components/parameters/PaginationOffset'
+      responses:
+        '200':
+          description: 'Список серий к просмотру.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/WatchNextResponseBody' }
+
+        '403':
+          description: 'Ошибка авторизации.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponseBody' }
 
 components:
   parameters:
-    accessToken:
+    AccessTokenOptional:
       name: access_token
       in: query
-      description: Токен доступа.
-      schema: { type: string }
+      schema: { $ref: '#/components/schemas/AccessToken' }
+
+    AccessTokenRequired:
+      name: access_token
+      in: query
+      required: true
+      schema: { $ref: '#/components/schemas/AccessToken' }
+
+    PaginationLimit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+
+    PaginationOffset:
+      name: offset
+      in: query
+      schema: { type: integer, minimum: 0, default: 0 }
 
   schemas:
     AccessToken:
+      type: string
+
+    AccessTokenCredentials:
       type: object
       required: [access_token]
       properties:
-        access_token: { type: string }
+        access_token: { $ref: '#/components/schemas/AccessToken' }
 
-    AccessTokenResponse:
+    AccessTokenCredentialsResponseBody:
       type: object
       required: [data]
       properties:
-        data: { $ref: '#/components/schemas/AccessToken' }
+        data: { $ref: '#/components/schemas/AccessTokenCredentials' }
 
-    Error:
-      type: object
-      required: [code, message]
-      properties:
-        code: { type: integer, example: 403 }
-        message: { type: string, example: "Authorization required." }
-
-    ErrorResponse:
-      type: object
-      required: [error]
-      properties:
-        error: { $ref: '#/components/schemas/Error' }
-
-    User:
+    CurrentUser:
       type: object
       required: [id, name, isLogined, isPremium, premiumUntil]
       properties:
@@ -99,3 +122,47 @@ components:
         name: { type: string }
         isPremium: { type: boolean }
         premiumUntil: { type: string }
+
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: integer, example: 403 }
+        message: { type: string, example: "Authorization required." }
+
+    ErrorResponseBody:
+      type: object
+      required: [error]
+      properties:
+        error: { $ref: '#/components/schemas/Error' }
+
+    ImageURL:
+      type: string
+      format: uri
+
+    WatchNextItem:
+      type: object
+      required: [series, episode]
+      properties:
+        series:
+          type: object
+          required: [id, title, posterUrl]
+          properties:
+            id: { type: integer }
+            title: { type: string, example: "Чёрный клевер / Black Clover (2017)" }
+            posterUrl: { $ref: '#/components/schemas/ImageURL' }
+
+        episode:
+          type: object
+          required: [id, episodeFull]
+          properties:
+            id: { type: integer }
+            episodeFull: { type: string, example: "59 серия" }
+
+    WatchNextResponseBody:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/WatchNextItem' }

@@ -13,9 +13,13 @@ public import Foundation
 extension Components {
     /// Types generated from the `#/components/parameters` section of the OpenAPI document.
     public enum Parameters {
-        /// Токен доступа.
-        ///
-        /// - Remark: Generated from `#/components/parameters/accessToken`.
-        public typealias AccessToken = Swift.String
+        /// - Remark: Generated from `#/components/parameters/AccessTokenOptional`.
+        public typealias AccessTokenOptional = Components.Schemas.AccessToken
+        /// - Remark: Generated from `#/components/parameters/AccessTokenRequired`.
+        public typealias AccessTokenRequired = Components.Schemas.AccessToken
+        /// - Remark: Generated from `#/components/parameters/PaginationLimit`.
+        public typealias PaginationLimit = Swift.Int
+        /// - Remark: Generated from `#/components/parameters/PaginationOffset`.
+        public typealias PaginationOffset = Swift.Int
     }
 }

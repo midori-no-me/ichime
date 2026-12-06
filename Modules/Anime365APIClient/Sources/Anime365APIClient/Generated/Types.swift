@@ -12,30 +12,39 @@
 public import Foundation
 /// A type that performs HTTP operations defined by the OpenAPI document.
 public protocol APIProtocol: Sendable {
-    /// Текущий пользователь
-    ///
-    /// Возвращает аккаунт, связанный с переданным `access_token`. Для гостей поле `isLogined` равно `false`.
-    ///
-    ///
-    /// - Remark: HTTP `GET /me`.
-    /// - Remark: Generated from `#/paths//me/get(getMe)`.
-    func getMe(_ input: Operations.GetMe.Input) async throws -> Operations.GetMe.Output
     /// Получить access_token по логину и паролю
-    ///
-    /// Обменивает e-mail и пароль аккаунта на `access_token` для приложения `app`.
-    ///
     ///
     /// - Remark: HTTP `GET /login`.
     /// - Remark: Generated from `#/paths//login/get(login)`.
     func login(_ input: Operations.Login.Input) async throws -> Operations.Login.Output
+    /// Текущий пользователь
+    ///
+    /// - Remark: HTTP `GET /me`.
+    /// - Remark: Generated from `#/paths//me/get(getMe)`.
+    func getMe(_ input: Operations.GetMe.Input) async throws -> Operations.GetMe.Output
+    /// Серии к просмотру
+    ///
+    /// - Remark: HTTP `GET /me/watch-next`.
+    /// - Remark: Generated from `#/paths//me/watch-next/get(getWatchNext)`.
+    func getWatchNext(_ input: Operations.GetWatchNext.Input) async throws -> Operations.GetWatchNext.Output
 }
 
 /// Convenience overloads for operation inputs.
 extension APIProtocol {
+    /// Получить access_token по логину и паролю
+    ///
+    /// - Remark: HTTP `GET /login`.
+    /// - Remark: Generated from `#/paths//login/get(login)`.
+    public func login(
+        query: Operations.Login.Input.Query,
+        headers: Operations.Login.Input.Headers = .init()
+    ) async throws -> Operations.Login.Output {
+        try await login(Operations.Login.Input(
+            query: query,
+            headers: headers
+        ))
+    }
     /// Текущий пользователь
-    ///
-    /// Возвращает аккаунт, связанный с переданным `access_token`. Для гостей поле `isLogined` равно `false`.
-    ///
     ///
     /// - Remark: HTTP `GET /me`.
     /// - Remark: Generated from `#/paths//me/get(getMe)`.
@@ -48,18 +57,15 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Получить access_token по логину и паролю
+    /// Серии к просмотру
     ///
-    /// Обменивает e-mail и пароль аккаунта на `access_token` для приложения `app`.
-    ///
-    ///
-    /// - Remark: HTTP `GET /login`.
-    /// - Remark: Generated from `#/paths//login/get(login)`.
-    public func login(
-        query: Operations.Login.Input.Query,
-        headers: Operations.Login.Input.Headers = .init()
-    ) async throws -> Operations.Login.Output {
-        try await login(Operations.Login.Input(
+    /// - Remark: HTTP `GET /me/watch-next`.
+    /// - Remark: Generated from `#/paths//me/watch-next/get(getWatchNext)`.
+    public func getWatchNext(
+        query: Operations.GetWatchNext.Input.Query = .init(),
+        headers: Operations.GetWatchNext.Input.Headers = .init()
+    ) async throws -> Operations.GetWatchNext.Output {
+        try await getWatchNext(Operations.GetWatchNext.Input(
             query: query,
             headers: headers
         ))
