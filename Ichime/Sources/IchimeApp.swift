@@ -1,28 +1,6 @@
+import IchimeAuthSession
+import IchimeSettings
 import SwiftUI
-
-enum Website: String, CaseIterable {
-  case anime365
-  case hentai365
-
-  // MARK: Computed Properties
-
-  var title: String {
-    switch self {
-    case .anime365: "Anime 365"
-    case .hentai365: "Hentai 365"
-    }
-  }
-
-  // MARK: Functions
-
-  @MainActor
-  func baseURL(anime365: Anime365BaseURLRepository, hentai365: Hentai365BaseURLRepository) -> URL {
-    switch self {
-    case .anime365: anime365.baseURL
-    case .hentai365: hentai365.baseURL
-    }
-  }
-}
 
 @main
 struct IchimeApp: App {
@@ -40,68 +18,12 @@ struct IchimeApp: App {
 
   var body: some Scene {
     WindowGroup {
-      WebsiteContentView(
+      ContentView(
         anime365BaseURLRepository: self.anime365BaseURLRepository,
         hentai365BaseURLRepository: self.hentai365BaseURLRepository,
         preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
         authSession: self.authSession,
       )
-    }
-  }
-}
-
-extension AuthSession {
-  fileprivate static func animated() -> AuthSession {
-    AuthSession { update in
-      withAnimation {
-        update()
-      }
-    }
-  }
-}
-
-private struct WebsiteContentView: View {
-  // MARK: SwiftUI Properties
-
-  @AppStorage("lastSelectedWebsite") private var selectedWebsite: Website = .anime365
-
-  // MARK: Properties
-
-  let anime365BaseURLRepository: Anime365BaseURLRepository
-  let hentai365BaseURLRepository: Hentai365BaseURLRepository
-  let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
-  let authSession: AuthSession
-
-  // MARK: Content Properties
-
-  var body: some View {
-    let baseURL = self.selectedWebsite.baseURL(
-      anime365: self.anime365BaseURLRepository,
-      hentai365: self.hentai365BaseURLRepository,
-    )
-
-    Group {
-      switch self.selectedWebsite {
-      case .anime365:
-        Anime365ContentView(
-          anime365BaseURLRepository: self.anime365BaseURLRepository,
-          hentai365BaseURLRepository: self.hentai365BaseURLRepository,
-          preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
-          authSession: self.authSession,
-          selectedWebsite: self.$selectedWebsite,
-        )
-      case .hentai365:
-        Hentai365ContentView(
-          anime365BaseURLRepository: self.anime365BaseURLRepository,
-          hentai365BaseURLRepository: self.hentai365BaseURLRepository,
-          preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
-          authSession: self.authSession,
-          selectedWebsite: self.$selectedWebsite,
-        )
-      }
-    }
-    .task(id: baseURL) {
-      try? await self.authSession.refresh(baseURL: baseURL)
     }
   }
 }

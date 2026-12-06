@@ -15,11 +15,11 @@ lint: ## Runs code style checks and linters
 gen: ## Generates Xcode project
 	source .env && tuist install && tuist generate
 
-ANIME365_API_MODULE := $(abspath Modules/Anime365APIClient)
+ANIME365_KIT_MODULE := $(abspath Modules/Anime365Kit)
 
-.PHONY: gen-anime365-api
-gen-anime365-api: ## Regenerates the Anime365 client with swift-openapi-generator
-	swift run --package-path $(ANIME365_API_MODULE) swift-openapi-generator \
-		generate "$(ANIME365_API_MODULE)/openapi.yaml" \
-		--config "$(ANIME365_API_MODULE)/openapi-generator-config.yaml" \
-		--output-directory "$(ANIME365_API_MODULE)/Sources/Anime365APIClient/Generated"
+.PHONY: gen-anime365
+gen-anime365: ## Regenerates the Anime365 client with swift-openapi-generator
+	swift run --package-path $(ANIME365_KIT_MODULE) swift-openapi-generator \
+		generate "$(ANIME365_KIT_MODULE)/openapi.yaml" \
+		--config "$(ANIME365_KIT_MODULE)/openapi-generator-config.yaml" \
+		--output-directory "$(ANIME365_KIT_MODULE)/Sources/Anime365Kit/Generated"

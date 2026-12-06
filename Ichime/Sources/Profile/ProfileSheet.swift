@@ -1,3 +1,6 @@
+import IchimeAuthSession
+import IchimeCore
+import IchimeSettings
 import SwiftUI
 
 struct ProfileSheet: View {
