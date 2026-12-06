@@ -41,31 +41,9 @@ struct SignInSheet: View {
       Section {
         switch self.website {
         case .anime365:
-          NavigationLink {
-            Anime365BaseURLView(repository: self.anime365BaseURLRepository)
-          } label: {
-            HStack {
-              Text(verbatim: "Anime 365")
-
-              Spacer()
-
-              Text(verbatim: self.anime365BaseURLRepository.baseURL.host() ?? "")
-                .foregroundStyle(.secondary)
-            }
-          }
+          Anime365BaseURLSettingNavigationLink(anime365BaseURLRepository: self.anime365BaseURLRepository)
         case .hentai365:
-          NavigationLink {
-            Hentai365BaseURLView(repository: self.hentai365BaseURLRepository)
-          } label: {
-            HStack {
-              Text(verbatim: "Hentai 365")
-
-              Spacer()
-
-              Text(verbatim: self.hentai365BaseURLRepository.baseURL.host() ?? "")
-                .foregroundStyle(.secondary)
-            }
-          }
+          Hentai365BaseURLSettingNavigationLink(hentai365BaseURLRepository: self.hentai365BaseURLRepository)
         }
       } footer: {
         Text("Если испытываете трудности со входом, попробуйте поменять адрес сайта.")

@@ -1,44 +1,81 @@
 {
-  "fill" : "automatic",
+  "features" : [
+    "refractivity"
+  ],
+  "fill" : "system-light",
   "groups" : [
     {
-      "hidden" : false,
+      "blur-material" : null,
       "layers" : [
         {
-          "blend-mode-specializations" : [
-            {
-              "appearance" : "dark",
-              "value" : "plus-lighter"
-            },
-            {
-              "appearance" : "tinted",
-              "value" : "plus-lighter"
-            }
-          ],
-          "fill-specializations" : [
-            {
-              "appearance" : "dark",
-              "value" : "automatic"
-            }
-          ],
-          "glass" : false,
-          "hidden" : false,
-          "image-name" : "Untitled.png",
-          "name" : "Untitled"
-        },
-        {
+          "fill" : {
+            "solid" : "display-p3:0.18591,0.36328,0.15784,1.00000"
+          },
           "glass" : true,
-          "image-name" : "Untitled 3.png",
-          "name" : "Untitled 3"
+          "hidden" : false,
+          "image-name" : "circle.fill.svg",
+          "name" : "Anime 365 Dot",
+          "opacity" : 0.95,
+          "position" : {
+            "scale" : 7,
+            "translation-in-points" : [
+              -100,
+              0
+            ]
+          }
         }
       ],
+      "name" : "Anime 365 Group",
+      "refractivity" : {
+        "depth" : 0,
+        "enabled" : true,
+        "strength" : 0.5
+      },
       "shadow" : {
         "kind" : "neutral",
         "opacity" : 0.5
       },
       "translucency" : {
+        "enabled" : false,
+        "value" : 0.3
+      }
+    },
+    {
+      "blur-material" : null,
+      "hidden" : false,
+      "layers" : [
+        {
+          "fill" : {
+            "solid" : "display-p3:0.83887,0.21985,0.39355,1.00000"
+          },
+          "glass" : true,
+          "image-name" : "circle.fill 2.svg",
+          "name" : "Hentai 365 Dot",
+          "opacity" : 0.95,
+          "position" : {
+            "scale" : 7,
+            "translation-in-points" : [
+              100,
+              0
+            ]
+          }
+        }
+      ],
+      "lighting" : "individual",
+      "name" : "Hentai 365 Group",
+      "refractivity" : {
+        "depth" : 0,
         "enabled" : true,
-        "value" : 0.5
+        "strength" : 0.5
+      },
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "specular" : true,
+      "translucency" : {
+        "enabled" : false,
+        "value" : 0.3
       }
     }
   ],

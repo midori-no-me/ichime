@@ -39,31 +39,9 @@ struct SettingsView: View {
   var body: some View {
     Form {
       Section("Адреса сайтов") {
-        NavigationLink {
-          Anime365BaseURLView(repository: self.anime365BaseURLRepository)
-        } label: {
-          HStack {
-            Text(verbatim: "Anime 365")
+        Anime365BaseURLSettingNavigationLink(anime365BaseURLRepository: self.anime365BaseURLRepository)
 
-            Spacer()
-
-            Text(verbatim: self.anime365BaseURLRepository.baseURL.host() ?? "")
-              .foregroundStyle(.secondary)
-          }
-        }
-
-        NavigationLink {
-          Hentai365BaseURLView(repository: self.hentai365BaseURLRepository)
-        } label: {
-          HStack {
-            Text(verbatim: "Hentai 365")
-
-            Spacer()
-
-            Text(verbatim: self.hentai365BaseURLRepository.baseURL.host() ?? "")
-              .foregroundStyle(.secondary)
-          }
-        }
+        Hentai365BaseURLSettingNavigationLink(hentai365BaseURLRepository: self.hentai365BaseURLRepository)
       }
 
       Section {
