@@ -10,6 +10,7 @@ struct Anime365ContentView: View {
 
   let anime365BaseURLRepository: Anime365BaseURLRepository
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
+  let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
   let authSession: AuthSession
 
   // MARK: SwiftUI Properties
@@ -33,6 +34,7 @@ struct Anime365ContentView: View {
               ProfileButton(
                 anime365BaseURLRepository: anime365BaseURLRepository,
                 hentai365BaseURLRepository: hentai365BaseURLRepository,
+                preferredTitleLanguageRepository: preferredTitleLanguageRepository,
                 authSession: self.authSession,
                 selectedWebsite: self.$selectedWebsite,
               )

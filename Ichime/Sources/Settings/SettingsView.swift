@@ -5,8 +5,9 @@ import SwiftUI
 struct SettingsView: View {
   @Environment(\.dismiss) private var dismiss
 
-  private let anime365BaseURLRepository: Anime365BaseURLRepository
-  private let hentai365BaseURLRepository: Hentai365BaseURLRepository
+  let anime365BaseURLRepository: Anime365BaseURLRepository
+  let hentai365BaseURLRepository: Hentai365BaseURLRepository
+  let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
 
   private var appName: String {
     Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? Bundle.main.object(
@@ -28,20 +29,18 @@ struct SettingsView: View {
     #endif
   }
 
-  init(
-    anime365BaseURLRepository: Anime365BaseURLRepository,
-    hentai365BaseURLRepository: Hentai365BaseURLRepository,
-  ) {
-    self.anime365BaseURLRepository = anime365BaseURLRepository
-    self.hentai365BaseURLRepository = hentai365BaseURLRepository
-  }
-
   var body: some View {
     Form {
       Section("Адреса сайтов") {
         Anime365BaseURLSettingNavigationLink(anime365BaseURLRepository: self.anime365BaseURLRepository)
 
         Hentai365BaseURLSettingNavigationLink(hentai365BaseURLRepository: self.hentai365BaseURLRepository)
+      }
+
+      Section("Приложение") {
+        NavigationLink("Язык") {
+          LocalizationSettingsView(preferredTitleLanguageRepository: self.preferredTitleLanguageRepository)
+        }
       }
 
       Section {

@@ -1,55 +1,66 @@
 import SwiftUI
 
 struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
-  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-  @Environment(\.verticalSizeClass) var verticalSizeClass
+  #if !os(tvOS)
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) var verticalSizeClass
+  #endif
 
   // MARK: Properties
 
   let cards: [InputData]
   let loadMore: (() async -> Void)?
-  let renderCard: (InputData) -> Content
+  @ViewBuilder let renderCard: (InputData) -> Content
 
   private var itemsCount: Int {
-    if horizontalSizeClass == .regular {
-      if verticalSizeClass == .compact {
-        return 4
+    #if os(tvOS)
+      return 6
+    #else
+      if horizontalSizeClass == .regular {
+        if verticalSizeClass == .compact {
+          return 4
+        }
+
+        if verticalSizeClass == .regular {
+          return 7
+        }
+      }
+      else if horizontalSizeClass == .compact {
+        if verticalSizeClass == .compact {
+          return 4
+        }
+
+        if verticalSizeClass == .regular {
+          return 3
+        }
       }
 
-      if verticalSizeClass == .regular {
-        return 6
-      }
-    } else if horizontalSizeClass == .compact {
-      if verticalSizeClass == .compact {
-        return 4
-      }
-
-      if verticalSizeClass == .regular {
-        return 3
-      }
-    }
-
-    return 2
+      return 2
+    #endif
   }
 
   // MARK: Content Properties
 
   var body: some View {
     LazyHStack(alignment: .top, spacing: 12) {
-      ForEach(self.cards, id: \.self) { card in
-        self.renderCard(card)
-          .containerRelativeFrame(
-            .horizontal,
-            count: self.itemsCount,
-            span: 1,
-            spacing: 12
-          )
-          .task {
-            if let loadMore, cards.last == card {
-              await loadMore()
-            }
+      self.cardViews
+    }
+  }
+
+  private var cardViews: some View {
+    ForEach(self.cards, id: \.self) { card in
+      self.renderCard(card)
+        .containerRelativeFrame(
+          .horizontal,
+          count: self.itemsCount,
+          span: 1,
+          spacing: 12
+        )
+        .task {
+          if let loadMore, self.cards.last == card {
+            await loadMore()
           }
-      }
+        }
     }
   }
 }

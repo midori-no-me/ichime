@@ -21,6 +21,7 @@ struct ProfileButton: View {
 
   let anime365BaseURLRepository: Anime365BaseURLRepository
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
+  let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
   let authSession: AuthSession
 
   @Binding var selectedWebsite: Website
@@ -81,6 +82,7 @@ struct ProfileButton: View {
           SettingsView(
             anime365BaseURLRepository: self.anime365BaseURLRepository,
             hentai365BaseURLRepository: self.hentai365BaseURLRepository,
+            preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
           )
         }
       }

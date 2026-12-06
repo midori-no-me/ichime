@@ -1,7 +1,6 @@
 import Anime365APIClient
 import Foundation
 import OpenAPIRuntime
-import OpenAPIURLSession
 
 enum IssueAccessTokenError: LocalizedError {
   case credentialsRejected
@@ -58,23 +57,8 @@ enum GetCurrentUserError: LocalizedError {
 }
 
 struct Anime365AuthAPI: Sendable {
-  // MARK: Nested Types
-
-  private final class RedirectDelegate: NSObject, URLSessionTaskDelegate {
-    func urlSession(
-      _ session: URLSession,
-      task: URLSessionTask,
-      willPerformHTTPRedirection response: HTTPURLResponse,
-      newRequest request: URLRequest,
-      completionHandler: @escaping @Sendable (URLRequest?) -> Void
-    ) {
-      completionHandler(nil)
-    }
-  }
-
   // MARK: Properties
 
-  private let transport: URLSessionTransport
   private let appID: String
 
   // MARK: Lifecycle
@@ -86,22 +70,13 @@ struct Anime365AuthAPI: Sendable {
       fatalError("Missing Anime365AppID in Info.plist. Set TUIST_ANIME365_APP_ID in .env and run make gen.")
     }
 
-    let configuration = URLSessionConfiguration.ephemeral
-    configuration.httpShouldSetCookies = false
-    configuration.httpCookieStorage = nil
-    configuration.urlCache = nil
-    configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
-
-    let session = URLSession(configuration: configuration, delegate: RedirectDelegate(), delegateQueue: nil)
-
-    self.transport = URLSessionTransport(configuration: .init(session: session))
     self.appID = appID
   }
 
   // MARK: Functions
 
   func issueAccessToken(baseURL: URL, email: String, password: String) async throws(IssueAccessTokenError) -> String {
-    let client = Client.anime365(baseURL: baseURL, transport: self.transport)
+    let client = Client.anime365(baseURL: baseURL)
 
     do {
       switch try await client.login(query: .init(app: self.appID, email: email, password: password)) {
@@ -133,7 +108,7 @@ struct Anime365AuthAPI: Sendable {
   }
 
   func getCurrentUser(baseURL: URL, accessToken: String) async throws(GetCurrentUserError) -> CurrentUser {
-    let client = Client.anime365(baseURL: baseURL, transport: self.transport)
+    let client = Client.anime365(baseURL: baseURL)
 
     do {
       switch try await client.getMe(query: .init(accessToken: accessToken)) {

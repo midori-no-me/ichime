@@ -34,6 +34,7 @@ struct IchimeApp: App {
 
   private let anime365BaseURLRepository: Anime365BaseURLRepository = .init()
   private let hentai365BaseURLRepository: Hentai365BaseURLRepository = .init()
+  private let preferredTitleLanguageRepository: PreferredTitleLanguageRepository = .init()
 
   // MARK: Computed Properties
 
@@ -42,6 +43,7 @@ struct IchimeApp: App {
       WebsiteContentView(
         anime365BaseURLRepository: self.anime365BaseURLRepository,
         hentai365BaseURLRepository: self.hentai365BaseURLRepository,
+        preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
         authSession: self.authSession,
       )
     }
@@ -67,6 +69,7 @@ private struct WebsiteContentView: View {
 
   let anime365BaseURLRepository: Anime365BaseURLRepository
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
+  let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
   let authSession: AuthSession
 
   // MARK: Content Properties
@@ -83,6 +86,7 @@ private struct WebsiteContentView: View {
         Anime365ContentView(
           anime365BaseURLRepository: self.anime365BaseURLRepository,
           hentai365BaseURLRepository: self.hentai365BaseURLRepository,
+          preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
           authSession: self.authSession,
           selectedWebsite: self.$selectedWebsite,
         )
@@ -90,6 +94,7 @@ private struct WebsiteContentView: View {
         Hentai365ContentView(
           anime365BaseURLRepository: self.anime365BaseURLRepository,
           hentai365BaseURLRepository: self.hentai365BaseURLRepository,
+          preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
           authSession: self.authSession,
           selectedWebsite: self.$selectedWebsite,
         )

@@ -74,6 +74,7 @@ struct ShowCard: View {
                 .font(.caption2)
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, alignment: .trailing)
+                .lineLimit(1)
                 .padding(8)
               }
             }
