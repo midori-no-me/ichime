@@ -12,6 +12,8 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
   let loadMore: (() async -> Void)?
   @ViewBuilder let renderCard: (InputData) -> Content
 
+  private let spacing: CGFloat = 12
+
   private var itemsCount: Int {
     #if os(tvOS)
       return 6
@@ -42,8 +44,14 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
   // MARK: Content Properties
 
   var body: some View {
-    LazyHStack(alignment: .top, spacing: 12) {
-      self.cardViews
+    if loadMore == nil {
+      HStack(alignment: .top, spacing: self.spacing) {
+        self.cardViews
+      }
+    } else {
+      LazyHStack(alignment: .top, spacing: self.spacing) {
+        self.cardViews
+      }
     }
   }
 
@@ -54,7 +62,7 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
           .horizontal,
           count: self.itemsCount,
           span: 1,
-          spacing: 12
+          spacing: self.spacing
         )
         .task {
           if let loadMore, self.cards.last == card {
