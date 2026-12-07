@@ -44,6 +44,11 @@ import Observation
     return user
   }
 
+  public var accessToken: String? {
+    guard case .signedIn = self.state else { return nil }
+    return self.apiCredentials?.accessToken
+  }
+
   public var isSigningIn: Bool {
     if case .signingIn = self.state { return true }
     return false

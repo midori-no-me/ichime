@@ -1,5 +1,6 @@
 import IchimeAuthSession
 import IchimeCore
+import IchimeLibrary
 import IchimeSettings
 import SwiftUI
 
@@ -15,6 +16,7 @@ struct Anime365ContentView: View {
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
   let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
   let authSession: AuthSession
+  let currentlyWatchingService: CurrentlyWatchingService
 
   // MARK: SwiftUI Properties
 
@@ -29,8 +31,11 @@ struct Anime365ContentView: View {
       Tab("Главная", systemImage: "house", value: .home) {
         NavigationStack {
           ScrollView(.vertical) {
-            Text("Anime 365")
-
+            if self.authSession.currentUser != nil {
+              CurrentlyWatchingSection(service: self.currentlyWatchingService)
+                .id(self.anime365BaseURLRepository.baseURL)
+                .padding(.horizontal)
+            }
           }
           .toolbar {
             ToolbarItem {

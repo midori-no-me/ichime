@@ -1,6 +1,7 @@
 import SwiftUI
 import IchimeAuthSession
 import IchimeCore
+import IchimeLibrary
 import IchimeSettings
 
 struct ContentView: View {
@@ -14,6 +15,7 @@ struct ContentView: View {
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
   let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
   let authSession: AuthSession
+  let currentlyWatchingService: CurrentlyWatchingService
 
   // MARK: Content Properties
 
@@ -31,6 +33,7 @@ struct ContentView: View {
           hentai365BaseURLRepository: self.hentai365BaseURLRepository,
           preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
           authSession: self.authSession,
+          currentlyWatchingService: self.currentlyWatchingService,
           selectedWebsite: self.$selectedWebsite,
         )
       case .hentai365:

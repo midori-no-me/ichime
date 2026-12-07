@@ -10,6 +10,7 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
 
   let cards: [InputData]
   let loadMore: (() async -> Void)?
+  var showsPlaceholders = false
   @ViewBuilder let renderCard: (InputData) -> Content
 
   private let spacing: CGFloat = 12
@@ -44,11 +45,19 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
   // MARK: Content Properties
 
   var body: some View {
-    if loadMore == nil {
+    if self.showsPlaceholders {
+      HStack(alignment: .top, spacing: self.spacing) {
+        ForEach(0..<self.itemsCount, id: \.self) { _ in
+          self.sizedCard(ShowCard.placeholder)
+        }
+      }
+    }
+    else if self.loadMore == nil {
       HStack(alignment: .top, spacing: self.spacing) {
         self.cardViews
       }
-    } else {
+    }
+    else {
       LazyHStack(alignment: .top, spacing: self.spacing) {
         self.cardViews
       }
@@ -57,19 +66,17 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
 
   private var cardViews: some View {
     ForEach(self.cards, id: \.self) { card in
-      self.renderCard(card)
-        .containerRelativeFrame(
-          .horizontal,
-          count: self.itemsCount,
-          span: 1,
-          spacing: self.spacing
-        )
+      self.sizedCard(self.renderCard(card))
         .task {
           if let loadMore, self.cards.last == card {
             await loadMore()
           }
         }
     }
+  }
+
+  private func sizedCard(_ card: some View) -> some View {
+    card.containerRelativeFrame(.horizontal, count: self.itemsCount, span: 1, spacing: self.spacing)
   }
 }
 

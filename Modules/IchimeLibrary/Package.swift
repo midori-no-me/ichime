@@ -8,13 +8,14 @@ let package = Package(
     .library(name: "IchimeLibrary", targets: ["IchimeLibrary"])
   ],
   dependencies: [
+    .package(path: "../Anime365Kit"),
     .package(path: "../IchimeAuthSession"),
     .package(path: "../IchimeSettings"),
   ],
   targets: [
     .target(
       name: "IchimeLibrary",
-      dependencies: ["IchimeAuthSession", "IchimeSettings"],
+      dependencies: ["Anime365Kit", "IchimeAuthSession", "IchimeSettings"],
     )
   ],
 )

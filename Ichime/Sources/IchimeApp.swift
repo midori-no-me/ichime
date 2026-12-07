@@ -1,4 +1,5 @@
 import IchimeAuthSession
+import IchimeLibrary
 import IchimeSettings
 import SwiftUI
 
@@ -23,6 +24,10 @@ struct IchimeApp: App {
         hentai365BaseURLRepository: self.hentai365BaseURLRepository,
         preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
         authSession: self.authSession,
+        currentlyWatchingService: CurrentlyWatchingService(
+          anime365BaseURLRepository: self.anime365BaseURLRepository,
+          authSession: self.authSession,
+        ),
       )
     }
   }
