@@ -38,7 +38,7 @@ struct ShowCard<Label: View>: View {
             }
           }
         }
-        .background(.secondary)
+        .background(.quaternary)
         .overlay(alignment: .center) {
           VStack {
             HStack(spacing: self.chipSpacing) {
