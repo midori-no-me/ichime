@@ -48,18 +48,18 @@ struct CurrentlyWatchingSection: View {
           self.placeholders
         case .loaded(let episodes, _):
           ShowCardHStack(cards: episodes.elements, loadMore: self.loadMoreAction) { episode in
-            let card = ShowCard(
-              imageURL: episode.posterURL,
-              topChips: [],
-              bottomChips: [episode.label],
-              label: episode.showTitle,
-            )
-
-            #if os(tvOS)
-              card.focusable()
-            #else
-              card
-            #endif
+            NavigationLink {
+              Text("\(episode.id)")
+            } label: {
+              ShowCard(
+                imageURL: episode.posterURL,
+                topChips: [],
+                bottomChips: [episode.label],
+                label: episode.showTitle,
+              )
+              .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
           }
         case .failed:
           self.placeholders.opacity(0)
