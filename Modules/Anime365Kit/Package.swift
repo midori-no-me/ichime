@@ -20,6 +20,7 @@ let package = Package(
         .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"),
         .product(name: "OpenAPIURLSession", package: "swift-openapi-urlsession"),
       ],
-    )
+    ),
+    .testTarget(name: "Anime365KitTests", dependencies: ["Anime365Kit"]),
   ],
 )

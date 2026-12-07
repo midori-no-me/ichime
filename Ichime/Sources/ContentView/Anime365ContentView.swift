@@ -32,9 +32,12 @@ struct Anime365ContentView: View {
         NavigationStack {
           ScrollView(.vertical) {
             if self.authSession.currentUser != nil {
-              CurrentlyWatchingSection(service: self.currentlyWatchingService)
-                .id(self.anime365BaseURLRepository.baseURL)
-                .padding(.horizontal)
+              CurrentlyWatchingSection(
+                service: self.currentlyWatchingService,
+                preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+              )
+              .id(self.anime365BaseURLRepository.baseURL)
+              .padding(.horizontal)
             }
           }
           .toolbar {

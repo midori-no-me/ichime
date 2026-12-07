@@ -5,7 +5,7 @@ public struct Episode: Identifiable, Hashable, Sendable {
 
   public let id: Int
   public let showID: Int
-  public let showTitle: String
+  public let showTitle: ShowTitle
   public let posterURL: URL?
   public let label: String
 

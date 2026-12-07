@@ -73,7 +73,7 @@ public struct CurrentlyWatchingService {
       Episode(
         id: item.episode.id,
         showID: item.series.id,
-        showTitle: item.series.title,
+        showTitle: ShowTitle(ComposedSeriesTitle(item.series.title)),
         posterURL: item.series.posterUrl,
         label: item.episode.episodeFull,
       )

@@ -81,7 +81,7 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
 }
 
 #Preview {
-  let cards: [ShowCard] = [
+  let cards: [ShowCard<Text>] = [
     .init(
       imageURL: URL(string: "https://smotret-anime.app/posters/35594.18010109794.jpg")!,
       topChips: ["9.05"],

@@ -1,5 +1,6 @@
 import Foundation
 import IchimeLibrary
+import IchimeSettings
 import OrderedCollections
 import SwiftUI
 
@@ -23,6 +24,7 @@ struct CurrentlyWatchingSection: View {
   // MARK: Properties
 
   let service: CurrentlyWatchingService
+  let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
 
   private let title: LocalizedStringKey = "Серии к просмотру"
 
@@ -55,7 +57,10 @@ struct CurrentlyWatchingSection: View {
                 imageURL: episode.posterURL,
                 topChips: [],
                 bottomChips: [episode.label],
-                label: episode.showTitle,
+                label: ShowTitleView(
+                  title: episode.showTitle,
+                  preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+                ),
               )
               .contentShape(Rectangle())
             }

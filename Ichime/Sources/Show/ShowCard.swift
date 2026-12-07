@@ -1,15 +1,11 @@
 import SwiftUI
 
-struct ShowCard: View {
+struct ShowCard<Label: View>: View {
   let imageURL: URL?
   let topChips: [String]
   let bottomChips: [String]
-  let label: String
+  let label: Label
   var isPlaceholder = false
-
-  static var placeholder: some View {
-    Placeholder()
-  }
 
   private let cornerRadius: CGFloat = 12
   private let metadataChipsPadding: CGFloat = 6
@@ -87,13 +83,12 @@ struct ShowCard: View {
         }
         .clipShape(.rect(cornerRadius: self.cornerRadius, style: .circular))
 
-      Text(self.label.isEmpty ? " " : self.label)
+      self.label
         .lineLimit(2, reservesSpace: true)
         .multilineTextAlignment(.center)
         .font(.caption)
         .fontWeight(.semibold)
         .redacted(reason: self.isPlaceholder ? .placeholder : [])
-        .accessibilityHidden(self.label.isEmpty)
     }
     .accessibilityHidden(self.isPlaceholder)
   }
@@ -104,6 +99,22 @@ struct ShowCard: View {
       .padding(self.textInsideChipPadding)
       .background(.thickMaterial)
       .clipShape(.rect(cornerRadius: self.cornerRadius - self.metadataChipsPadding, style: .circular))
+  }
+}
+
+extension ShowCard where Label == Text {
+  static var placeholder: some View {
+    Placeholder()
+  }
+
+  init(imageURL: URL?, topChips: [String], bottomChips: [String], label: String, isPlaceholder: Bool = false) {
+    self.init(
+      imageURL: imageURL,
+      topChips: topChips,
+      bottomChips: bottomChips,
+      label: Text(verbatim: label),
+      isPlaceholder: isPlaceholder,
+    )
   }
 
   private struct Placeholder: View {
@@ -122,7 +133,7 @@ struct ShowCard: View {
 }
 
 #Preview("Horizontal Row") {
-  let cards: [ShowCard?] = [
+  let cards: [ShowCard<Text>?] = [
     nil,
     .init(
       imageURL: URL(string: "https://smotret-anime.app/posters/35594.18010109794.jpg")!,
