@@ -71,7 +71,7 @@ struct ShowCard<Label: View>: View {
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .lineLimit(1)
-                .padding(8)
+                .padding(6)
               }
             }
           }
