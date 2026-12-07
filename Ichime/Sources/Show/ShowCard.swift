@@ -7,8 +7,8 @@ struct ShowCard: View {
   let label: String
   var isPlaceholder = false
 
-  static var placeholder: Self {
-    Self(imageURL: nil, topChips: [], bottomChips: [], label: "...........", isPlaceholder: true)
+  static var placeholder: some View {
+    Placeholder()
   }
 
   private let cornerRadius: CGFloat = 12
@@ -105,11 +105,25 @@ struct ShowCard: View {
       .background(.thickMaterial)
       .clipShape(.rect(cornerRadius: self.cornerRadius - self.metadataChipsPadding, style: .circular))
   }
+
+  private struct Placeholder: View {
+    @State private var labelLength = Int.random(in: 8...36)
+
+    var body: some View {
+      ShowCard(
+        imageURL: nil,
+        topChips: [],
+        bottomChips: [],
+        label: String(repeating: ".", count: self.labelLength),
+        isPlaceholder: true,
+      )
+    }
+  }
 }
 
 #Preview("Horizontal Row") {
-  let cards: [ShowCard] = [
-    .placeholder,
+  let cards: [ShowCard?] = [
+    nil,
     .init(
       imageURL: URL(string: "https://smotret-anime.app/posters/35594.18010109794.jpg")!,
       topChips: ["9.05"],
@@ -140,7 +154,12 @@ struct ShowCard: View {
     ScrollView(.vertical) {
       ScrollView(.horizontal) {
         ShowCardHStack(cards: Array(cards.indices), loadMore: nil) { index in
-          cards[index]
+          if let card = cards[index] {
+            card
+          }
+          else {
+            ShowCard.placeholder
+          }
         }
         .padding()
       }
