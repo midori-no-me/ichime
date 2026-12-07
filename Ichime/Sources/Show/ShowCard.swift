@@ -64,13 +64,9 @@ struct ShowCard<Label: View>: View {
 
                 VStack(alignment: .trailing) {
                   ForEach(self.bottomChips, id: \.self) { chip in
-                    Text(chip)
+                    self.metadataView(text: chip)
                   }
                 }
-                .font(.caption2)
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .lineLimit(1)
                 .padding(6)
               }
             }
@@ -97,8 +93,16 @@ struct ShowCard<Label: View>: View {
     Text(text)
       .font(.caption2)
       .padding(self.textInsideChipPadding)
-      .background(.thickMaterial)
+      .background(.thinMaterial)
       .clipShape(.rect(cornerRadius: self.cornerRadius - self.metadataChipsPadding, style: .circular))
+  }
+
+  private func metadataView(text: String) -> some View {
+    Text(text)
+      .font(.caption2)
+      .frame(maxWidth: .infinity, alignment: .trailing)
+      .lineLimit(1)
+      .colorScheme(.dark)
   }
 }
 
