@@ -6,13 +6,8 @@ struct LocalizationSettingsView: View {
 
   var body: some View {
     Form {
-      Section {
-        PreferredTitleLanguagePicker(preferredTitleLanguageRepository: self.preferredTitleLanguageRepository)
-          .pickerStyle(.inline)
-          .labelsHidden()
-      } header: {
-        Text("Язык названия тайтлов")
-      }
+      PreferredTitleLanguagePicker(preferredTitleLanguageRepository: self.preferredTitleLanguageRepository)
+        .pickerStyle(.inline)
 
       Section {
         Button("Открыть настройки") {
