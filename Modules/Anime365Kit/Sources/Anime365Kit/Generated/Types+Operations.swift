@@ -521,4 +521,206 @@ public enum Operations {
             }
         }
     }
+    /// Список тайтлов
+    ///
+    /// - Remark: HTTP `GET /series`.
+    /// - Remark: Generated from `#/paths//series/get(listSeries)`.
+    public enum ListSeries {
+        public static let id: Swift.String = "listSeries"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/series/GET/query`.
+            public struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/series/GET/query/limit`.
+                public var limit: Components.Parameters.PaginationLimit?
+                /// - Remark: Generated from `#/paths/series/GET/query/offset`.
+                public var offset: Components.Parameters.PaginationOffset?
+                /// Список полей, которые необходимо оставить в ответе. Строка со значениями, разделенными запятой.
+                ///
+                /// - Remark: Generated from `#/paths/series/GET/query/fields`.
+                public var fields: Components.Parameters.Fields?
+                /// Поиск по названию.
+                ///
+                /// - Remark: Generated from `#/paths/series/GET/query/query`.
+                public var query: Swift.String?
+                /// Строка расширенного фильтра каталога.
+                ///
+                /// - Remark: Generated from `#/paths/series/GET/query/chips`.
+                public var chips: Swift.String?
+                /// - Remark: Generated from `#/paths/series/GET/query/afterId`.
+                public var afterId: Swift.Int?
+                /// - Remark: Generated from `#/paths/series/GET/query/order`.
+                @frozen public enum OrderPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case id = "id"
+                }
+                /// - Remark: Generated from `#/paths/series/GET/query/order`.
+                public var order: Operations.ListSeries.Input.Query.OrderPayload?
+                /// - Remark: Generated from `#/paths/series/GET/query/myAnimeListId`.
+                public var myAnimeListId: Swift.Int?
+                /// - Remark: Generated from `#/paths/series/GET/query/isActive`.
+                public var isActive: Components.Schemas.BooleanInt?
+                /// Онгоинг.
+                ///
+                /// - Remark: Generated from `#/paths/series/GET/query/isAiring`.
+                public var isAiring: Components.Schemas.BooleanInt?
+                /// - Remark: Generated from `#/paths/series/GET/query/type`.
+                public var _type: Components.Schemas.SeriesType?
+                /// - Remark: Generated from `#/paths/series/GET/query/year`.
+                public var year: Swift.Int?
+                /// - Remark: Generated from `#/paths/series/GET/query/season`.
+                public var season: Swift.String?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - limit:
+                ///   - offset:
+                ///   - fields: Список полей, которые необходимо оставить в ответе. Строка со значениями, разделенными запятой.
+                ///   - query: Поиск по названию.
+                ///   - chips: Строка расширенного фильтра каталога.
+                ///   - afterId:
+                ///   - order:
+                ///   - myAnimeListId:
+                ///   - isActive:
+                ///   - isAiring: Онгоинг.
+                ///   - _type:
+                ///   - year:
+                ///   - season:
+                public init(
+                    limit: Components.Parameters.PaginationLimit? = nil,
+                    offset: Components.Parameters.PaginationOffset? = nil,
+                    fields: Components.Parameters.Fields? = nil,
+                    query: Swift.String? = nil,
+                    chips: Swift.String? = nil,
+                    afterId: Swift.Int? = nil,
+                    order: Operations.ListSeries.Input.Query.OrderPayload? = nil,
+                    myAnimeListId: Swift.Int? = nil,
+                    isActive: Components.Schemas.BooleanInt? = nil,
+                    isAiring: Components.Schemas.BooleanInt? = nil,
+                    _type: Components.Schemas.SeriesType? = nil,
+                    year: Swift.Int? = nil,
+                    season: Swift.String? = nil
+                ) {
+                    self.limit = limit
+                    self.offset = offset
+                    self.fields = fields
+                    self.query = query
+                    self.chips = chips
+                    self.afterId = afterId
+                    self.order = order
+                    self.myAnimeListId = myAnimeListId
+                    self.isActive = isActive
+                    self.isAiring = isAiring
+                    self._type = _type
+                    self.year = year
+                    self.season = season
+                }
+            }
+            public var query: Operations.ListSeries.Input.Query
+            /// - Remark: Generated from `#/paths/series/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListSeries.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListSeries.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.ListSeries.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - query:
+            ///   - headers:
+            public init(
+                query: Operations.ListSeries.Input.Query = .init(),
+                headers: Operations.ListSeries.Input.Headers = .init()
+            ) {
+                self.query = query
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/series/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/series/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.ListSeriesResponseBody)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.ListSeriesResponseBody {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.ListSeries.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.ListSeries.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Тайтлы, найденные по переданным параметрам.
+            ///
+            /// - Remark: Generated from `#/paths//series/get(listSeries)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.ListSeries.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.ListSeries.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
 }

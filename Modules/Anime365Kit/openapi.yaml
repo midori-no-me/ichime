@@ -74,6 +74,54 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponseBody' }
 
+  /series:
+    get:
+      operationId: listSeries
+      summary: Список тайтлов
+      parameters:
+        - $ref: '#/components/parameters/PaginationLimit'
+        - $ref: '#/components/parameters/PaginationOffset'
+        - $ref: '#/components/parameters/Fields'
+        - name: query
+          in: query
+          description: Поиск по названию.
+          schema: { type: string }
+        - name: chips
+          in: query
+          description: Строка расширенного фильтра каталога.
+          schema: { type: string }
+        - name: afterId
+          in: query
+          schema: { type: integer }
+        - name: order
+          in: query
+          schema: { type: string, enum: [id] }
+        - name: myAnimeListId
+          in: query
+          schema: { type: integer }
+        - name: isActive
+          in: query
+          schema: { $ref: '#/components/schemas/BooleanInt' }
+        - name: isAiring
+          in: query
+          description: Онгоинг.
+          schema: { $ref: '#/components/schemas/BooleanInt' }
+        - name: type
+          in: query
+          schema: { $ref: '#/components/schemas/SeriesType' }
+        - name: year
+          in: query
+          schema: { type: integer }
+        - name: season
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Тайтлы, найденные по переданным параметрам.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListSeriesResponseBody' }
+
 components:
   parameters:
     AccessTokenOptional:
@@ -86,6 +134,12 @@ components:
       in: query
       required: true
       schema: { $ref: '#/components/schemas/AccessToken' }
+
+    Fields:
+      name: fields
+      in: query
+      description: Список полей, которые необходимо оставить в ответе. Строка со значениями, разделенными запятой.
+      schema: { type: string }
 
     PaginationLimit:
       name: limit
@@ -113,6 +167,10 @@ components:
       properties:
         data: { $ref: '#/components/schemas/AccessTokenCredentials' }
 
+    BooleanInt:
+      type: integer
+      enum: [0, 1]
+
     CurrentUser:
       type: object
       required: [id, name, isLogined, isPremium, premiumUntil]
@@ -122,6 +180,10 @@ components:
         name: { type: string }
         isPremium: { type: boolean }
         premiumUntil: { type: string }
+
+    EpisodeType:
+      type: string
+      enum: [tv, ova, ona, movie, preview, special, tv_special, opening, ending, menu, bonus, other]
 
     Error:
       type: object
@@ -135,6 +197,87 @@ components:
       required: [error]
       properties:
         error: { $ref: '#/components/schemas/Error' }
+
+    ListSeriesItem:
+      type: object
+      properties:
+        descriptions:
+          type: array
+          items: { $ref: '#/components/schemas/SeriesDescription' }
+
+        episodes:
+          type: array
+          items:
+            type: object
+            required: [episodeFull, episodeInt, episodeType, firstUploadedDateTime, id]
+            properties:
+              episodeFull: { type: string }
+              episodeInt: { type: number }
+              episodeType: { $ref: '#/components/schemas/EpisodeType' }
+              firstUploadedDateTime: { type: string }
+              id: { type: integer }
+
+        genres:
+          type: array
+          items: { $ref: '#/components/schemas/SeriesGenre' }
+
+        id: { type: integer }
+        isAiring: { $ref: '#/components/schemas/BooleanInt' }
+        links:
+          type: array
+          items: { $ref: '#/components/schemas/SeriesLink' }
+
+        myAnimeListId: { type: integer }
+        myAnimeListScore: { type: number }
+        numberOfEpisodes: { type: integer }
+        posterUrl: { $ref: '#/components/schemas/URL' }
+        season: { type: string }
+        titles: { $ref: '#/components/schemas/SeriesTitles' }
+        type: { $ref: '#/components/schemas/SeriesType' }
+        typeTitle: { type: string }
+        url: { $ref: '#/components/schemas/URL' }
+        year: { type: integer }
+
+    ListSeriesResponseBody:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/ListSeriesItem' }
+
+    SeriesDescription:
+      type: object
+      required: [source, value]
+      properties:
+        source: { type: string }
+        value: { type: string }
+
+    SeriesGenre:
+      type: object
+      required: [id, title]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+
+    SeriesLink:
+      type: object
+      required: [title, url]
+      properties:
+        title: { type: string }
+        url: { $ref: '#/components/schemas/URL' }
+
+    SeriesTitles:
+      type: object
+      required: [romaji]
+      properties:
+        romaji: { type: string }
+        ru: { type: string }
+        en: { type: string }
+
+    SeriesType:
+      type: string
+      enum: [tv, ova, ona, movie, special, tv_special, music, pv, cm]
 
     URL:
       type: string

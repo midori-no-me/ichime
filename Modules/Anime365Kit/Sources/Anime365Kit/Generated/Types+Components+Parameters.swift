@@ -17,6 +17,10 @@ extension Components {
         public typealias AccessTokenOptional = Components.Schemas.AccessToken
         /// - Remark: Generated from `#/components/parameters/AccessTokenRequired`.
         public typealias AccessTokenRequired = Components.Schemas.AccessToken
+        /// Список полей, которые необходимо оставить в ответе. Строка со значениями, разделенными запятой.
+        ///
+        /// - Remark: Generated from `#/components/parameters/Fields`.
+        public typealias Fields = Swift.String
         /// - Remark: Generated from `#/components/parameters/PaginationLimit`.
         public typealias PaginationLimit = Swift.Int
         /// - Remark: Generated from `#/components/parameters/PaginationOffset`.
