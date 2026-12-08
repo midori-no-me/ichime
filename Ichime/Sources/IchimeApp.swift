@@ -1,5 +1,6 @@
 import IchimeAuthSession
 import IchimeLibrary
+import IchimeOngoings
 import IchimeSettings
 import SwiftUI
 
@@ -28,6 +29,7 @@ struct IchimeApp: App {
           anime365BaseURLRepository: self.anime365BaseURLRepository,
           authSession: self.authSession,
         ),
+        ongoingsService: OngoingsService(anime365BaseURLRepository: self.anime365BaseURLRepository),
       )
     }
   }

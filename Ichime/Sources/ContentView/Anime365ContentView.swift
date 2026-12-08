@@ -1,6 +1,7 @@
 import IchimeAuthSession
 import IchimeCore
 import IchimeLibrary
+import IchimeOngoings
 import IchimeSettings
 import SwiftUI
 
@@ -17,6 +18,7 @@ struct Anime365ContentView: View {
   let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
   let authSession: AuthSession
   let currentlyWatchingService: CurrentlyWatchingService
+  let ongoingsService: OngoingsService
 
   // MARK: SwiftUI Properties
 
@@ -39,13 +41,11 @@ struct Anime365ContentView: View {
                 )
                 .id(self.anime365BaseURLRepository.baseURL)
               }
-              if self.authSession.currentUser != nil {
-                CurrentlyWatchingSection(
-                  service: self.currentlyWatchingService,
-                  preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
-                )
-                .id(self.anime365BaseURLRepository.baseURL)
-              }
+              OngoingsSection(
+                service: self.ongoingsService,
+                preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+              )
+              .id(self.anime365BaseURLRepository.baseURL)
             }
             .padding(.horizontal)
           }

@@ -2,6 +2,7 @@ import SwiftUI
 import IchimeAuthSession
 import IchimeCore
 import IchimeLibrary
+import IchimeOngoings
 import IchimeSettings
 
 struct ContentView: View {
@@ -16,6 +17,7 @@ struct ContentView: View {
   let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
   let authSession: AuthSession
   let currentlyWatchingService: CurrentlyWatchingService
+  let ongoingsService: OngoingsService
 
   // MARK: Content Properties
 
@@ -34,6 +36,7 @@ struct ContentView: View {
           preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
           authSession: self.authSession,
           currentlyWatchingService: self.currentlyWatchingService,
+          ongoingsService: self.ongoingsService,
           selectedWebsite: self.$selectedWebsite,
         )
       case .hentai365:

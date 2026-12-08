@@ -232,6 +232,7 @@ components:
         numberOfEpisodes: { type: integer }
         posterUrl: { $ref: '#/components/schemas/URL' }
         season: { type: string }
+        title: { type: string }
         titles: { $ref: '#/components/schemas/SeriesTitles' }
         type: { $ref: '#/components/schemas/SeriesType' }
         typeTitle: { type: string }

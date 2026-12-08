@@ -211,6 +211,8 @@ extension Components {
             public var posterUrl: Components.Schemas.Url?
             /// - Remark: Generated from `#/components/schemas/ListSeriesItem/season`.
             public var season: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ListSeriesItem/title`.
+            public var title: Swift.String?
             /// - Remark: Generated from `#/components/schemas/ListSeriesItem/titles`.
             public var titles: Components.Schemas.SeriesTitles?
             /// - Remark: Generated from `#/components/schemas/ListSeriesItem/type`.
@@ -235,6 +237,7 @@ extension Components {
             ///   - numberOfEpisodes:
             ///   - posterUrl:
             ///   - season:
+            ///   - title:
             ///   - titles:
             ///   - _type:
             ///   - typeTitle:
@@ -252,6 +255,7 @@ extension Components {
                 numberOfEpisodes: Swift.Int? = nil,
                 posterUrl: Components.Schemas.Url? = nil,
                 season: Swift.String? = nil,
+                title: Swift.String? = nil,
                 titles: Components.Schemas.SeriesTitles? = nil,
                 _type: Components.Schemas.SeriesType? = nil,
                 typeTitle: Swift.String? = nil,
@@ -269,6 +273,7 @@ extension Components {
                 self.numberOfEpisodes = numberOfEpisodes
                 self.posterUrl = posterUrl
                 self.season = season
+                self.title = title
                 self.titles = titles
                 self._type = _type
                 self.typeTitle = typeTitle
@@ -287,6 +292,7 @@ extension Components {
                 case numberOfEpisodes
                 case posterUrl
                 case season
+                case title
                 case titles
                 case _type = "type"
                 case typeTitle

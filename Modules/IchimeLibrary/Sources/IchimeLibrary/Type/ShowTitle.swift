@@ -22,6 +22,15 @@ public struct ShowTitle: Sendable {
     self.init(romaji: title.romaji, russian: title.russian, fullTitle: title.fullTitle)
   }
 
+  public init(_ titles: Components.Schemas.SeriesTitles, fullTitle: String) {
+    self.init(
+      romaji: titles.romaji,
+      english: titles.en,
+      russian: titles.ru,
+      fullTitle: fullTitle,
+    )
+  }
+
   // MARK: Functions
 
   @MainActor
