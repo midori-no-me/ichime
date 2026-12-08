@@ -76,7 +76,18 @@ struct OngoingsSection: View {
       .scrollIndicators(.hidden)
       .scrollClipDisabled()
       .overlay {
-        self.statusOverlay
+        switch self.state {
+        case .loaded(let shows, _) where shows.isEmpty:
+          CompactContentUnavailableView("Пусто", systemImage: "rectangle.portrait.on.rectangle.portrait.angled", description: Text("Ничего не нашлось."))
+        case .failed(let error):
+          CompactContentUnavailableView(error) {
+            Button("Обновить") {
+              self.state = .loading
+              self.loadAttempt += 1
+            }
+          }
+        default: EmptyView()
+        }
       }
     }
     .task(id: self.loadAttempt) {
@@ -102,28 +113,6 @@ struct OngoingsSection: View {
   private var placeholders: some View {
     ShowCardHStack(cards: [ShowPreview](), loadMore: nil, showsPlaceholders: true) { _ in
       ShowCard.placeholder
-    }
-  }
-
-  @ViewBuilder
-  private var statusOverlay: some View {
-    switch self.state {
-    case .loaded(let shows, _) where shows.isEmpty:
-      Text("Нет онгоингов")
-        .foregroundStyle(.secondary)
-        .padding()
-    case .failed(let error):
-      ErrorUnavailableView(error) {
-        Button("Обновить") {
-          self.state = .loading
-          self.loadAttempt += 1
-        }
-      }
-      .padding()
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .background(RoundedRectangle(cornerRadius: 12, style: .circular).foregroundStyle(.quinary))
-    default:
-      EmptyView()
     }
   }
 

@@ -73,16 +73,17 @@ struct CurrentlyWatchingSection: View {
       .scrollIndicators(.hidden)
       .scrollClipDisabled()
       .overlay {
-        if case .failed(let error) = self.state {
-          ErrorUnavailableView(error) {
+        switch self.state {
+        case .loaded(let shows, _) where shows.isEmpty:
+          CompactContentUnavailableView("Пусто", systemImage: "rectangle.portrait.on.rectangle.portrait.angled", description: Text("Похоже, вы всё посмотрели."))
+        case .failed(let error):
+          CompactContentUnavailableView(error) {
             Button("Обновить") {
               self.state = .loading
               self.loadAttempt += 1
             }
           }
-          .padding()
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
-          .background(RoundedRectangle(cornerRadius: 12, style: .circular).foregroundStyle(.quinary))
+        default: EmptyView()
         }
       }
     }
