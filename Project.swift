@@ -40,6 +40,7 @@ let project: Project = .init(
         .external(name: "IchimeLibrary"),
         .external(name: "IchimeSettings"),
         .external(name: "IchimeUtils"),
+        .external(name: "OpenAPIRuntime"),
       ],
       settings: .settings(base: ichimeSettings()),
       additionalFiles: [

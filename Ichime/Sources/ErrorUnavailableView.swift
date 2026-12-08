@@ -1,4 +1,5 @@
 import Foundation
+import OpenAPIRuntime
 import SwiftUI
 
 struct ErrorUnavailableView<Actions: View>: View {
@@ -15,17 +16,29 @@ struct ErrorUnavailableView<Actions: View>: View {
       self.init(error, actions: actions)
     }
     else {
-      let error = error as NSError
-      self.init(title: error.localizedDescription, failureReason: error.localizedFailureReason, actions: actions())
+      self.init(error as NSError, actions: actions)
     }
   }
 
   init(_ error: any LocalizedError, @ViewBuilder actions: () -> Actions = { EmptyView() }) {
-    self.init(
-      title: error.errorDescription ?? String(localized: "Ошибка"),
-      failureReason: error.failureReason,
-      actions: actions(),
-    )
+    if let error = error as? ClientError {
+      self.init(error, actions: actions)
+    }
+    else {
+      self.init(
+        title: error.errorDescription ?? String(localized: "Ошибка"),
+        failureReason: error.failureReason,
+        actions: actions(),
+      )
+    }
+  }
+
+  init(_ error: NSError, @ViewBuilder actions: () -> Actions = { EmptyView() }) {
+    self.init(title: error.localizedDescription, failureReason: error.localizedFailureReason, actions: actions())
+  }
+
+  init(_ error: ClientError, @ViewBuilder actions: () -> Actions = { EmptyView() }) {
+    self.init(error.underlyingError, actions: actions)
   }
 
   private init(title: String, failureReason: String?, actions: Actions) {

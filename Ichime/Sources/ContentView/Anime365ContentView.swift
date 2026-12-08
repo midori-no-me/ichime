@@ -31,14 +31,23 @@ struct Anime365ContentView: View {
       Tab("Главная", systemImage: "house", value: .home) {
         NavigationStack {
           ScrollView(.vertical) {
-            if self.authSession.currentUser != nil {
-              CurrentlyWatchingSection(
-                service: self.currentlyWatchingService,
-                preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
-              )
-              .id(self.anime365BaseURLRepository.baseURL)
-              .padding(.horizontal)
+            VStack(spacing: 24) {
+              if self.authSession.currentUser != nil {
+                CurrentlyWatchingSection(
+                  service: self.currentlyWatchingService,
+                  preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+                )
+                .id(self.anime365BaseURLRepository.baseURL)
+              }
+              if self.authSession.currentUser != nil {
+                CurrentlyWatchingSection(
+                  service: self.currentlyWatchingService,
+                  preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+                )
+                .id(self.anime365BaseURLRepository.baseURL)
+              }
             }
+            .padding(.horizontal)
           }
           .toolbar {
             ToolbarItem {
