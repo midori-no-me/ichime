@@ -74,7 +74,6 @@ struct OngoingsSection: View {
         }
       }
       .scrollIndicators(.hidden)
-      .scrollClipDisabled()
       .overlay {
         switch self.state {
         case .loaded(let shows, _) where shows.isEmpty:
