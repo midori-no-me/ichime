@@ -1,5 +1,5 @@
-import SwiftUI
 import IchimeAuthSession
+import SwiftUI
 
 extension AuthSession {
   static func animated() -> AuthSession {

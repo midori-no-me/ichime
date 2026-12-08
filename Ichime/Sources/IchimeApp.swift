@@ -8,6 +8,7 @@ import SwiftUI
 struct IchimeApp: App {
   // MARK: SwiftUI Properties
 
+  @UIApplicationDelegateAdaptor(AnalyticsAppDelegate.self) private var analyticsAppDelegate
   @State private var authSession = AuthSession.animated()
 
   // MARK: Properties
@@ -31,6 +32,9 @@ struct IchimeApp: App {
         ),
         ongoingsService: OngoingsService(anime365BaseURLRepository: self.anime365BaseURLRepository),
       )
+      .onChange(of: self.authSession.currentUser?.id, initial: true) { _, userID in
+        self.analyticsAppDelegate.updateAnalyticsProfile(userID: userID)
+      }
     }
   }
 }

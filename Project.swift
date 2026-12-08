@@ -2,10 +2,16 @@ import ProjectDescription
 
 let developmentTeam = Environment.developmentTeam.getString(default: "")
 let anime365AppID = Environment.anime365AppId.getString(default: "")
+let appMetricaAPIKey = Environment.appmetricaApiKey.getString(default: "")
+let appVersion = Environment.appVersion.getString(default: "1.0")
+let buildNumber = Environment.buildNumber.getString(default: "1")
 
 private func ichimeSettings() -> SettingsDictionary {
   var ichimeSettings: SettingsDictionary = [
+    "CURRENT_PROJECT_VERSION": .string(buildNumber),
     "ENABLE_USER_SCRIPT_SANDBOXING": "NO",
+    "MARKETING_VERSION": .string(appVersion),
+    "OTHER_LDFLAGS": "$(inherited) -ObjC",
     "SWIFT_VERSION": "6.0",
   ]
 
@@ -28,12 +34,17 @@ let project: Project = .init(
       deploymentTargets: .multiplatform(iOS: "27.2"),
       infoPlist: .extendingDefault(with: [
         "Anime365AppID": .string(anime365AppID),
+        "AppMetricaAPIKey": .string(appMetricaAPIKey),
+        "CFBundleShortVersionString": "$(MARKETING_VERSION)",
+        "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
         "UILaunchScreen": ["UIColorName": "", "UIImageName": ""],
         "UIApplicationSceneManifest": ["UIApplicationSupportsMultipleScenes": false],
       ]),
       resources: ["Resources/Settings.bundle"],
       buildableFolders: ["Ichime/Sources", "Ichime/Resources"],
       dependencies: [
+        .external(name: "AppMetricaCore"),
+        .external(name: "AppMetricaCrashes"),
         .external(name: "Collections"),
         .external(name: "IchimeAuthSession"),
         .external(name: "IchimeCore"),

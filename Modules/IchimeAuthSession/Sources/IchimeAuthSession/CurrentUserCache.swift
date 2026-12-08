@@ -4,7 +4,7 @@ import ObservableDefaults
 public struct CurrentUser: Codable, Sendable {
   // MARK: Properties
 
-  let id: Int
+  public let id: Int
   public let name: String
   public let isPremium: Bool
   public let premiumUntil: Date?
