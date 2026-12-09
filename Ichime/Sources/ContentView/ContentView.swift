@@ -4,6 +4,7 @@ import IchimeCore
 import IchimeLibrary
 import IchimeOngoings
 import IchimeSettings
+import IchimeTopScored
 
 struct ContentView: View {
   // MARK: SwiftUI Properties
@@ -18,6 +19,7 @@ struct ContentView: View {
   let authSession: AuthSession
   let currentlyWatchingService: CurrentlyWatchingService
   let ongoingsService: OngoingsService
+  let topScoredService: TopScoredService
 
   // MARK: Content Properties
 
@@ -37,6 +39,7 @@ struct ContentView: View {
           authSession: self.authSession,
           currentlyWatchingService: self.currentlyWatchingService,
           ongoingsService: self.ongoingsService,
+          topScoredService: self.topScoredService,
           selectedWebsite: self.$selectedWebsite,
         )
       case .hentai365:
@@ -45,6 +48,7 @@ struct ContentView: View {
           hentai365BaseURLRepository: self.hentai365BaseURLRepository,
           preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
           authSession: self.authSession,
+          topScoredService: self.topScoredService,
           selectedWebsite: self.$selectedWebsite,
         )
       }

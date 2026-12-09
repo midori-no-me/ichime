@@ -16,7 +16,7 @@ public enum ShowKind: Sendable {
 
   public var cardLabel: String? {
     switch self {
-    case .tv: nil
+    case .tv: "TV"
     case .movie: String(localized: "Фильм")
     case .ova: "OVA"
     case .ona: "ONA"

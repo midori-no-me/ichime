@@ -3,6 +3,7 @@ import IchimeCore
 import IchimeLibrary
 import IchimeOngoings
 import IchimeSettings
+import IchimeTopScored
 import SwiftUI
 
 struct Anime365ContentView: View {
@@ -19,6 +20,7 @@ struct Anime365ContentView: View {
   let authSession: AuthSession
   let currentlyWatchingService: CurrentlyWatchingService
   let ongoingsService: OngoingsService
+  let topScoredService: TopScoredService
 
   // MARK: SwiftUI Properties
 
@@ -41,8 +43,17 @@ struct Anime365ContentView: View {
                 )
                 .id(self.anime365BaseURLRepository.baseURL)
               }
+
               OngoingsSection(
                 service: self.ongoingsService,
+                preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+              )
+              .id(self.anime365BaseURLRepository.baseURL)
+
+              TopScoredSection(
+                website: .anime365,
+                baseURL: self.anime365BaseURLRepository.baseURL,
+                service: self.topScoredService,
                 preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
               )
               .id(self.anime365BaseURLRepository.baseURL)

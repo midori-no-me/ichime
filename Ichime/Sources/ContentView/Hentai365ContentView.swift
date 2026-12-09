@@ -1,6 +1,7 @@
 import IchimeAuthSession
 import IchimeCore
 import IchimeSettings
+import IchimeTopScored
 import SwiftUI
 
 struct Hentai365ContentView: View {
@@ -13,6 +14,7 @@ struct Hentai365ContentView: View {
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
   let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
   let authSession: AuthSession
+  let topScoredService: TopScoredService
 
   // MARK: SwiftUI Properties
 
@@ -27,8 +29,17 @@ struct Hentai365ContentView: View {
       Tab("Главная", systemImage: "house", value: .home) {
         NavigationStack {
           ScrollView(.vertical) {
-            Text("Hentai 365")
+            VStack(spacing: 24) {
+              TopScoredSection(
+                website: .hentai365,
+                baseURL: self.hentai365BaseURLRepository.baseURL,
+                service: self.topScoredService,
+                preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+              )
+              .id(self.hentai365BaseURLRepository.baseURL)
+            }
           }
+          .safeAreaPadding(.horizontal)
           .toolbar {
             ToolbarItem {
               ProfileButton(

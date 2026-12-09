@@ -52,6 +52,7 @@ let project: Project = .init(
         .external(name: "IchimeOngoings"),
         .external(name: "IchimeSettings"),
         .external(name: "IchimeShow"),
+        .external(name: "IchimeTopScored"),
         .external(name: "IchimeUtils"),
         .external(name: "OpenAPIRuntime"),
       ],

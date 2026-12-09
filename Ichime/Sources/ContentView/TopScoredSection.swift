@@ -1,0 +1,166 @@
+import IchimeCore
+import IchimeSettings
+import IchimeShow
+import IchimeTopScored
+import OrderedCollections
+import SwiftUI
+
+struct TopScoredSection: View {
+  // MARK: Nested Types
+
+  private enum LoadState {
+    case loading
+    case loaded(shows: OrderedSet<ShowPreview>, nextOffset: Int?)
+    case failed(any Error)
+  }
+
+  // MARK: SwiftUI Properties
+
+  @State private var state: LoadState = .loading
+  @State private var loadAttempt = 0
+  #if os(tvOS)
+    @State private var isLoadingMore = false
+  #endif
+
+  // MARK: Properties
+
+  let website: Website
+  let baseURL: URL
+  let service: TopScoredService
+  let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
+
+  // MARK: Computed Properties
+
+  private var loadMoreAction: (() async -> Void)? {
+    #if os(tvOS)
+      return { await self.loadMore() }
+    #else
+      return nil
+    #endif
+  }
+
+  // MARK: Content Properties
+
+  var body: some View {
+    VStack {
+      SectionHeader(title: "С высоким рейтингом", showsChevron: false)
+
+      ScrollView(.horizontal) {
+        switch self.state {
+        case .loading:
+          self.placeholders
+        case .loaded(let shows, _) where !shows.isEmpty:
+          ShowCardHStack(cards: shows.elements, loadMore: self.loadMoreAction) { show in
+            NavigationLink {
+              Text("Здесь будет информация о тайтле")
+                .navigationTitle(show.title.preferredTitle(using: self.preferredTitleLanguageRepository))
+            } label: {
+              ShowCard(
+                imageURL: show.posterURL,
+                topChips: show.myAnimeListScore.map { [ShowScoreFormatter.string(for: $0)] } ?? [],
+                bottomChips: self.bottomChips(for: show),
+                label: ShowTitleView(
+                  title: show.title,
+                  preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+                ),
+              )
+              .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+          }
+        case .loaded, .failed:
+          self.placeholders.hidden()
+        }
+      }
+      .scrollIndicators(.hidden)
+      .overlay {
+        switch self.state {
+        case .loaded(let shows, _) where shows.isEmpty:
+          CompactContentUnavailableView("Пусто", systemImage: "rectangle.portrait.on.rectangle.portrait.angled", description: Text("Ничего не нашлось."))
+        case .failed(let error):
+          CompactContentUnavailableView(error) {
+            Button("Обновить") {
+              self.state = .loading
+              self.loadAttempt += 1
+            }
+          }
+        default: EmptyView()
+        }
+      }
+    }
+    .task(id: self.loadAttempt) {
+      await self.loadFirstPage()
+    }
+  }
+
+  private var placeholders: some View {
+    ShowCardHStack(cards: [ShowPreview](), loadMore: nil, showsPlaceholders: true) { _ in
+      ShowCard.placeholder
+    }
+  }
+
+  // MARK: Functions
+
+  private func bottomChips(for show: ShowPreview) -> [String] {
+    [show.kind.flatMap(self.typeChip(for:)), show.airingSeason?.cardLabel].compactMap { $0 }
+  }
+
+  private func typeChip(for kind: ShowKind) -> String? {
+    let hiddenKinds: Set<ShowKind> = switch self.website {
+    case .anime365: [.tv]
+    case .hentai365: [.ova]
+    }
+
+    guard !hiddenKinds.contains(kind) else { return nil }
+
+    return kind.cardLabel
+  }
+
+  private func loadFirstPage() async {
+    guard case .loading = self.state else { return }
+
+    do {
+      let page = try await self.service.loadPage(baseURL: self.baseURL)
+      try Task.checkCancellation()
+      withAnimation {
+        self.state = .loaded(shows: OrderedSet(page.shows), nextOffset: page.nextOffset)
+      }
+    }
+    catch {
+      guard !Task.isCancelled else { return }
+      withAnimation {
+        self.state = .failed(error)
+      }
+    }
+  }
+
+  #if os(tvOS)
+    private func loadMore() async {
+      guard case .loaded(let shows, .some(let offset)) = self.state,
+        !self.isLoadingMore
+      else { return }
+
+      self.isLoadingMore = true
+      defer { self.isLoadingMore = false }
+
+      var nextOffset: Int? = offset
+      var updatedShows = shows
+
+      while let offset = nextOffset {
+        guard let page = try? await self.service.loadPage(baseURL: self.baseURL, offset: offset),
+          !Task.isCancelled
+        else { return }
+
+        updatedShows.formUnion(page.shows)
+        nextOffset = page.nextOffset
+
+        if updatedShows.count > shows.count || nextOffset == nil {
+          withAnimation {
+            self.state = .loaded(shows: updatedShows, nextOffset: nextOffset)
+          }
+          return
+        }
+      }
+    }
+  #endif
+}
