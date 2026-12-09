@@ -117,10 +117,16 @@ struct OngoingsSection: View {
   // MARK: Functions
 
   private func bottomChips(for show: ShowPreview) -> [String] {
-    var chips = show.kind.flatMap(\.cardLabel).map { [$0] } ?? []
+    var chips: [String] = []
+
+    if let kind = show.kind, kind != .tv {
+      chips.append(kind.cardLabel)
+    }
+
     if let season = show.airingSeason, season != self.currentSeason {
       chips.append(season.cardLabel)
     }
+
     return chips
   }
 

@@ -102,19 +102,24 @@ struct TopScoredSection: View {
   // MARK: Functions
 
   private func bottomChips(for show: ShowPreview) -> [String] {
-    [show.kind.flatMap(self.typeChip(for:)), show.airingSeason?.cardLabel].compactMap { $0 }
-  }
+    var chips: [String] = []
 
-  private func typeChip(for kind: ShowKind) -> String? {
-    let hiddenKinds: Set<ShowKind> = switch self.website {
-    case .anime365: [.tv]
-    case .hentai365: [.ova]
+    let hiddenKind: ShowKind = switch self.website {
+    case .anime365: .tv
+    case .hentai365: .ova
     }
 
-    guard !hiddenKinds.contains(kind) else { return nil }
+    if let kind = show.kind, kind != hiddenKind {
+      chips.append(kind.cardLabel)
+    }
 
-    return kind.cardLabel
+    if let season = show.airingSeason {
+      chips.append(season.cardLabel)
+    }
+
+    return chips
   }
+
 
   private func loadFirstPage() async {
     guard case .loading = self.state else { return }

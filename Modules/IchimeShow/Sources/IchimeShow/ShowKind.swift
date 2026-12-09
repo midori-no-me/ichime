@@ -14,7 +14,7 @@ public enum ShowKind: Sendable {
 
   // MARK: Computed Properties
 
-  public var cardLabel: String? {
+  public var cardLabel: String {
     switch self {
     case .tv: "TV"
     case .movie: String(localized: "Фильм")
