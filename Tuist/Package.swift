@@ -3,18 +3,8 @@ import PackageDescription
 
 #if TUIST
   import struct ProjectDescription.PackageSettings
-  import struct ProjectDescription.Settings
 
-  // Match the app's iOS deployment target for modules that use Observation.
-  let appModuleSettings = Settings.settings(base: ["IPHONEOS_DEPLOYMENT_TARGET[sdk=iphone*]": "27.2"])
-  let packageSettings: PackageSettings = .init(targetSettings: [
-    "IchimeAuthSession": appModuleSettings,
-    "IchimeCore": appModuleSettings,
-    "IchimeLibrary": appModuleSettings,
-    "IchimeOngoings": appModuleSettings,
-    "IchimeSettings": appModuleSettings,
-    "IchimeShow": appModuleSettings,
-  ])
+  let packageSettings: PackageSettings = .init(productTypes: [:])
 #endif
 
 let package = Package(

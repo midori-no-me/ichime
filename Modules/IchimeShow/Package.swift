@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
   name: "IchimeShow",
+  platforms: [.iOS("27.2"), .tvOS("27.2")],
   products: [
     .library(name: "IchimeShow", targets: ["IchimeShow"])
   ],
