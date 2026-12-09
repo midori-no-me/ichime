@@ -1,4 +1,5 @@
 import AppMetricaCore
+import IchimeCore
 import UIKit
 
 final class AnalyticsAppDelegate: NSObject, UIApplicationDelegate {
@@ -7,6 +8,20 @@ final class AnalyticsAppDelegate: NSObject, UIApplicationDelegate {
   struct Profile: Equatable {
     let userID: Int
     let hasPremium: Bool
+  }
+
+  enum Screen: String {
+    case home
+  }
+
+  // MARK: Static Functions
+
+  static func reportScreenView(_ screen: Screen, website: Website) {
+    AppMetrica.reportEvent(
+      name: "screen_view",
+      parameters: ["screen": screen.rawValue, "website": website.rawValue],
+      onFailure: nil,
+    )
   }
 
   // MARK: Functions

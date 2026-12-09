@@ -27,33 +27,14 @@ struct Hentai365ContentView: View {
   var body: some View {
     TabView(selection: self.$selectedTab) {
       Tab("Главная", systemImage: "house", value: .home) {
-        NavigationStack {
-          ScrollView(.vertical) {
-            VStack(spacing: 24) {
-              TopScoredSection(
-                website: .hentai365,
-                baseURL: self.hentai365BaseURLRepository.baseURL,
-                service: self.topScoredService,
-                preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
-              )
-              .id(self.hentai365BaseURLRepository.baseURL)
-            }
-            .safeAreaPadding(.horizontal)
-          }
-          .toolbar {
-            ToolbarItem {
-              ProfileButton(
-                anime365BaseURLRepository: anime365BaseURLRepository,
-                hentai365BaseURLRepository: hentai365BaseURLRepository,
-                preferredTitleLanguageRepository: preferredTitleLanguageRepository,
-                authSession: self.authSession,
-                selectedWebsite: self.$selectedWebsite,
-              )
-            }
-          }
-          .navigationTitle(.init(verbatim: "Hentai 365"))
-          .navigationSubtitle(.init(verbatim: hentai365BaseURLRepository.baseURL.host() ?? ""))
-        }
+        Hentai365HomeView(
+          selectedWebsite: self.$selectedWebsite,
+          anime365BaseURLRepository: self.anime365BaseURLRepository,
+          hentai365BaseURLRepository: self.hentai365BaseURLRepository,
+          preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+          authSession: self.authSession,
+          topScoredService: self.topScoredService,
+        )
       }
 
       Tab("Поиск", systemImage: "magnifyingglass", value: .search, role: .search) {

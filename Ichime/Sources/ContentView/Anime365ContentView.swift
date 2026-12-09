@@ -33,47 +33,16 @@ struct Anime365ContentView: View {
   var body: some View {
     TabView(selection: self.$selectedTab) {
       Tab("Главная", systemImage: "house", value: .home) {
-        NavigationStack {
-          ScrollView(.vertical) {
-            VStack(spacing: 24) {
-              if self.authSession.currentUser != nil {
-                CurrentlyWatchingSection(
-                  service: self.currentlyWatchingService,
-                  preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
-                )
-                .id(self.anime365BaseURLRepository.baseURL)
-              }
-
-              OngoingsSection(
-                service: self.ongoingsService,
-                preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
-              )
-              .id(self.anime365BaseURLRepository.baseURL)
-
-              TopScoredSection(
-                website: .anime365,
-                baseURL: self.anime365BaseURLRepository.baseURL,
-                service: self.topScoredService,
-                preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
-              )
-              .id(self.anime365BaseURLRepository.baseURL)
-            }
-            .safeAreaPadding(.horizontal)
-          }
-          .toolbar {
-            ToolbarItem {
-              ProfileButton(
-                anime365BaseURLRepository: anime365BaseURLRepository,
-                hentai365BaseURLRepository: hentai365BaseURLRepository,
-                preferredTitleLanguageRepository: preferredTitleLanguageRepository,
-                authSession: self.authSession,
-                selectedWebsite: self.$selectedWebsite,
-              )
-            }
-          }
-          .navigationTitle(.init(verbatim: "Anime 365"))
-          .navigationSubtitle(.init(verbatim: anime365BaseURLRepository.baseURL.host() ?? ""))
-        }
+        Anime365HomeView(
+          selectedWebsite: self.$selectedWebsite,
+          anime365BaseURLRepository: self.anime365BaseURLRepository,
+          hentai365BaseURLRepository: self.hentai365BaseURLRepository,
+          preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+          authSession: self.authSession,
+          currentlyWatchingService: self.currentlyWatchingService,
+          ongoingsService: self.ongoingsService,
+          topScoredService: self.topScoredService,
+        )
       }
 
       Tab("Календарь", systemImage: "calendar", value: .calendar) {
