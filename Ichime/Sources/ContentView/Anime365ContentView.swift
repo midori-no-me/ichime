@@ -58,8 +58,8 @@ struct Anime365ContentView: View {
               )
               .id(self.anime365BaseURLRepository.baseURL)
             }
+            .safeAreaPadding(.horizontal)
           }
-          .safeAreaPadding(.horizontal)
           .toolbar {
             ToolbarItem {
               ProfileButton(

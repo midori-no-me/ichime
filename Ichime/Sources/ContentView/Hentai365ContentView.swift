@@ -38,8 +38,8 @@ struct Hentai365ContentView: View {
               )
               .id(self.hentai365BaseURLRepository.baseURL)
             }
+            .safeAreaPadding(.horizontal)
           }
-          .safeAreaPadding(.horizontal)
           .toolbar {
             ToolbarItem {
               ProfileButton(
