@@ -32,9 +32,13 @@ struct IchimeApp: App {
         ),
         ongoingsService: OngoingsService(anime365BaseURLRepository: self.anime365BaseURLRepository),
       )
-      .onChange(of: self.authSession.currentUser?.id, initial: true) { _, userID in
-        self.analyticsAppDelegate.updateAnalyticsProfile(userID: userID)
+      .onChange(of: self.analyticsProfile, initial: true) { _, profile in
+        self.analyticsAppDelegate.updateAnalyticsProfile(profile)
       }
     }
+  }
+
+  private var analyticsProfile: AnalyticsAppDelegate.Profile? {
+    self.authSession.currentUser.map { .init(userID: $0.id, hasPremium: $0.isPremium) }
   }
 }
