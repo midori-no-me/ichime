@@ -1,6 +1,6 @@
 import Foundation
-import IchimeLibrary
 import IchimeSettings
+import IchimeShow
 import SwiftUI
 
 struct ShowTitleView: View {

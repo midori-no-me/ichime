@@ -1,6 +1,4 @@
 import Anime365Kit
-import Foundation
-import IchimeLibrary
 import IchimeSettings
 import IchimeShow
 
@@ -13,26 +11,16 @@ public struct OngoingsService {
     public let nextOffset: Int?
   }
 
-  private struct UnexpectedStatus: LocalizedError {
-    // MARK: Properties
-
-    let code: Int
-
-    // MARK: Computed Properties
-
-    var errorDescription: String? { String(localized: "Неожиданный ответ от сайта.") }
-    var failureReason: String? { String(localized: "Статус-код \(self.code).") }
-  }
-
   // MARK: Properties
 
   private let anime365BaseURLRepository: Anime365BaseURLRepository
-  private let pageSize = 12
+  private let showService: ShowService
 
   // MARK: Lifecycle
 
-  public init(anime365BaseURLRepository: Anime365BaseURLRepository) {
+  public init(anime365BaseURLRepository: Anime365BaseURLRepository, showService: ShowService) {
     self.anime365BaseURLRepository = anime365BaseURLRepository
+    self.showService = showService
   }
 
   // MARK: Functions
@@ -45,40 +33,29 @@ public struct OngoingsService {
     chips.add(.type, values: excludedTypes.map { .init($0.rawValue) }, matching: .exclude)
     chips.add(.yearSeason, .range(from: startSeason.anime365Name, through: currentSeason.anime365Name))
 
-    let client = Client.anime365(baseURL: self.anime365BaseURLRepository.baseURL)
-    let response = try await client.listSeries(
-      query: .init(
-        limit: self.pageSize,
-        offset: offset,
-        fields: ["id", "title", "titles", "posterUrl", "type", "myAnimeListScore", "season"].joined(separator: ","),
-        chips: try chips.build(),
-        isActive: ._1,
-        isAiring: ._1,
-      )
+    let page = try await self.showService.list(
+      baseURL: self.anime365BaseURLRepository.baseURL,
+      offset: offset,
+      limit: 12,
+      fields: [.id, .fullTitle, .titles, .posterURL, .kind, .myAnimeListScore, .airingSeason],
+      chips: chips,
+      isActive: true,
+      isAiring: true,
     )
 
-    switch response {
-    case .ok(let payload):
-      let items = try payload.body.json.data
+    let previews = page.shows.compactMap { show -> ShowPreview? in
+      guard let id = show.id, let fullTitle = show.fullTitle, let titles = show.titles else { return nil }
 
-      let shows = items.compactMap { item -> ShowPreview? in
-        guard let id = item.id, let fullTitle = item.title, let titles = item.titles else { return nil }
-
-        let score = item.myAnimeListScore ?? 0
-
-        return ShowPreview(
-          id: id,
-          title: ShowTitle(titles, fullTitle: fullTitle),
-          posterURL: item.posterUrl,
-          kind: item._type.map(ShowKind.init(anime365Type:)),
-          myAnimeListScore: score > 0 ? score : nil,
-          airingSeason: item.season.flatMap(AiringSeason.init(anime365SeasonLabel:)),
-        )
-      }
-
-      return Page(shows: shows, nextOffset: items.count == self.pageSize ? offset + items.count : nil)
-    case .undocumented(let statusCode, _):
-      throw UnexpectedStatus(code: statusCode)
+      return ShowPreview(
+        id: id,
+        title: ShowTitle(romaji: titles.romaji, english: titles.english, russian: titles.russian, fullTitle: fullTitle),
+        posterURL: show.posterURL,
+        kind: show.kind,
+        myAnimeListScore: show.myAnimeListScore,
+        airingSeason: show.airingSeason,
+      )
     }
+
+    return Page(shows: previews, nextOffset: page.nextOffset)
   }
 }

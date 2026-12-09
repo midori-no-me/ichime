@@ -1,4 +1,3 @@
-import IchimeLibrary
 import IchimeOngoings
 import IchimeSettings
 import IchimeShow

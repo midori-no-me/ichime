@@ -2,6 +2,7 @@ import IchimeAuthSession
 import IchimeLibrary
 import IchimeOngoings
 import IchimeSettings
+import IchimeShow
 import SwiftUI
 
 @main
@@ -16,6 +17,7 @@ struct IchimeApp: App {
   private let anime365BaseURLRepository: Anime365BaseURLRepository = .init()
   private let hentai365BaseURLRepository: Hentai365BaseURLRepository = .init()
   private let preferredTitleLanguageRepository: PreferredTitleLanguageRepository = .init()
+  private let showService = ShowService()
 
   // MARK: Computed Properties
 
@@ -30,7 +32,10 @@ struct IchimeApp: App {
           anime365BaseURLRepository: self.anime365BaseURLRepository,
           authSession: self.authSession,
         ),
-        ongoingsService: OngoingsService(anime365BaseURLRepository: self.anime365BaseURLRepository),
+        ongoingsService: OngoingsService(
+          anime365BaseURLRepository: self.anime365BaseURLRepository,
+          showService: self.showService,
+        ),
       )
       .onChange(of: self.analyticsProfile, initial: true) { _, profile in
         self.analyticsAppDelegate.updateAnalyticsProfile(profile)

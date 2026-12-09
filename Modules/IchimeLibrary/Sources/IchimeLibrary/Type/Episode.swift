@@ -1,4 +1,5 @@
 import Foundation
+import IchimeShow
 
 public struct Episode: Identifiable, Hashable, Sendable {
   // MARK: Properties

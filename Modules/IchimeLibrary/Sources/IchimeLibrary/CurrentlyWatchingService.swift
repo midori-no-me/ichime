@@ -2,6 +2,7 @@ import Anime365Kit
 import Foundation
 import IchimeAuthSession
 import IchimeSettings
+import IchimeShow
 
 @MainActor
 public struct CurrentlyWatchingService {
