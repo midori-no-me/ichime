@@ -1,6 +1,7 @@
 import IchimeOngoings
 import IchimeSettings
 import IchimeShow
+import IchimeShowDetails
 import OrderedCollections
 import SwiftUI
 
@@ -24,7 +25,9 @@ struct OngoingsSection: View {
 
   // MARK: Properties
 
+  let baseURL: URL
   let service: OngoingsService
+  let showDetailsService: ShowDetailsService
   let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
 
   private let title: LocalizedStringKey = "Онгоинги"
@@ -52,8 +55,13 @@ struct OngoingsSection: View {
         case .loaded(let shows, _) where !shows.isEmpty:
           ShowCardHStack(cards: shows.elements, loadMore: self.loadMoreAction) { show in
             NavigationLink {
-              Text("Здесь будет информация о тайтле")
-                .navigationTitle(show.title.preferredTitle(using: self.preferredTitleLanguageRepository))
+              ShowDetailView(
+                service: self.showDetailsService,
+                showID: show.id,
+                website: .anime365,
+                baseURL: self.baseURL,
+                preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+              )
             } label: {
               ShowCard(
                 imageURL: show.posterURL,

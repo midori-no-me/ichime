@@ -11,6 +11,7 @@ final class AnalyticsAppDelegate: NSObject, UIApplicationDelegate {
   }
 
   enum Screen: String {
+    case show
     case home
   }
 
@@ -19,7 +20,22 @@ final class AnalyticsAppDelegate: NSObject, UIApplicationDelegate {
   static func reportScreenView(_ screen: Screen, website: Website) {
     AppMetrica.reportEvent(
       name: "screen_view",
-      parameters: ["screen": screen.rawValue, "website": website.rawValue],
+      parameters: [
+        "screen": screen.rawValue,
+        "website": website.rawValue,
+      ],
+      onFailure: nil,
+    )
+  }
+
+  static func reportScreenView(_ screen: Screen, website: Website, showID: Int) {
+    AppMetrica.reportEvent(
+      name: "screen_view",
+      parameters: [
+        "screen": screen.rawValue,
+        "website": website.rawValue,
+        "show_id": showID,
+      ],
       onFailure: nil,
     )
   }

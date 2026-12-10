@@ -1,6 +1,7 @@
 import IchimeCore
 import IchimeSettings
 import IchimeShow
+import IchimeShowDetails
 import IchimeTopScored
 import OrderedCollections
 import SwiftUI
@@ -27,6 +28,7 @@ struct TopScoredSection: View {
   let website: Website
   let baseURL: URL
   let service: TopScoredService
+  let showDetailsService: ShowDetailsService
   let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
 
   // MARK: Computed Properties
@@ -52,8 +54,13 @@ struct TopScoredSection: View {
         case .loaded(let shows, _) where !shows.isEmpty:
           ShowCardHStack(cards: shows.elements, loadMore: self.loadMoreAction) { show in
             NavigationLink {
-              Text("Здесь будет информация о тайтле")
-                .navigationTitle(show.title.preferredTitle(using: self.preferredTitleLanguageRepository))
+              ShowDetailView(
+                service: self.showDetailsService,
+                showID: show.id,
+                website: self.website,
+                baseURL: self.baseURL,
+                preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+              )
             } label: {
               ShowCard(
                 imageURL: show.posterURL,

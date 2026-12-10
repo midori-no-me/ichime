@@ -3,6 +3,7 @@ import IchimeCore
 import IchimeLibrary
 import IchimeOngoings
 import IchimeSettings
+import IchimeShowDetails
 import IchimeTopScored
 import SwiftUI
 
@@ -20,6 +21,7 @@ struct Anime365ContentView: View {
   let authSession: AuthSession
   let currentlyWatchingService: CurrentlyWatchingService
   let ongoingsService: OngoingsService
+  let showDetailsService: ShowDetailsService
   let topScoredService: TopScoredService
 
   // MARK: SwiftUI Properties
@@ -41,6 +43,7 @@ struct Anime365ContentView: View {
           authSession: self.authSession,
           currentlyWatchingService: self.currentlyWatchingService,
           ongoingsService: self.ongoingsService,
+          showDetailsService: self.showDetailsService,
           topScoredService: self.topScoredService,
         )
       }

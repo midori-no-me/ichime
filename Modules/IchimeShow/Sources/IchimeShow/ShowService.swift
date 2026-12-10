@@ -8,6 +8,7 @@ public struct ShowService {
   public enum Field: String, CaseIterable, Sendable {
     case id
     case fullTitle = "title"
+    case descriptions
     case titles
     case posterURL = "posterUrl"
     case kind = "type"
@@ -20,15 +21,37 @@ public struct ShowService {
     public let nextOffset: Int?
   }
 
-  private struct UnexpectedStatus: LocalizedError {
+  public enum LookupError: LocalizedError {
+    case notFound
+
+    public var errorDescription: String? {
+      switch self {
+      case .notFound: String(localized: "Тайтл не найден.")
+      }
+    }
+  }
+
+  private struct UnexpectedStatusCode: LocalizedError {
     // MARK: Properties
 
     let code: Int
 
     // MARK: Computed Properties
 
-    var errorDescription: String? { String(localized: "Неожиданный ответ от сайта.") }
+    var errorDescription: String? { String(localized: "Anime 365 вернул неожиданный статус-код.") }
     var failureReason: String? { String(localized: "Статус-код \(self.code).") }
+  }
+
+  private struct UnexpectedAPIErrorCode: LocalizedError {
+    // MARK: Properties
+
+    let code: Int
+    let message: String
+
+    // MARK: Computed Properties
+
+    var errorDescription: String? { String(localized: "Anime 365 вернул неожиданную ошибку из API.") }
+    var failureReason: String? { String(localized: "Ошибка \(self.code): \(self.message)") }
   }
 
   // MARK: Lifecycle
@@ -36,6 +59,26 @@ public struct ShowService {
   public init() {}
 
   // MARK: Functions
+
+  public func get(id: Int, baseURL: URL, fields: Set<Field>? = nil) async throws -> Show {
+    let client = Client.anime365(baseURL: baseURL)
+    let response = try await client.getSeries(
+      path: .init(id: id),
+      query: .init(fields: Self.requestedFields(fields)),
+    )
+
+    switch response {
+    case .ok(let payload):
+      switch try payload.body.json {
+      case .GetSeriesResponseBody(let body):
+        return Show(body.data)
+      case .ErrorResponseBody(let body):
+        throw body.error.code == 404 ? LookupError.notFound : UnexpectedAPIErrorCode(code: body.error.code, message: body.error.message)
+      }
+    case .undocumented(let statusCode, _):
+      throw UnexpectedStatusCode(code: statusCode)
+    }
+  }
 
   /// Omitting `fields` uses the server's default field selection.
   public func list(
@@ -47,13 +90,12 @@ public struct ShowService {
     isActive: Bool? = nil,
     isAiring: Bool? = nil,
   ) async throws -> Page {
-    let requestedFields = Field.allCases.filter { fields?.contains($0) == true }.map(\.rawValue).joined(separator: ",")
     let client = Client.anime365(baseURL: baseURL)
     let response = try await client.listSeries(
       query: .init(
         limit: limit,
         offset: offset,
-        fields: requestedFields.isEmpty ? nil : requestedFields,
+        fields: Self.requestedFields(fields),
         chips: try chips?.build(),
         isActive: isActive.map { $0 ? ._1 : ._0 },
         isAiring: isAiring.map { $0 ? ._1 : ._0 },
@@ -64,26 +106,16 @@ public struct ShowService {
     case .ok(let payload):
       let items = try payload.body.json.data
 
-      let shows = items.map { item in
-        let titles = item.titles.map { Show.Titles(romaji: $0.romaji, english: $0.en, russian: $0.ru) }
-        let score: Double? = item.myAnimeListScore.flatMap { $0 > 0 ? $0 : nil }
-
-        return Show(
-          id: item.id,
-          fullTitle: item.title,
-          titles: titles,
-          posterURL: item.posterUrl,
-          kind: item._type.map(ShowKind.init(anime365Type:)),
-          myAnimeListScore: score,
-          airingSeason: item.season.flatMap(AiringSeason.init(anime365SeasonLabel:)),
-        )
-      }
-
       let pageSize = limit ?? 50
       let nextOffset = items.count == pageSize ? (offset ?? 0) + items.count : nil
-      return Page(shows: shows, nextOffset: nextOffset)
+      return Page(shows: items.map(Show.init), nextOffset: nextOffset)
     case .undocumented(let statusCode, _):
-      throw UnexpectedStatus(code: statusCode)
+      throw UnexpectedStatusCode(code: statusCode)
     }
+  }
+
+  private static func requestedFields(_ fields: Set<Field>?) -> String? {
+    guard let fields, !fields.isEmpty else { return nil }
+    return Field.allCases.filter(fields.contains).map(\.rawValue).joined(separator: ",")
   }
 }

@@ -3,6 +3,7 @@ import IchimeLibrary
 import IchimeOngoings
 import IchimeSettings
 import IchimeShow
+import IchimeShowDetails
 import IchimeTopScored
 import SwiftUI
 
@@ -37,6 +38,7 @@ struct IchimeApp: App {
           anime365BaseURLRepository: self.anime365BaseURLRepository,
           showService: self.showService,
         ),
+        showDetailsService: ShowDetailsService(showService: self.showService),
         topScoredService: TopScoredService(showService: self.showService),
       )
       .onChange(of: self.analyticsProfile, initial: true) { _, profile in
