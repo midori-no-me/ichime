@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: Anime 365
-  version: "1.0"
+  version: '1.0'
   description: |
     API сайта Anime 365.
 
@@ -12,7 +12,7 @@ paths:
   /login:
     get:
       operationId: login
-      summary: Получить access_token по логину и паролю
+      summary: 'Получить access_token по логину и паролю'
       parameters:
         - name: app
           in: query
@@ -39,7 +39,7 @@ paths:
   /me:
     get:
       operationId: getMe
-      summary: Текущий пользователь
+      summary: 'Текущий пользователь'
       parameters:
         - $ref: '#/components/parameters/AccessTokenOptional'
       responses:
@@ -56,7 +56,7 @@ paths:
   /me/watch-next:
     get:
       operationId: getWatchNext
-      summary: Серии к просмотру
+      summary: 'Серии к просмотру'
       parameters:
         - $ref: '#/components/parameters/AccessTokenOptional'
         - $ref: '#/components/parameters/PaginationLimit'
@@ -77,18 +77,18 @@ paths:
   /series:
     get:
       operationId: listSeries
-      summary: Список тайтлов
+      summary: 'Список тайтлов'
       parameters:
         - $ref: '#/components/parameters/PaginationLimit'
         - $ref: '#/components/parameters/PaginationOffset'
         - $ref: '#/components/parameters/Fields'
         - name: query
           in: query
-          description: Поиск по названию.
+          description: 'Поиск по названию.'
           schema: { type: string }
         - name: chips
           in: query
-          description: Строка расширенного фильтра каталога.
+          description: 'Строка расширенного фильтра каталога.'
           schema: { type: string }
         - name: afterId
           in: query
@@ -104,7 +104,7 @@ paths:
           schema: { $ref: '#/components/schemas/BooleanInt' }
         - name: isAiring
           in: query
-          description: Онгоинг.
+          description: 'Онгоинг.'
           schema: { $ref: '#/components/schemas/BooleanInt' }
         - name: type
           in: query
@@ -117,7 +117,7 @@ paths:
           schema: { type: string }
       responses:
         '200':
-          description: Тайтлы, найденные по переданным параметрам.
+          description: 'Тайтлы, найденные по переданным параметрам.'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ListSeriesResponseBody' }
@@ -138,7 +138,7 @@ components:
     Fields:
       name: fields
       in: query
-      description: Список полей, которые необходимо оставить в ответе. Строка со значениями, разделенными запятой.
+      description: 'Список полей, которые необходимо оставить в ответе. Строка со значениями, разделенными запятой.'
       schema: { type: string }
 
     PaginationLimit:
@@ -190,7 +190,7 @@ components:
       required: [code, message]
       properties:
         code: { type: integer, example: 403 }
-        message: { type: string, example: "Authorization required." }
+        message: { type: string, example: 'Authorization required.' }
 
     ErrorResponseBody:
       type: object
@@ -293,7 +293,7 @@ components:
           required: [id, title, posterUrl]
           properties:
             id: { type: integer }
-            title: { type: string, example: "Чёрный клевер / Black Clover (2017)" }
+            title: { type: string, example: 'Чёрный клевер / Black Clover (2017)' }
             posterUrl: { $ref: '#/components/schemas/URL' }
 
         episode:
@@ -301,7 +301,7 @@ components:
           required: [id, episodeFull]
           properties:
             id: { type: integer }
-            episodeFull: { type: string, example: "59 серия" }
+            episodeFull: { type: string, example: '59 серия' }
 
     WatchNextResponseBody:
       type: object
