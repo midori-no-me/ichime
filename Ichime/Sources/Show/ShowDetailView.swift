@@ -12,6 +12,9 @@ struct ShowDetailView: View {
     case failed(any Error)
   }
 
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+  @Environment(\.verticalSizeClass) private var verticalSizeClass
+
   @State private var state: LoadState = .loading
   @State private var isLoading = false
 
@@ -31,13 +34,23 @@ struct ShowDetailView: View {
   var body: some View {
     let title = self.displayTitle
 
-    return ScrollView(.vertical) {
+    return ScrollView {
       ZStack {
-        // ScrollView should never be empty, using Color.clear as a placeholder
         Color.clear
 
-        if case .loaded = self.state {
-          Text("asd")
+        if case .loaded(let show) = self.state {
+          VStack {
+            if self.usesPortraitPoster {
+              PortraitPosterHeader(posterURL: show.posterURL) {
+                Text(verbatim: "Lorem ipsum dolor sit amet.")
+                  .font(.headline)
+              }
+            }
+
+            ForEach(0..<100) { i in
+              Text(String(i))
+            }
+          }
         }
       }
     }
@@ -49,7 +62,9 @@ struct ShowDetailView: View {
         ContentUnavailableView(
           "Тайтл не найден",
           systemImage: "exclamationmark.triangle",
-          description: Text("Возможно, этого тайтла не существует. Либо он был удален из базы данных \(self.website.title)."),
+          description: Text(
+            "Возможно, этого тайтла не существует. Либо он был удален из базы данных \(self.website.title)."
+          ),
         )
       case .failed(let error):
 
@@ -76,6 +91,7 @@ struct ShowDetailView: View {
     .navigationTitle(Text(verbatim: title?.preferredTitle(using: self.preferredTitleLanguage) ?? ""))
     .navigationSubtitle(Text(verbatim: title?.secondaryTitle(using: self.preferredTitleLanguage) ?? ""))
     .toolbarTitleDisplayMode(.large)
+    .scrollEdgeEffectStyle(.soft, for: .top)
     .refreshable { await self.load() }
     .task {
       if case .loading = self.state {
@@ -85,6 +101,11 @@ struct ShowDetailView: View {
     .onAppear {
       AnalyticsAppDelegate.reportScreenView(.show, website: self.website, showID: self.showID)
     }
+  }
+
+  private var usesPortraitPoster: Bool {
+    UIDevice.current.userInterfaceIdiom == .phone && self.horizontalSizeClass == .compact
+      && self.verticalSizeClass == .regular
   }
 
   private func load() async {
