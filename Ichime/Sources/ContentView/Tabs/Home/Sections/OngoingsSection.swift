@@ -28,7 +28,7 @@ struct OngoingsSection: View {
   let baseURL: URL
   let service: OngoingsService
   let showDetailsService: ShowDetailsService
-  let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
+  let preferredTitleLanguage: PreferredTitleLanguage
 
   private let title: LocalizedStringKey = "Онгоинги"
 
@@ -58,9 +58,10 @@ struct OngoingsSection: View {
               ShowDetailView(
                 service: self.showDetailsService,
                 showID: show.id,
+                title: show.title,
                 website: .anime365,
                 baseURL: self.baseURL,
-                preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+                preferredTitleLanguage: self.preferredTitleLanguage,
               )
             } label: {
               ShowCard(
@@ -69,7 +70,7 @@ struct OngoingsSection: View {
                 bottomChips: self.bottomChips(for: show),
                 label: ShowTitleView(
                   title: show.title,
-                  preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+                  preferredTitleLanguage: self.preferredTitleLanguage,
                 ),
               )
               .contentShape(Rectangle())

@@ -24,7 +24,7 @@ struct CurrentlyWatchingSection: View {
   // MARK: Properties
 
   let service: CurrentlyWatchingService
-  let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
+  let preferredTitleLanguage: PreferredTitleLanguage
 
   private let title: LocalizedStringKey = "Серии к просмотру"
 
@@ -59,7 +59,7 @@ struct CurrentlyWatchingSection: View {
                 bottomChips: [episode.label],
                 label: ShowTitleView(
                   title: episode.showTitle,
-                  preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+                  preferredTitleLanguage: self.preferredTitleLanguage,
                 ),
               )
               .contentShape(Rectangle())

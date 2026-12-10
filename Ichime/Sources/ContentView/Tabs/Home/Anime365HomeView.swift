@@ -28,13 +28,15 @@ struct Anime365HomeView: View {
   var body: some View {
     let baseURL = self.anime365BaseURLRepository.baseURL
 
+    let preferredTitleLanguage = self.preferredTitleLanguageRepository.get()
+
     NavigationStack {
       ScrollView(.vertical) {
         VStack(spacing: 24) {
           if self.authSession.currentUser != nil {
             CurrentlyWatchingSection(
               service: self.currentlyWatchingService,
-              preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+              preferredTitleLanguage: preferredTitleLanguage,
             )
             .id(baseURL)
           }
@@ -43,7 +45,7 @@ struct Anime365HomeView: View {
             baseURL: baseURL,
             service: self.ongoingsService,
             showDetailsService: self.showDetailsService,
-            preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+            preferredTitleLanguage: preferredTitleLanguage,
           )
           .id(baseURL)
 
@@ -52,7 +54,7 @@ struct Anime365HomeView: View {
             baseURL: baseURL,
             service: self.topScoredService,
             showDetailsService: self.showDetailsService,
-            preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+            preferredTitleLanguage: preferredTitleLanguage,
           )
           .id(baseURL)
         }

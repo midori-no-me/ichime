@@ -29,7 +29,7 @@ struct TopScoredSection: View {
   let baseURL: URL
   let service: TopScoredService
   let showDetailsService: ShowDetailsService
-  let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
+  let preferredTitleLanguage: PreferredTitleLanguage
 
   // MARK: Computed Properties
 
@@ -57,9 +57,10 @@ struct TopScoredSection: View {
               ShowDetailView(
                 service: self.showDetailsService,
                 showID: show.id,
+                title: show.title,
                 website: self.website,
                 baseURL: self.baseURL,
-                preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+                preferredTitleLanguage: self.preferredTitleLanguage,
               )
             } label: {
               ShowCard(
@@ -68,7 +69,7 @@ struct TopScoredSection: View {
                 bottomChips: self.bottomChips(for: show),
                 label: ShowTitleView(
                   title: show.title,
-                  preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+                  preferredTitleLanguage: self.preferredTitleLanguage,
                 ),
               )
               .contentShape(Rectangle())

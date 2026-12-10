@@ -14,10 +14,10 @@ public struct ShowPreview: Identifiable, Hashable, Sendable {
   // MARK: Lifecycle
 
   init?(show: Show) {
-    guard let id = show.id, let fullTitle = show.fullTitle, let titles = show.titles else { return nil }
+    guard let id = show.id, let title = show.title else { return nil }
 
     self.id = id
-    self.title = ShowTitle(romaji: titles.romaji, english: titles.english, russian: titles.russian, fullTitle: fullTitle)
+    self.title = title
     self.posterURL = show.posterURL
     self.kind = show.kind
     self.myAnimeListScore = show.myAnimeListScore

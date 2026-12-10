@@ -4,18 +4,16 @@ import Foundation
 public struct Show: Sendable {
   // MARK: Nested Types
 
-  public struct Titles: Sendable {
-    public let romaji: String?
-    public let english: String?
-    public let russian: String?
+  public struct Description: Sendable {
+    public let source: String
+    public let value: String
   }
 
   // MARK: Properties
 
   public let id: Int?
-  public let fullTitle: String?
-  public let titles: Titles?
-  public let descriptions: [String]?
+  public let title: ShowTitle?
+  public let descriptions: [Description]
   public let posterURL: URL?
   public let kind: ShowKind?
   public let myAnimeListScore: Double?
@@ -25,9 +23,8 @@ public struct Show: Sendable {
 
   init(_ item: Components.Schemas.SeriesWithOptionalFields) {
     self.id = item.id
-    self.fullTitle = item.title
-    self.titles = item.titles.map { Titles(romaji: $0.romaji, english: $0.en, russian: $0.ru) }
-    self.descriptions = item.descriptions?.map(\.value)
+    self.title = item.titles.map(ShowTitle.init) ?? item.title.map { ShowTitle(ComposedSeriesTitle($0)) }
+    self.descriptions = item.descriptions?.map { Description(source: $0.source, value: $0.value) } ?? []
     self.posterURL = item.posterUrl
     self.kind = item._type.map(ShowKind.init(anime365Type:))
     self.myAnimeListScore = item.myAnimeListScore.flatMap { $0 > 0 ? $0 : nil }

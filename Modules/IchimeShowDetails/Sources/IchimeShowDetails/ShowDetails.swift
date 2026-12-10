@@ -4,16 +4,16 @@ import IchimeShow
 public struct ShowDetails: Sendable {
   public let title: ShowTitle
   public let posterURL: URL?
-  public let description: String?
+  public let descriptions: [Show.Description]
 
-  init(show: Show) {
-    self.title = ShowTitle(
-      romaji: show.titles?.romaji,
-      english: show.titles?.english,
-      russian: show.titles?.russian,
-      fullTitle: show.fullTitle ?? "",
-    )
+  private struct MissingTitle: LocalizedError {
+    var errorDescription: String? { String(localized: "В ответе сайта отсутствует название тайтла.") }
+  }
+
+  init(show: Show) throws {
+    guard let title = show.title else { throw MissingTitle() }
+    self.title = title
     self.posterURL = show.posterURL
-    self.description = show.descriptions?.first { !$0.isEmpty }
+    self.descriptions = show.descriptions
   }
 }

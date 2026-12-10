@@ -24,6 +24,8 @@ struct Hentai365HomeView: View {
   var body: some View {
     let baseURL = self.hentai365BaseURLRepository.baseURL
 
+    let preferredTitleLanguage = self.preferredTitleLanguageRepository.get()
+
     NavigationStack {
       ScrollView(.vertical) {
         VStack(spacing: 24) {
@@ -32,7 +34,7 @@ struct Hentai365HomeView: View {
             baseURL: baseURL,
             service: self.topScoredService,
             showDetailsService: self.showDetailsService,
-            preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+            preferredTitleLanguage: preferredTitleLanguage,
           )
           .id(baseURL)
         }

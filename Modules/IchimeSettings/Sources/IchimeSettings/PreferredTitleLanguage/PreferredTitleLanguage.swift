@@ -1,6 +1,6 @@
 import Foundation
 
-public enum PreferredTitleLanguage: String, CaseIterable, Identifiable {
+public enum PreferredTitleLanguage: String, CaseIterable, Identifiable, Sendable {
   case romaji
   case russian
   case english

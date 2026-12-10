@@ -44,11 +44,11 @@ public struct OngoingsService {
     )
 
     let previews = page.shows.compactMap { show -> ShowPreview? in
-      guard let id = show.id, let fullTitle = show.fullTitle, let titles = show.titles else { return nil }
+      guard let id = show.id, let title = show.title else { return nil }
 
       return ShowPreview(
         id: id,
-        title: ShowTitle(romaji: titles.romaji, english: titles.english, russian: titles.russian, fullTitle: fullTitle),
+        title: title,
         posterURL: show.posterURL,
         kind: show.kind,
         myAnimeListScore: show.myAnimeListScore,

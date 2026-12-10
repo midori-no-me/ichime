@@ -7,12 +7,12 @@ struct ShowTitleView: View {
   // MARK: Properties
 
   let title: ShowTitle
-  let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
+  let preferredTitleLanguage: PreferredTitleLanguage
 
   // MARK: Content Properties
 
   var body: some View {
-    let displayTitle = self.title.preferredTitle(using: self.preferredTitleLanguageRepository)
+    let displayTitle = self.title.preferredTitle(using: self.preferredTitleLanguage)
 
     Text(verbatim: displayTitle.isEmpty ? " " : displayTitle)
       .accessibilityHidden(displayTitle.isEmpty)
@@ -29,20 +29,15 @@ struct ShowTitleView: View {
 
       Section("Чёрный клевер / Burakku Kurōbā") {
         ShowTitleView(
-          title: ShowTitle(
-            romaji: "Burakku Kurōbā",
-            english: "Black Clover",
-            russian: "Чёрный клевер",
-            fullTitle: "Чёрный клевер / Burakku Kurōbā",
-          ),
-          preferredTitleLanguageRepository: repository,
+          title: ShowTitle(.init(romaji: "Burakku Kurōbā", ru: "Чёрный клевер", en: "Black Clover")),
+          preferredTitleLanguage: repository.get(),
         )
       }
 
       Section("Foo / Bar / Baz") {
         ShowTitleView(
-          title: ShowTitle(fullTitle: "Foo / Bar / Baz"),
-          preferredTitleLanguageRepository: repository,
+          title: ShowTitle(.init("Foo / Bar / Baz")),
+          preferredTitleLanguage: repository.get(),
         )
       }
     }

@@ -15,6 +15,6 @@ public struct ShowDetailsService {
       baseURL: baseURL,
       fields: [.fullTitle, .titles, .posterURL, .descriptions],
     )
-    return ShowDetails(show: show)
+    return try ShowDetails(show: show)
   }
 }

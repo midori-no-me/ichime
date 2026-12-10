@@ -1,5 +1,6 @@
 import IchimeCore
 import IchimeSettings
+import IchimeShow
 import IchimeShowDetails
 import SwiftUI
 
@@ -15,21 +16,27 @@ struct ShowDetailView: View {
 
   let service: ShowDetailsService
   let showID: Int
+  var title: ShowTitle? = nil
   let website: Website
   let baseURL: URL
-  let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
+  let preferredTitleLanguage: PreferredTitleLanguage
+
+  private var displayTitle: ShowTitle? {
+    if let title { return title }
+    if case .loaded(let show) = self.state { return show.title }
+    return nil
+  }
 
   var body: some View {
-    ScrollView {
+    let title = self.displayTitle
+
+    return ScrollView {
       switch self.state {
       case .loading:
         ProgressView()
           .containerRelativeFrame(.vertical)
       case .loaded(let show):
         VStack(alignment: .leading, spacing: 16) {
-          ShowTitleView(title: show.title, preferredTitleLanguageRepository: self.preferredTitleLanguageRepository)
-            .font(.title)
-
           if let url = show.posterURL {
             AsyncImage(url: url) { phase in
               if let image = phase.image {
@@ -43,8 +50,14 @@ struct ShowDetailView: View {
             .accessibilityHidden(true)
           }
 
-          if let description = show.description {
-            Text(verbatim: description)
+          ForEach(show.descriptions.indices, id: \.self) { index in
+            let description = show.descriptions[index]
+            VStack(alignment: .leading) {
+              Text(verbatim: description.value)
+              Text(verbatim: description.source)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
           }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -58,6 +71,9 @@ struct ShowDetailView: View {
         .containerRelativeFrame(.vertical)
       }
     }
+    .navigationTitle(Text(verbatim: title?.preferredTitle(using: self.preferredTitleLanguage) ?? ""))
+    .navigationSubtitle(Text(verbatim: title?.secondaryTitle(using: self.preferredTitleLanguage) ?? ""))
+    .toolbarTitleDisplayMode(.large)
     .refreshable { await self.load() }
     .task {
       if case .loading = self.state {
