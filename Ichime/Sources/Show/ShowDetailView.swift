@@ -32,20 +32,19 @@ struct ShowDetailView: View {
     let title = self.displayTitle
 
     return ScrollView(.vertical) {
-      if case .loaded(let show) = self.state {
-        Text("asd")
-      }
-    }
-    .overlay {
       switch self.state {
+      case .loaded:
+        Text("asd")
       case .loading:
         ProgressView()
+          .containerRelativeFrame([.horizontal, .vertical])
       case .notFound:
         ContentUnavailableView(
           "Тайтл не найден",
           systemImage: "exclamationmark.triangle",
           description: Text("Возможно, этого тайтла не существует. Либо он был удален из базы данных \(self.website.title)."),
         )
+        .containerRelativeFrame([.horizontal, .vertical])
       case .failed(let error):
         let failureReason = (error as? LocalizedError)?.failureReason
 
@@ -54,8 +53,7 @@ struct ShowDetailView: View {
           systemImage: "exclamationmark.triangle",
           description: failureReason.flatMap { Text($0) },
         )
-      default:
-        EmptyView()
+        .containerRelativeFrame([.horizontal, .vertical])
       }
     }
     .navigationTitle(Text(verbatim: title?.preferredTitle(using: self.preferredTitleLanguage) ?? ""))
