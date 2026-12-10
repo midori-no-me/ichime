@@ -8,6 +8,7 @@ struct ShowDetailView: View {
   private enum LoadState {
     case loading
     case loaded(ShowDetails)
+    case notFound
     case failed(any Error)
   }
 
@@ -30,45 +31,31 @@ struct ShowDetailView: View {
   var body: some View {
     let title = self.displayTitle
 
-    return ScrollView {
+    return ScrollView(.vertical) {
+      if case .loaded(let show) = self.state {
+        Text("asd")
+      }
+    }
+    .overlay {
       switch self.state {
       case .loading:
         ProgressView()
-          .containerRelativeFrame(.vertical)
-      case .loaded(let show):
-        VStack(alignment: .leading, spacing: 16) {
-          if let url = show.posterURL {
-            AsyncImage(url: url) { phase in
-              if let image = phase.image {
-                image.resizable().scaledToFit()
-              }
-              else {
-                Image(systemName: "photo")
-              }
-            }
-            .frame(maxHeight: 300)
-            .accessibilityHidden(true)
-          }
-
-          ForEach(show.descriptions.indices, id: \.self) { index in
-            let description = show.descriptions[index]
-            VStack(alignment: .leading) {
-              Text(verbatim: description.value)
-              Text(verbatim: description.source)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            }
-          }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-      case .failed(let error):
+      case .notFound:
         ContentUnavailableView(
-          "Не удалось загрузить тайтл",
+          "Тайтл не найден",
           systemImage: "exclamationmark.triangle",
-          description: Text(verbatim: error.localizedDescription),
+          description: Text("Возможно, этого тайтла не существует. Либо он был удален из базы данных \(self.website.title)."),
         )
-        .containerRelativeFrame(.vertical)
+      case .failed(let error):
+        let failureReason = (error as? LocalizedError)?.failureReason
+
+        ContentUnavailableView(
+          error.localizedDescription,
+          systemImage: "exclamationmark.triangle",
+          description: failureReason.flatMap { Text($0) },
+        )
+      default:
+        EmptyView()
       }
     }
     .navigationTitle(Text(verbatim: title?.preferredTitle(using: self.preferredTitleLanguage) ?? ""))
@@ -92,12 +79,20 @@ struct ShowDetailView: View {
 
     do {
       let details = try await self.service.load(id: self.showID, baseURL: self.baseURL)
-      try Task.checkCancellation()
-      self.state = .loaded(details)
+
+      withAnimation {
+        self.state = .loaded(details)
+      }
+    }
+    catch ShowService.LookupError.notFound {
+      withAnimation {
+        self.state = .notFound
+      }
     }
     catch {
-      guard !Task.isCancelled else { return }
-      self.state = .failed(error)
+      withAnimation {
+        self.state = .failed(error)
+      }
     }
   }
 }
