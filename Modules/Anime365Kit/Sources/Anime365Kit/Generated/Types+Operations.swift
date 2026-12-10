@@ -723,4 +723,185 @@ public enum Operations {
             }
         }
     }
+    /// Тайтл по ID
+    ///
+    /// - Remark: HTTP `GET /series/{id}`.
+    /// - Remark: Generated from `#/paths//series/{id}/get(getSeries)`.
+    public enum GetSeries {
+        public static let id: Swift.String = "getSeries"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/series/{id}/GET/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/series/{id}/GET/path/id`.
+                public var id: Swift.Int
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                public init(id: Swift.Int) {
+                    self.id = id
+                }
+            }
+            public var path: Operations.GetSeries.Input.Path
+            /// - Remark: Generated from `#/paths/series/{id}/GET/query`.
+            public struct Query: Sendable, Hashable {
+                /// Список полей, которые необходимо оставить в ответе. Строка со значениями, разделенными запятой.
+                ///
+                /// - Remark: Generated from `#/paths/series/{id}/GET/query/fields`.
+                public var fields: Components.Parameters.Fields?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - fields: Список полей, которые необходимо оставить в ответе. Строка со значениями, разделенными запятой.
+                public init(fields: Components.Parameters.Fields? = nil) {
+                    self.fields = fields
+                }
+            }
+            public var query: Operations.GetSeries.Input.Query
+            /// - Remark: Generated from `#/paths/series/{id}/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetSeries.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetSeries.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.GetSeries.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - query:
+            ///   - headers:
+            public init(
+                path: Operations.GetSeries.Input.Path,
+                query: Operations.GetSeries.Input.Query = .init(),
+                headers: Operations.GetSeries.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.query = query
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/series/{id}/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/series/{id}/GET/responses/200/content/json`.
+                    @frozen public enum JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/series/{id}/GET/responses/200/content/json/case1`.
+                        case GetSeriesResponseBody(Components.Schemas.GetSeriesResponseBody)
+                        /// - Remark: Generated from `#/paths/series/{id}/GET/responses/200/content/json/case2`.
+                        case ErrorResponseBody(Components.Schemas.ErrorResponseBody)
+                        public init(from decoder: any Swift.Decoder) throws {
+                            var errors: [any Swift.Error] = []
+                            do {
+                                self = .GetSeriesResponseBody(try .init(from: decoder))
+                                return
+                            } catch {
+                                errors.append(error)
+                            }
+                            do {
+                                self = .ErrorResponseBody(try .init(from: decoder))
+                                return
+                            } catch {
+                                errors.append(error)
+                            }
+                            throw Swift.DecodingError.failedToDecodeOneOfSchema(
+                                type: Self.self,
+                                codingPath: decoder.codingPath,
+                                errors: errors
+                            )
+                        }
+                        public func encode(to encoder: any Swift.Encoder) throws {
+                            switch self {
+                            case let .GetSeriesResponseBody(value):
+                                try value.encode(to: encoder)
+                            case let .ErrorResponseBody(value):
+                                try value.encode(to: encoder)
+                            }
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/series/{id}/GET/responses/200/content/application\/json`.
+                    case json(Operations.GetSeries.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Operations.GetSeries.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetSeries.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetSeries.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Тайтл или ошибка. В этом эндпоинте API отвечает ошибками со статус-кодом 200. Если тайтл не найден, у ошибки будет код `404`.
+            ///
+            /// - Remark: Generated from `#/paths//series/{id}/get(getSeries)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetSeries.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.GetSeries.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
 }

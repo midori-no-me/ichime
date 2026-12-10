@@ -144,171 +144,30 @@ extension Components {
                 case error
             }
         }
-        /// - Remark: Generated from `#/components/schemas/ListSeriesItem`.
-        public struct ListSeriesItem: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/ListSeriesItem/descriptions`.
-            public var descriptions: [Components.Schemas.SeriesDescription]?
-            /// - Remark: Generated from `#/components/schemas/ListSeriesItem/EpisodesPayload`.
-            public struct EpisodesPayloadPayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/ListSeriesItem/EpisodesPayload/episodeFull`.
-                public var episodeFull: Swift.String
-                /// - Remark: Generated from `#/components/schemas/ListSeriesItem/EpisodesPayload/episodeInt`.
-                public var episodeInt: Swift.Double
-                /// - Remark: Generated from `#/components/schemas/ListSeriesItem/EpisodesPayload/episodeType`.
-                public var episodeType: Components.Schemas.EpisodeType
-                /// - Remark: Generated from `#/components/schemas/ListSeriesItem/EpisodesPayload/firstUploadedDateTime`.
-                public var firstUploadedDateTime: Swift.String
-                /// - Remark: Generated from `#/components/schemas/ListSeriesItem/EpisodesPayload/id`.
-                public var id: Swift.Int
-                /// Creates a new `EpisodesPayloadPayload`.
-                ///
-                /// - Parameters:
-                ///   - episodeFull:
-                ///   - episodeInt:
-                ///   - episodeType:
-                ///   - firstUploadedDateTime:
-                ///   - id:
-                public init(
-                    episodeFull: Swift.String,
-                    episodeInt: Swift.Double,
-                    episodeType: Components.Schemas.EpisodeType,
-                    firstUploadedDateTime: Swift.String,
-                    id: Swift.Int
-                ) {
-                    self.episodeFull = episodeFull
-                    self.episodeInt = episodeInt
-                    self.episodeType = episodeType
-                    self.firstUploadedDateTime = firstUploadedDateTime
-                    self.id = id
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case episodeFull
-                    case episodeInt
-                    case episodeType
-                    case firstUploadedDateTime
-                    case id
-                }
-            }
-            /// - Remark: Generated from `#/components/schemas/ListSeriesItem/episodes`.
-            public typealias EpisodesPayload = [Components.Schemas.ListSeriesItem.EpisodesPayloadPayload]
-            /// - Remark: Generated from `#/components/schemas/ListSeriesItem/episodes`.
-            public var episodes: Components.Schemas.ListSeriesItem.EpisodesPayload?
-            /// - Remark: Generated from `#/components/schemas/ListSeriesItem/genres`.
-            public var genres: [Components.Schemas.SeriesGenre]?
-            /// - Remark: Generated from `#/components/schemas/ListSeriesItem/id`.
-            public var id: Swift.Int?
-            /// - Remark: Generated from `#/components/schemas/ListSeriesItem/isAiring`.
-            public var isAiring: Components.Schemas.BooleanInt?
-            /// - Remark: Generated from `#/components/schemas/ListSeriesItem/links`.
-            public var links: [Components.Schemas.SeriesLink]?
-            /// - Remark: Generated from `#/components/schemas/ListSeriesItem/myAnimeListId`.
-            public var myAnimeListId: Swift.Int?
-            /// - Remark: Generated from `#/components/schemas/ListSeriesItem/myAnimeListScore`.
-            public var myAnimeListScore: Swift.Double?
-            /// - Remark: Generated from `#/components/schemas/ListSeriesItem/numberOfEpisodes`.
-            public var numberOfEpisodes: Swift.Int?
-            /// - Remark: Generated from `#/components/schemas/ListSeriesItem/posterUrl`.
-            public var posterUrl: Components.Schemas.Url?
-            /// - Remark: Generated from `#/components/schemas/ListSeriesItem/season`.
-            public var season: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/ListSeriesItem/title`.
-            public var title: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/ListSeriesItem/titles`.
-            public var titles: Components.Schemas.SeriesTitles?
-            /// - Remark: Generated from `#/components/schemas/ListSeriesItem/type`.
-            public var _type: Components.Schemas.SeriesType?
-            /// - Remark: Generated from `#/components/schemas/ListSeriesItem/typeTitle`.
-            public var typeTitle: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/ListSeriesItem/url`.
-            public var url: Components.Schemas.Url?
-            /// - Remark: Generated from `#/components/schemas/ListSeriesItem/year`.
-            public var year: Swift.Int?
-            /// Creates a new `ListSeriesItem`.
+        /// - Remark: Generated from `#/components/schemas/GetSeriesResponseBody`.
+        public struct GetSeriesResponseBody: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/GetSeriesResponseBody/data`.
+            public var data: Components.Schemas.SeriesWithOptionalFields
+            /// Creates a new `GetSeriesResponseBody`.
             ///
             /// - Parameters:
-            ///   - descriptions:
-            ///   - episodes:
-            ///   - genres:
-            ///   - id:
-            ///   - isAiring:
-            ///   - links:
-            ///   - myAnimeListId:
-            ///   - myAnimeListScore:
-            ///   - numberOfEpisodes:
-            ///   - posterUrl:
-            ///   - season:
-            ///   - title:
-            ///   - titles:
-            ///   - _type:
-            ///   - typeTitle:
-            ///   - url:
-            ///   - year:
-            public init(
-                descriptions: [Components.Schemas.SeriesDescription]? = nil,
-                episodes: Components.Schemas.ListSeriesItem.EpisodesPayload? = nil,
-                genres: [Components.Schemas.SeriesGenre]? = nil,
-                id: Swift.Int? = nil,
-                isAiring: Components.Schemas.BooleanInt? = nil,
-                links: [Components.Schemas.SeriesLink]? = nil,
-                myAnimeListId: Swift.Int? = nil,
-                myAnimeListScore: Swift.Double? = nil,
-                numberOfEpisodes: Swift.Int? = nil,
-                posterUrl: Components.Schemas.Url? = nil,
-                season: Swift.String? = nil,
-                title: Swift.String? = nil,
-                titles: Components.Schemas.SeriesTitles? = nil,
-                _type: Components.Schemas.SeriesType? = nil,
-                typeTitle: Swift.String? = nil,
-                url: Components.Schemas.Url? = nil,
-                year: Swift.Int? = nil
-            ) {
-                self.descriptions = descriptions
-                self.episodes = episodes
-                self.genres = genres
-                self.id = id
-                self.isAiring = isAiring
-                self.links = links
-                self.myAnimeListId = myAnimeListId
-                self.myAnimeListScore = myAnimeListScore
-                self.numberOfEpisodes = numberOfEpisodes
-                self.posterUrl = posterUrl
-                self.season = season
-                self.title = title
-                self.titles = titles
-                self._type = _type
-                self.typeTitle = typeTitle
-                self.url = url
-                self.year = year
+            ///   - data:
+            public init(data: Components.Schemas.SeriesWithOptionalFields) {
+                self.data = data
             }
             public enum CodingKeys: String, CodingKey {
-                case descriptions
-                case episodes
-                case genres
-                case id
-                case isAiring
-                case links
-                case myAnimeListId
-                case myAnimeListScore
-                case numberOfEpisodes
-                case posterUrl
-                case season
-                case title
-                case titles
-                case _type = "type"
-                case typeTitle
-                case url
-                case year
+                case data
             }
         }
         /// - Remark: Generated from `#/components/schemas/ListSeriesResponseBody`.
         public struct ListSeriesResponseBody: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/ListSeriesResponseBody/data`.
-            public var data: [Components.Schemas.ListSeriesItem]
+            public var data: [Components.Schemas.SeriesWithOptionalFields]
             /// Creates a new `ListSeriesResponseBody`.
             ///
             /// - Parameters:
             ///   - data:
-            public init(data: [Components.Schemas.ListSeriesItem]) {
+            public init(data: [Components.Schemas.SeriesWithOptionalFields]) {
                 self.data = data
             }
             public enum CodingKeys: String, CodingKey {
@@ -424,6 +283,162 @@ extension Components {
             case music = "music"
             case pv = "pv"
             case cm = "cm"
+        }
+        /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields`.
+        public struct SeriesWithOptionalFields: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/descriptions`.
+            public var descriptions: [Components.Schemas.SeriesDescription]?
+            /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/EpisodesPayload`.
+            public struct EpisodesPayloadPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/EpisodesPayload/episodeFull`.
+                public var episodeFull: Swift.String
+                /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/EpisodesPayload/episodeInt`.
+                public var episodeInt: Swift.Double
+                /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/EpisodesPayload/episodeType`.
+                public var episodeType: Components.Schemas.EpisodeType
+                /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/EpisodesPayload/firstUploadedDateTime`.
+                public var firstUploadedDateTime: Swift.String
+                /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/EpisodesPayload/id`.
+                public var id: Swift.Int
+                /// Creates a new `EpisodesPayloadPayload`.
+                ///
+                /// - Parameters:
+                ///   - episodeFull:
+                ///   - episodeInt:
+                ///   - episodeType:
+                ///   - firstUploadedDateTime:
+                ///   - id:
+                public init(
+                    episodeFull: Swift.String,
+                    episodeInt: Swift.Double,
+                    episodeType: Components.Schemas.EpisodeType,
+                    firstUploadedDateTime: Swift.String,
+                    id: Swift.Int
+                ) {
+                    self.episodeFull = episodeFull
+                    self.episodeInt = episodeInt
+                    self.episodeType = episodeType
+                    self.firstUploadedDateTime = firstUploadedDateTime
+                    self.id = id
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case episodeFull
+                    case episodeInt
+                    case episodeType
+                    case firstUploadedDateTime
+                    case id
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/episodes`.
+            public typealias EpisodesPayload = [Components.Schemas.SeriesWithOptionalFields.EpisodesPayloadPayload]
+            /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/episodes`.
+            public var episodes: Components.Schemas.SeriesWithOptionalFields.EpisodesPayload?
+            /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/genres`.
+            public var genres: [Components.Schemas.SeriesGenre]?
+            /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/id`.
+            public var id: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/isAiring`.
+            public var isAiring: Components.Schemas.BooleanInt?
+            /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/links`.
+            public var links: [Components.Schemas.SeriesLink]?
+            /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/myAnimeListId`.
+            public var myAnimeListId: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/myAnimeListScore`.
+            public var myAnimeListScore: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/numberOfEpisodes`.
+            public var numberOfEpisodes: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/posterUrl`.
+            public var posterUrl: Components.Schemas.Url?
+            /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/season`.
+            public var season: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/title`.
+            public var title: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/titles`.
+            public var titles: Components.Schemas.SeriesTitles?
+            /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/type`.
+            public var _type: Components.Schemas.SeriesType?
+            /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/typeTitle`.
+            public var typeTitle: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/url`.
+            public var url: Components.Schemas.Url?
+            /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/year`.
+            public var year: Swift.Int?
+            /// Creates a new `SeriesWithOptionalFields`.
+            ///
+            /// - Parameters:
+            ///   - descriptions:
+            ///   - episodes:
+            ///   - genres:
+            ///   - id:
+            ///   - isAiring:
+            ///   - links:
+            ///   - myAnimeListId:
+            ///   - myAnimeListScore:
+            ///   - numberOfEpisodes:
+            ///   - posterUrl:
+            ///   - season:
+            ///   - title:
+            ///   - titles:
+            ///   - _type:
+            ///   - typeTitle:
+            ///   - url:
+            ///   - year:
+            public init(
+                descriptions: [Components.Schemas.SeriesDescription]? = nil,
+                episodes: Components.Schemas.SeriesWithOptionalFields.EpisodesPayload? = nil,
+                genres: [Components.Schemas.SeriesGenre]? = nil,
+                id: Swift.Int? = nil,
+                isAiring: Components.Schemas.BooleanInt? = nil,
+                links: [Components.Schemas.SeriesLink]? = nil,
+                myAnimeListId: Swift.Int? = nil,
+                myAnimeListScore: Swift.Double? = nil,
+                numberOfEpisodes: Swift.Int? = nil,
+                posterUrl: Components.Schemas.Url? = nil,
+                season: Swift.String? = nil,
+                title: Swift.String? = nil,
+                titles: Components.Schemas.SeriesTitles? = nil,
+                _type: Components.Schemas.SeriesType? = nil,
+                typeTitle: Swift.String? = nil,
+                url: Components.Schemas.Url? = nil,
+                year: Swift.Int? = nil
+            ) {
+                self.descriptions = descriptions
+                self.episodes = episodes
+                self.genres = genres
+                self.id = id
+                self.isAiring = isAiring
+                self.links = links
+                self.myAnimeListId = myAnimeListId
+                self.myAnimeListScore = myAnimeListScore
+                self.numberOfEpisodes = numberOfEpisodes
+                self.posterUrl = posterUrl
+                self.season = season
+                self.title = title
+                self.titles = titles
+                self._type = _type
+                self.typeTitle = typeTitle
+                self.url = url
+                self.year = year
+            }
+            public enum CodingKeys: String, CodingKey {
+                case descriptions
+                case episodes
+                case genres
+                case id
+                case isAiring
+                case links
+                case myAnimeListId
+                case myAnimeListScore
+                case numberOfEpisodes
+                case posterUrl
+                case season
+                case title
+                case titles
+                case _type = "type"
+                case typeTitle
+                case url
+                case year
+            }
         }
         /// - Remark: Generated from `#/components/schemas/URL`.
         public typealias Url = Foundation.URL

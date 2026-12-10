@@ -122,6 +122,26 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ListSeriesResponseBody' }
 
+  /series/{id}:
+    get:
+      operationId: getSeries
+      summary: 'Тайтл по ID'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - $ref: '#/components/parameters/Fields'
+      responses:
+        '200':
+          description: 'Тайтл или ошибка. В этом эндпоинте API отвечает ошибками со статус-кодом 200. Если тайтл не найден, у ошибки будет код `404`.'
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/GetSeriesResponseBody'
+                  - $ref: '#/components/schemas/ErrorResponseBody'
+
 components:
   parameters:
     AccessTokenOptional:
@@ -198,7 +218,54 @@ components:
       properties:
         error: { $ref: '#/components/schemas/Error' }
 
-    ListSeriesItem:
+    GetSeriesResponseBody:
+      type: object
+      required: [data]
+      properties:
+        data: { $ref: '#/components/schemas/SeriesWithOptionalFields' }
+
+    ListSeriesResponseBody:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/SeriesWithOptionalFields' }
+
+    SeriesDescription:
+      type: object
+      required: [source, value]
+      properties:
+        source: { type: string }
+        value: { type: string }
+
+    SeriesGenre:
+      type: object
+      required: [id, title]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+
+    SeriesLink:
+      type: object
+      required: [title, url]
+      properties:
+        title: { type: string }
+        url: { $ref: '#/components/schemas/URL' }
+
+    SeriesTitles:
+      type: object
+      required: [romaji]
+      properties:
+        romaji: { type: string }
+        ru: { type: string }
+        en: { type: string }
+
+    SeriesType:
+      type: string
+      enum: [tv, ova, ona, movie, special, tv_special, music, pv, cm]
+
+    SeriesWithOptionalFields:
       type: object
       properties:
         descriptions:
@@ -238,47 +305,6 @@ components:
         typeTitle: { type: string }
         url: { $ref: '#/components/schemas/URL' }
         year: { type: integer }
-
-    ListSeriesResponseBody:
-      type: object
-      required: [data]
-      properties:
-        data:
-          type: array
-          items: { $ref: '#/components/schemas/ListSeriesItem' }
-
-    SeriesDescription:
-      type: object
-      required: [source, value]
-      properties:
-        source: { type: string }
-        value: { type: string }
-
-    SeriesGenre:
-      type: object
-      required: [id, title]
-      properties:
-        id: { type: integer }
-        title: { type: string }
-
-    SeriesLink:
-      type: object
-      required: [title, url]
-      properties:
-        title: { type: string }
-        url: { $ref: '#/components/schemas/URL' }
-
-    SeriesTitles:
-      type: object
-      required: [romaji]
-      properties:
-        romaji: { type: string }
-        ru: { type: string }
-        en: { type: string }
-
-    SeriesType:
-      type: string
-      enum: [tv, ova, ona, movie, special, tv_special, music, pv, cm]
 
     URL:
       type: string

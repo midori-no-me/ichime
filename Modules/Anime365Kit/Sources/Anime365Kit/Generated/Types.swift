@@ -32,6 +32,11 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /series`.
     /// - Remark: Generated from `#/paths//series/get(listSeries)`.
     func listSeries(_ input: Operations.ListSeries.Input) async throws -> Operations.ListSeries.Output
+    /// Тайтл по ID
+    ///
+    /// - Remark: HTTP `GET /series/{id}`.
+    /// - Remark: Generated from `#/paths//series/{id}/get(getSeries)`.
+    func getSeries(_ input: Operations.GetSeries.Input) async throws -> Operations.GetSeries.Output
 }
 
 /// Convenience overloads for operation inputs.
@@ -84,6 +89,21 @@ extension APIProtocol {
         headers: Operations.ListSeries.Input.Headers = .init()
     ) async throws -> Operations.ListSeries.Output {
         try await listSeries(Operations.ListSeries.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Тайтл по ID
+    ///
+    /// - Remark: HTTP `GET /series/{id}`.
+    /// - Remark: Generated from `#/paths//series/{id}/get(getSeries)`.
+    public func getSeries(
+        path: Operations.GetSeries.Input.Path,
+        query: Operations.GetSeries.Input.Query = .init(),
+        headers: Operations.GetSeries.Input.Headers = .init()
+    ) async throws -> Operations.GetSeries.Output {
+        try await getSeries(Operations.GetSeries.Input(
+            path: path,
             query: query,
             headers: headers
         ))
