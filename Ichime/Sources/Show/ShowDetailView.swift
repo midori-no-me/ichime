@@ -5,6 +5,8 @@ import IchimeShowDetails
 import SwiftUI
 
 struct ShowDetailView: View {
+  // MARK: Nested Types
+
   private enum LoadState {
     case loading
     case loaded(ShowDetails)
@@ -12,11 +14,15 @@ struct ShowDetailView: View {
     case failed(any Error)
   }
 
+  // MARK: SwiftUI Properties
+
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   @Environment(\.verticalSizeClass) private var verticalSizeClass
 
   @State private var state: LoadState = .loading
   @State private var isLoading = false
+
+  // MARK: Properties
 
   let service: ShowDetailsService
   let showID: Int
@@ -25,45 +31,25 @@ struct ShowDetailView: View {
   let baseURL: URL
   let preferredTitleLanguage: PreferredTitleLanguage
 
+  // MARK: Computed Properties
+
   private var displayTitle: ShowTitle? {
     if let title { return title }
     if case .loaded(let show) = self.state { return show.title }
     return nil
   }
 
+  private var usesPortraitPoster: Bool {
+    UIDevice.current.userInterfaceIdiom == .phone && self.horizontalSizeClass == .compact
+      && self.verticalSizeClass == .regular
+  }
+
+  // MARK: Content Properties
+
   var body: some View {
     let title = self.displayTitle
 
-    return ScrollView {
-      ZStack {
-        Color.clear
-
-        if case .loaded(let show) = self.state {
-          VStack {
-            PortraitPosterHeader(posterURL: show.posterURL) {
-              VStack(alignment: .leading) {
-                Text(self.displayTitle?.preferredTitle(using: self.preferredTitleLanguage) ?? "")
-                  .font(.title)
-                  .fontWeight(.semibold)
-
-                Text("ONA · 2026")
-              }
-              .frame(maxWidth: .infinity, alignment: .leading)
-              .safeAreaPadding(.horizontal)
-              .padding(.bottom)
-              .foregroundStyle(.white)
-            }
-
-            ForEach(0..<100) { i in
-              Text(String(i))
-            }
-          }
-          .frame(maxWidth: .infinity)
-        }
-      }
-    }
-    .stretchyPortraitPosterHeader()
-    .overlay {
+    self.detailContent.overlay {
       switch self.state {
       case .loading:
         ProgressView()
@@ -76,7 +62,6 @@ struct ShowDetailView: View {
           ),
         )
       case .failed(let error):
-
         ContentUnavailableView {
           Label(error.localizedDescription, systemImage: "exclamationmark.triangle")
         } description: {
@@ -112,10 +97,37 @@ struct ShowDetailView: View {
     }
   }
 
-  private var usesPortraitPoster: Bool {
-    UIDevice.current.userInterfaceIdiom == .phone && self.horizontalSizeClass == .compact
-      && self.verticalSizeClass == .regular
+  @ViewBuilder
+  private var detailContent: some View {
+    if case .loaded(let show) = self.state {
+      AsyncImage(url: show.posterURL) { phase in
+        PortraitPosterHeader(image: phase.image) {
+          VStack(alignment: .leading) {
+            Text(self.displayTitle?.preferredTitle(using: self.preferredTitleLanguage) ?? "")
+              .font(.title)
+              .fontWeight(.semibold)
+
+            Text("ONA · 2026")
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .safeAreaPadding(.horizontal)
+          .padding(.bottom)
+          .foregroundStyle(.white)
+        } below: {
+          ForEach(0..<100) { i in
+            Text(String(i))
+          }
+        }
+      }
+    }
+    else {
+      ScrollView {
+        Color.clear
+      }
+    }
   }
+
+  // MARK: Functions
 
   private func load() async {
     guard !self.isLoading else { return }
