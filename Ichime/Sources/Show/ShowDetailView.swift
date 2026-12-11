@@ -100,23 +100,21 @@ struct ShowDetailView: View {
   @ViewBuilder
   private var detailContent: some View {
     if case .loaded(let show) = self.state {
-      AsyncImage(url: show.posterURL) { phase in
-        PortraitPosterHeader(image: phase.image) {
-          VStack(alignment: .leading) {
-            Text(self.displayTitle?.preferredTitle(using: self.preferredTitleLanguage) ?? "")
-              .font(.title)
-              .fontWeight(.semibold)
+      PortraitPosterHeader(imageURL: show.posterURL) {
+        VStack(alignment: .leading) {
+          Text(self.displayTitle?.preferredTitle(using: self.preferredTitleLanguage) ?? "")
+            .font(.title)
+            .fontWeight(.semibold)
 
-            Text("ONA · 2026")
-          }
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .safeAreaPadding(.horizontal)
-          .padding(.bottom)
-          .foregroundStyle(.white)
-        } below: {
-          ForEach(0..<100) { i in
-            Text(String(i))
-          }
+          Text("ONA · 2026")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .safeAreaPadding(.horizontal)
+        .padding(.bottom)
+        .foregroundStyle(.white)
+      } below: {
+        ForEach(0..<100) { i in
+          Text(String(i))
         }
       }
     }

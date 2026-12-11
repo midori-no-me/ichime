@@ -7,7 +7,7 @@ struct PortraitPosterHeader<Overlay: View, Below: View>: View {
 
   // MARK: Properties
 
-  let image: Image?
+  let imageURL: URL?
   @ViewBuilder let overlay: Overlay
   @ViewBuilder let below: Below
 
@@ -40,17 +40,19 @@ struct PortraitPosterHeader<Overlay: View, Below: View>: View {
       .backgroundPreferenceValue(PosterBounds.self) { bounds in
         // Draw behind the scroll view so refresh can reveal the poster above the header.
         GeometryReader { viewport in
-          if let image = self.image, let bounds {
-            let top = min(0, -self.scrollOffset)
-            let bottom = topInset + viewport[bounds].height - self.scrollOffset
+          AsyncImage(url: self.imageURL) { phase in
+            if let image = phase.image, let bounds {
+              let top = min(0, -self.scrollOffset)
+              let bottom = topInset + viewport[bounds].height - self.scrollOffset
 
-            if bottom > 0 {
-              image
-                .resizable()
-                .scaledToFill()
-                .frame(width: viewport.size.width, height: bottom - top)
-                .clipped()
-                .offset(y: top)
+              if bottom > 0 {
+                image
+                  .resizable()
+                  .scaledToFill()
+                  .frame(width: viewport.size.width, height: bottom - top)
+                  .clipped()
+                  .offset(y: top)
+              }
             }
           }
         }
@@ -71,23 +73,21 @@ private struct PosterBounds: PreferenceKey {
 
 #Preview {
   NavigationStack {
-    AsyncImage(url: URL(string: "https://smotret-anime.app/posters/43887.15308912024.jpg")) { phase in
-      PortraitPosterHeader(image: phase.image) {
-        VStack(alignment: .leading) {
-          Text("Fool Night")
-            .font(.title)
-            .fontWeight(.semibold)
+    PortraitPosterHeader(imageURL: URL(string: "https://smotret-anime.app/posters/43887.15308912024.jpg")) {
+      VStack(alignment: .leading) {
+        Text("Fool Night")
+          .font(.title)
+          .fontWeight(.semibold)
 
-          Text("ONA · 2026")
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .safeAreaPadding(.horizontal)
-        .padding(.bottom)
-        .foregroundStyle(.white)
-      } below: {
-        ForEach(0..<100) { i in
-          Text(String(i))
-        }
+        Text("ONA · 2026")
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .safeAreaPadding(.horizontal)
+      .padding(.bottom)
+      .foregroundStyle(.white)
+    } below: {
+      ForEach(0..<100) { i in
+        Text(String(i))
       }
     }
     .refreshable { try? await Task.sleep(for: .seconds(1)) }
