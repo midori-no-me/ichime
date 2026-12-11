@@ -35,25 +35,34 @@ struct ShowDetailView: View {
     let title = self.displayTitle
 
     return ScrollView {
-//      ZStack {
-//        Color.clear
-//
-//        if case .loaded(let show) = self.state {
-//          VStack {
-//            if self.usesPortraitPoster {
-//              PortraitPosterHeader(posterURL: show.posterURL) {
-//                Text(verbatim: "Lorem ipsum dolor sit amet.")
-//                  .font(.headline)
-//              }
-//            }
-//
-//            ForEach(0..<100) { i in
-//              Text(String(i))
-//            }
-//          }
-//        }
-//      }
+      ZStack {
+        Color.clear
+
+        if case .loaded(let show) = self.state {
+          VStack {
+            PortraitPosterHeader(posterURL: show.posterURL) {
+              VStack(alignment: .leading) {
+                Text(self.displayTitle?.preferredTitle(using: self.preferredTitleLanguage) ?? "")
+                  .font(.title)
+                  .fontWeight(.semibold)
+
+                Text("ONA · 2026")
+              }
+              .frame(maxWidth: .infinity, alignment: .leading)
+              .safeAreaPadding(.horizontal)
+              .padding(.bottom)
+              .foregroundStyle(.white)
+            }
+
+            ForEach(0..<100) { i in
+              Text(String(i))
+            }
+          }
+          .frame(maxWidth: .infinity)
+        }
+      }
     }
+    .stretchyPortraitPosterHeader()
     .overlay {
       switch self.state {
       case .loading:
