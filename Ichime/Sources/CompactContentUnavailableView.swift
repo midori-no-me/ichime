@@ -74,19 +74,22 @@ public struct CompactContentUnavailableView<Actions: View>: View {
         .foregroundStyle(.secondary)
         .accessibilityHidden(true)
 
-      VStack(alignment: .leading, spacing: 8) {
-        self.title
-          .font(.title3)
-          .fontWeight(.semibold)
+      VStack(alignment: .leading, spacing: 18) {
+        VStack(alignment: .leading, spacing: 8) {
+          self.title
+            .font(.title3)
+            .fontWeight(.semibold)
 
-        if let description = self.description {
-          description
-            .foregroundStyle(.secondary)
+          if let description = self.description {
+            description
+              .foregroundStyle(.secondary)
+          }
         }
 
         self.actions
       }
     }
+    .frame(maxWidth: 400, alignment: .leading)
     .padding()
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(RoundedRectangle(cornerRadius: 12, style: .circular).foregroundStyle(.quinary))

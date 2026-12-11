@@ -13,28 +13,27 @@ public struct CurrentlyWatchingService {
     public let nextOffset: Int?
   }
 
-  private enum LoadError: LocalizedError {
+  public enum LoadError: LocalizedError {
     case authenticationRequired
-    case unexpectedSiteError(code: Int, message: String)
-    case unexpectedSiteStatusCode(statusCode: Int)
 
     // MARK: Computed Properties
 
-    var errorDescription: String? {
+    public var errorDescription: String? {
       switch self {
       case .authenticationRequired: String(localized: "Требуется авторизация.")
-      case .unexpectedSiteError: String(localized: "Неожиданный ответ от сайта.")
-      case .unexpectedSiteStatusCode: String(localized: "Неожиданный ответ от сайта.")
       }
     }
+  }
 
-    var failureReason: String? {
-      switch self {
-      case .unexpectedSiteError(let code, let message): String(localized: "Ошибка API \(code): \(message)")
-      case .unexpectedSiteStatusCode(let statusCode): String(localized: "Статус-код \(statusCode).")
-      default: nil
-      }
-    }
+  private struct UnexpectedStatusCode: LocalizedError {
+    // MARK: Properties
+
+    let code: Int
+
+    // MARK: Computed Properties
+
+    var errorDescription: String? { String(localized: "Anime 365 вернул неожиданный статус-код.") }
+    var failureReason: String? { String(localized: "Статус-код \(self.code).") }
   }
 
   // MARK: Properties
@@ -67,7 +66,7 @@ public struct CurrentlyWatchingService {
     case .forbidden:
       throw LoadError.authenticationRequired
     case .undocumented(let statusCode, _):
-      throw LoadError.unexpectedSiteStatusCode(statusCode: statusCode)
+      throw UnexpectedStatusCode(code: statusCode)
     }
 
     let episodes = items.map { item in
