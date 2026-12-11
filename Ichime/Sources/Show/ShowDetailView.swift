@@ -82,10 +82,8 @@ struct ShowDetailView: View {
         EmptyView()
       }
     }
-    .navigationTitle(Text(verbatim: title?.preferredTitle(using: self.preferredTitleLanguage) ?? ""))
-    .navigationSubtitle(Text(verbatim: title?.secondaryTitle(using: self.preferredTitleLanguage) ?? ""))
-    .toolbarTitleDisplayMode(.large)
-    .scrollEdgeEffectStyle(.soft, for: .top)
+//    .navigationTitle(Text(verbatim: title?.preferredTitle(using: self.preferredTitleLanguage) ?? ""))
+//    .navigationSubtitle(Text(verbatim: title?.secondaryTitle(using: self.preferredTitleLanguage) ?? ""))
     .refreshable { await self.load() }
     .task {
       if case .loading = self.state {
@@ -100,22 +98,8 @@ struct ShowDetailView: View {
   @ViewBuilder
   private var detailContent: some View {
     if case .loaded(let show) = self.state {
-      PortraitPosterHeader(imageURL: show.posterURL) {
-        VStack(alignment: .leading) {
-          Text(self.displayTitle?.preferredTitle(using: self.preferredTitleLanguage) ?? "")
-            .font(.title)
-            .fontWeight(.semibold)
-
-          Text("ONA · 2026")
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .safeAreaPadding(.horizontal)
-        .padding(.bottom)
-        .foregroundStyle(.white)
-      } below: {
-        ForEach(0..<100) { i in
-          Text(String(i))
-        }
+      ScrollView {
+        Color.clear
       }
     }
     else {
