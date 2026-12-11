@@ -52,7 +52,6 @@ private struct PortraitPosterArtwork: View {
       .scaledToFill()
       .frame(width: self.size.width, height: self.size.height)
       .clipped()
-      .backgroundExtensionEffect()
   }
 }
 
@@ -102,19 +101,22 @@ private struct PortraitPosterScrollModifier: ViewModifier {
           // Draw behind the scroll view so refresh can reveal the poster above the header.
           GeometryReader { viewport in
             if let poster {
-              let header = viewport[poster.bounds]
+              let headerHeight = viewport[poster.bounds].height
               let top = min(0, -self.scrollOffset)
-              let bottom = topInset + header.height - self.scrollOffset
+              let bottom = topInset + headerHeight - self.scrollOffset
 
               if bottom > 0 {
-                PortraitPosterArtwork(image: poster.image, size: CGSize(width: header.width, height: bottom - top))
-                  .offset(x: header.minX, y: top)
+                PortraitPosterArtwork(
+                  image: poster.image,
+                  size: CGSize(width: viewport.size.width, height: bottom - top),
+                )
+                .offset(y: top)
               }
             }
           }
           .accessibilityHidden(true)
           .allowsHitTesting(false)
-          .ignoresSafeArea(.container, edges: .top)
+          .ignoresSafeArea(.container, edges: [.top, .horizontal])
         }
     }
   }
