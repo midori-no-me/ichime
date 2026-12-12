@@ -22,7 +22,7 @@ struct PortraitPosterHeader<Overlay: View>: View {
           }
           else {
             PortraitPosterArtwork(imageURL: self.imageURL)
-              .ignoresSafeArea(.container, edges: .top)
+              .ignoresSafeArea(.container, edges: [.top, .horizontal])
           }
         }
         .allowsHitTesting(false)
@@ -62,10 +62,9 @@ struct PortraitPosterScrollView<Content: View>: View {
           let height = max(0, (self.contentTop ?? bounds.minY) + bounds.height)
 
           PortraitPosterArtwork(imageURL: poster.imageURL)
-            .frame(width: bounds.width, height: height)
-            .offset(x: bounds.minX)
+            .frame(width: geometry.size.width, height: height)
         }
-        .ignoresSafeArea(.container, edges: .top)
+        .ignoresSafeArea(.container, edges: [.top, .horizontal])
         .allowsHitTesting(false)
         .accessibilityHidden(true)
       }
@@ -118,7 +117,7 @@ private struct PortraitPosterArtwork: View {
 }
 
 #Preview {
-  NavigationStack {
+  let detail = NavigationStack {
     PortraitPosterScrollView {
       PortraitPosterHeader(imageURL: URL(string: "https://smotret-anime.app/posters/43887.15308912024.jpg")) {
         VStack(alignment: .leading) {
@@ -143,6 +142,16 @@ private struct PortraitPosterArtwork: View {
     .refreshable { try? await Task.sleep(for: .seconds(3)) }
     .toolbar {
       Button("Share", systemImage: "square.and.arrow.up") {}
+    }
+  }
+
+  TabView {
+    Tab("Home", systemImage: "house") {
+      detail
+    }
+
+    Tab("Search", systemImage: "magnifyingglass", role: .search) {
+      Text("Search")
     }
   }
 }
