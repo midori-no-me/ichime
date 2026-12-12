@@ -101,7 +101,7 @@ struct ShowDetailView: View {
           let backdropFadeHeight: CGFloat = 64
 
           VStack(alignment: .leading) {
-            Spacer()
+            Spacer(minLength: 0)
 
             VStack(alignment: .leading, spacing: 12) {
               VStack(alignment: .leading) {
@@ -136,6 +136,7 @@ struct ShowDetailView: View {
 
               self.coverMetadata(for: show)
             }
+            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal)
             .padding(.bottom)
