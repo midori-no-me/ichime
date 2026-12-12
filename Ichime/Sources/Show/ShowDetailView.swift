@@ -98,23 +98,28 @@ struct ShowDetailView: View {
     if case .loaded(let show) = self.state {
       PortraitPosterScrollView {
         PortraitPosterHeader(imageURL: show.posterURL) {
+          let backdropFadeHeight: CGFloat = 64
+
           VStack(alignment: .leading) {
             Spacer()
 
             VStack(alignment: .leading, spacing: 12) {
               VStack(alignment: .leading) {
-                Text(show.title.preferredTitle(using: self.preferredTitleLanguage))
-                  .font(.title2)
+                Group {
+                  Text(show.title.preferredTitle(using: self.preferredTitleLanguage))
+                    .font(.title2)
 
-                if let secondaryTitle = show.title.secondaryTitle(using: self.preferredTitleLanguage) {
-                  Text(secondaryTitle)
-                    .font(.title3)
-                    .foregroundStyle(.secondary)
+                  if let secondaryTitle = show.title.secondaryTitle(using: self.preferredTitleLanguage) {
+                    Text(secondaryTitle)
+                      .font(.title3)
+                      .foregroundStyle(.secondary)
+                  }
                 }
+                .fontWeight(.semibold)
+                .lineLimit(2)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
               }
-              .fontWeight(.semibold)
-              .lineLimit(2)
-              .truncationMode(.tail)
               .frame(maxWidth: .infinity, alignment: .leading)
 
               if !show.genres.isEmpty {
@@ -131,17 +136,34 @@ struct ShowDetailView: View {
 
               self.coverMetadata(for: show)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal)
+            .padding(.bottom)
+            .padding(.top, backdropFadeHeight)
+            .background {
+              GeometryReader { geometry in
+                let fadeEnd = backdropFadeHeight / max(backdropFadeHeight, geometry.size.height)
+                let shadeOpacity = 0.75
+                let stops = (0...8).map { step in
+                  let progress = Double(step) / 8
+                  let easedProgress = progress * progress * (3 - 2 * progress)
+                  return Gradient.Stop(
+                    color: .black.opacity(shadeOpacity * easedProgress),
+                    location: fadeEnd * progress,
+                  )
+                }
+
+                LinearGradient(
+                  stops: stops + [.init(color: .black.opacity(shadeOpacity), location: 1)],
+                  startPoint: .top,
+                  endPoint: .bottom,
+                )
+              }
+              .ignoresSafeArea(.container, edges: .horizontal)
+            }
           }
-          .frame(maxWidth: .infinity, alignment: .leading)
           .frame(minHeight: 600)
           .colorScheme(.dark)
-          .padding(.horizontal)
-          .padding(.bottom)
-          .background(LinearGradient(
-            gradient: .init(colors: [.clear, .black.opacity(0.7), .black.opacity(0.7)]),
-            startPoint: .top,
-            endPoint: .bottom
-          ))
         }
 
         if !show.episodes.isEmpty {
