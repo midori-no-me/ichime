@@ -98,8 +98,36 @@ struct ShowDetailView: View {
   @ViewBuilder
   private var detailContent: some View {
     if case .loaded(let show) = self.state {
-      ScrollView {
-        Color.clear
+      PortraitPosterScrollView {
+        PortraitPosterHeader(imageURL: show.posterURL) {
+          VStack(alignment: .leading) {
+            Text(show.title.preferredTitle(using: self.preferredTitleLanguage))
+              .font(.title)
+              .fontWeight(.semibold)
+
+            if let secondaryTitle = show.title.secondaryTitle(using: self.preferredTitleLanguage) {
+              Text(secondaryTitle)
+                .font(.title2)
+                .fontWeight(.semibold)
+                .foregroundStyle(.secondary)
+            }
+
+            if let description = show.descriptions.first?.value {
+              Text(description)
+                .lineLimit(5)
+            }
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .safeAreaPadding(.horizontal)
+          .padding(.bottom)
+          .foregroundStyle(.white)
+        }
+
+        ForEach(0..<100) { i in
+          Text(String(i))
+            .safeAreaPadding(.horizontal)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
       }
     }
     else {
