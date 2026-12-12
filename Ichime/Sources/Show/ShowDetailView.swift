@@ -1,3 +1,4 @@
+import Anime365Kit
 import IchimeCore
 import IchimeSettings
 import IchimeShow
@@ -74,6 +75,15 @@ struct ShowDetailView: View {
         }
       case .loaded:
         EmptyView()
+      }
+    }
+    .toolbar {
+      ToolbarItemGroup {
+        Button("Добавить в список", systemImage: "rectangle.stack.badge.plus.fill") {
+
+        }
+
+        ShareLink(item: seriesWebsiteURL(baseURL: self.baseURL, showID: self.showID))
       }
     }
     .refreshable { await self.load() }

@@ -43,6 +43,7 @@ let project: Project = .init(
       resources: ["Resources/Settings.bundle"],
       buildableFolders: ["Ichime/Sources", "Ichime/Resources"],
       dependencies: [
+        .external(name: "Anime365Kit"),
         .external(name: "AppMetricaCore"),
         .external(name: "AppMetricaCrashes"),
         .external(name: "Collections"),

@@ -54,7 +54,7 @@ struct Anime365ContentView: View {
         }
       }
 
-      Tab("Мой список", systemImage: "list.dash", value: .myLists) {
+      Tab("Мой список", systemImage: "rectangle.stack", value: .myLists) {
         NavigationStack {
           Text("Мой список")
         }
