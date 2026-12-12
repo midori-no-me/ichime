@@ -82,8 +82,6 @@ struct ShowDetailView: View {
         EmptyView()
       }
     }
-//    .navigationTitle(Text(verbatim: title?.preferredTitle(using: self.preferredTitleLanguage) ?? ""))
-//    .navigationSubtitle(Text(verbatim: title?.secondaryTitle(using: self.preferredTitleLanguage) ?? ""))
     .refreshable { await self.load() }
     .task {
       if case .loading = self.state {
@@ -100,16 +98,18 @@ struct ShowDetailView: View {
     if case .loaded(let show) = self.state {
       PortraitPosterScrollView {
         PortraitPosterHeader(imageURL: show.posterURL) {
-          VStack(alignment: .leading) {
-            Text(show.title.preferredTitle(using: self.preferredTitleLanguage))
-              .font(.title)
-              .fontWeight(.semibold)
-
-            if let secondaryTitle = show.title.secondaryTitle(using: self.preferredTitleLanguage) {
-              Text(secondaryTitle)
-                .font(.title2)
+          VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading) {
+              Text(show.title.preferredTitle(using: self.preferredTitleLanguage))
+                .font(.title)
                 .fontWeight(.semibold)
-                .foregroundStyle(.secondary)
+
+              if let secondaryTitle = show.title.secondaryTitle(using: self.preferredTitleLanguage) {
+                Text(secondaryTitle)
+                  .font(.title2)
+                  .fontWeight(.semibold)
+                  .foregroundStyle(.secondary)
+              }
             }
 
             if let description = show.descriptions.first?.value {
@@ -118,9 +118,14 @@ struct ShowDetailView: View {
             }
           }
           .frame(maxWidth: .infinity, alignment: .leading)
-          .safeAreaPadding(.horizontal)
+          .colorScheme(.dark)
+          .padding(.horizontal)
           .padding(.bottom)
-          .foregroundStyle(.white)
+          .background(LinearGradient(
+            gradient: .init(colors: [.clear, .black.opacity(0.7), .black.opacity(0.7)]),
+            startPoint: .top,
+            endPoint: .bottom
+          ))
         }
 
         ForEach(0..<100) { i in
