@@ -14,6 +14,12 @@ public struct ShowService {
     case kind = "type"
     case myAnimeListScore
     case airingSeason = "season"
+    case year
+    case episodesTotal = "numberOfEpisodes"
+    case isAiring
+    case links
+    case genres
+    case episodes
   }
 
   public struct Page: Sendable {

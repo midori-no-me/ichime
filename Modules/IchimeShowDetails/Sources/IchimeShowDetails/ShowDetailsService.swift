@@ -13,7 +13,10 @@ public struct ShowDetailsService {
     let show = try await self.showService.get(
       id: id,
       baseURL: baseURL,
-      fields: [.fullTitle, .titles, .posterURL, .descriptions],
+      fields: [
+        .fullTitle, .titles, .posterURL, .descriptions, .kind, .myAnimeListScore, .airingSeason, .year,
+        .episodesTotal, .isAiring, .links, .genres, .episodes,
+      ],
     )
     return try ShowDetails(show: show)
   }
