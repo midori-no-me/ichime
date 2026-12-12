@@ -11,17 +11,24 @@ struct PortraitPosterHeader<Overlay: View>: View {
   var body: some View {
     self.overlay
       .frame(maxWidth: .infinity)
-      .background {
+      .backgroundPreferenceValue(PortraitPosterShadeStartPreference.self) { shadeStart in
         GeometryReader { geometry in
           let contentSpace = NamedCoordinateSpace.named(PortraitPosterCoordinateSpace.scrollContent)
           if geometry.bounds(of: contentSpace) != nil, geometry.frame(in: contentSpace).minY == 0 {
             Color.clear
               .anchorPreference(key: PortraitPosterPreference.self, value: .bounds) {
-                .init(imageURL: self.imageURL, bounds: $0)
+                .init(imageURL: self.imageURL, bounds: $0, shadeStart: shadeStart)
               }
           }
           else {
             PortraitPosterArtwork(imageURL: self.imageURL)
+              .overlay {
+                if let shadeStart {
+                  GeometryReader { artwork in
+                    PortraitPosterShade(fadeEnd: artwork[shadeStart].y, height: artwork.size.height)
+                  }
+                }
+              }
               .ignoresSafeArea(.container, edges: [.top, .horizontal])
           }
         }
@@ -68,6 +75,13 @@ struct PortraitPosterScrollView<Content: View>: View {
               .frame(width: geometry.size.width, height: max(restingHeight, visibleHeight))
               .frame(height: visibleHeight, alignment: .bottom)
               .clipped()
+              .overlay {
+                if let shadeStart = poster.shadeStart {
+                  // Keep the fade endpoint anchored to the title as the poster scrolls.
+                  let distanceFromBottom = bounds.maxY - geometry[shadeStart].y
+                  PortraitPosterShade(fadeEnd: visibleHeight - distanceFromBottom, height: visibleHeight)
+                }
+              }
           }
           .ignoresSafeArea(.container, edges: [.top, .horizontal])
         }
@@ -83,12 +97,27 @@ private enum PortraitPosterCoordinateSpace {
   case scrollContent
 }
 
+extension View {
+  func portraitPosterShadeStart() -> some View {
+    self.anchorPreference(key: PortraitPosterShadeStartPreference.self, value: .top) { $0 }
+  }
+}
+
+private struct PortraitPosterShadeStartPreference: PreferenceKey {
+  static var defaultValue: Anchor<CGPoint>? { nil }
+
+  static func reduce(value: inout Anchor<CGPoint>?, nextValue: () -> Anchor<CGPoint>?) {
+    value = value ?? nextValue()
+  }
+}
+
 private struct PortraitPosterPreference: PreferenceKey {
   // MARK: Nested Types
 
   struct Poster {
     let imageURL: URL?
     let bounds: Anchor<CGRect>
+    let shadeStart: Anchor<CGPoint>?
   }
 
   // MARK: Static Computed Properties
@@ -99,6 +128,30 @@ private struct PortraitPosterPreference: PreferenceKey {
 
   static func reduce(value: inout Poster?, nextValue: () -> Poster?) {
     value = value ?? nextValue()
+  }
+}
+
+private struct PortraitPosterShade: View {
+  let fadeEnd: CGFloat
+  let height: CGFloat
+
+  var body: some View {
+    let shade = Color.black.opacity(0.5)
+
+    if self.fadeEnd > 0, self.height > 0 {
+      LinearGradient(
+        stops: [
+          .init(color: .black.opacity(0), location: 0),
+          .init(color: shade, location: min(self.fadeEnd / self.height, 1)),
+          .init(color: shade, location: 1),
+        ],
+        startPoint: .top,
+        endPoint: .bottom,
+      )
+    }
+    else {
+      shade
+    }
   }
 }
 

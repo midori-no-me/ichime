@@ -102,7 +102,7 @@ struct ShowDetailView: View {
     if case .loaded(let show) = self.state {
       PortraitPosterScrollView {
         PortraitPosterHeader(imageURL: show.posterURL) {
-          let backdropFadeHeight: CGFloat = 64
+          let titleShadeGap: CGFloat = 8
 
           VStack(alignment: .leading) {
             Spacer(minLength: 0)
@@ -144,28 +144,9 @@ struct ShowDetailView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal)
             .padding(.bottom)
-            .padding(.top, backdropFadeHeight)
-            .background {
-              GeometryReader { geometry in
-                let fadeEnd = backdropFadeHeight / max(backdropFadeHeight, geometry.size.height)
-                let shadeOpacity = 0.65
-                let stops = (0...8).map { step in
-                  let progress = Double(step) / 8
-                  let easedProgress = progress * progress * (3 - 2 * progress)
-                  return Gradient.Stop(
-                    color: .black.opacity(shadeOpacity * easedProgress),
-                    location: fadeEnd * progress,
-                  )
-                }
-
-                LinearGradient(
-                  stops: stops + [.init(color: .black.opacity(shadeOpacity), location: 1)],
-                  startPoint: .top,
-                  endPoint: .bottom,
-                )
-              }
-              .ignoresSafeArea(.container, edges: .horizontal)
-            }
+            .padding(.top, titleShadeGap)
+            .portraitPosterShadeStart()
+            .padding(.top, 64 - titleShadeGap)
           }
           .frame(minHeight: 600)
           .colorScheme(.dark)
