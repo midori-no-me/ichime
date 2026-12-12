@@ -55,16 +55,22 @@ struct PortraitPosterScrollView<Content: View>: View {
     }
     .backgroundPreferenceValue(PortraitPosterPreference.self) { poster in
       if let poster {
-        GeometryReader { geometry in
-          let bounds = geometry[poster.bounds]
-          // Refresh temporarily changes the top inset. The raw offset still
-          // tracks the actual content edge throughout the release animation.
-          let height = max(0, (self.contentTop ?? bounds.minY) + bounds.height)
+        GeometryReader { safeArea in
+          GeometryReader { geometry in
+            let bounds = geometry[poster.bounds]
+            let topInset = safeArea.frame(in: .global).minY - geometry.frame(in: .global).minY
+            let restingHeight = bounds.height + max(0, topInset)
+            // The raw offset tracks the visible edge even when refresh changes the scroll inset.
+            let visibleHeight = max(0, (self.contentTop ?? bounds.minY) + bounds.height)
 
-          PortraitPosterArtwork(imageURL: poster.imageURL)
-            .frame(width: geometry.size.width, height: height)
+            // Move the artwork with the header's bottom edge and grow it during overscroll.
+            PortraitPosterArtwork(imageURL: poster.imageURL)
+              .frame(width: geometry.size.width, height: max(restingHeight, visibleHeight))
+              .frame(height: visibleHeight, alignment: .bottom)
+              .clipped()
+          }
+          .ignoresSafeArea(.container, edges: [.top, .horizontal])
         }
-        .ignoresSafeArea(.container, edges: [.top, .horizontal])
         .allowsHitTesting(false)
         .accessibilityHidden(true)
       }
