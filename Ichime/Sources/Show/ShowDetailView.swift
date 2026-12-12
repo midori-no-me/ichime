@@ -62,13 +62,7 @@ struct ShowDetailView: View {
           ),
         )
       case .failed(let error):
-        ContentUnavailableView {
-          Label(error.localizedDescription, systemImage: "exclamationmark.triangle")
-        } description: {
-          if let failureReason = (error as? LocalizedError)?.failureReason {
-            Text(failureReason)
-          }
-        } actions: {
+        ErrorContentUnavailableView(error) {
           Button("Обновить") {
             withAnimation {
               self.state = .loading
@@ -144,7 +138,7 @@ struct ShowDetailView: View {
             .background {
               GeometryReader { geometry in
                 let fadeEnd = backdropFadeHeight / max(backdropFadeHeight, geometry.size.height)
-                let shadeOpacity = 0.75
+                let shadeOpacity = 0.65
                 let stops = (0...8).map { step in
                   let progress = Double(step) / 8
                   let easedProgress = progress * progress * (3 - 2 * progress)
@@ -191,6 +185,7 @@ struct ShowDetailView: View {
         let formattedScore = ShowScoreFormatter.string(for: score)
         self.factChip {
           Label(formattedScore, systemImage: "star.fill")
+            .labelIconToTitleSpacing(4)
             .accessibilityLabel(Text("Оценка MyAnimeList \(formattedScore)"))
         }
       }
