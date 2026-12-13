@@ -69,19 +69,20 @@ struct PortraitPosterScrollView<Content: View>: View {
             let restingHeight = bounds.height + max(0, topInset)
             // The raw offset tracks the visible edge even when refresh changes the scroll inset.
             let visibleHeight = max(0, (self.contentTop ?? bounds.minY) + bounds.height)
+            let artworkHeight = max(restingHeight, visibleHeight)
 
             // Move the artwork with the header's bottom edge and grow it during overscroll.
             PortraitPosterArtwork(imageURL: poster.imageURL)
-              .frame(width: geometry.size.width, height: max(restingHeight, visibleHeight))
-              .frame(height: visibleHeight, alignment: .bottom)
-              .clipped()
+              .frame(width: geometry.size.width, height: artworkHeight)
               .overlay {
                 if let shadeStart = poster.shadeStart {
-                  // Keep the fade endpoint anchored to the title as the poster scrolls.
+                  // Shade the full artwork so the fade is cropped along with the poster.
                   let distanceFromBottom = bounds.maxY - geometry[shadeStart].y
-                  PortraitPosterShade(fadeEnd: visibleHeight - distanceFromBottom, height: visibleHeight)
+                  PortraitPosterShade(fadeEnd: artworkHeight - distanceFromBottom, height: artworkHeight)
                 }
               }
+              .frame(height: visibleHeight, alignment: .bottom)
+              .clipped()
           }
           .ignoresSafeArea(.container, edges: [.top, .horizontal])
         }
