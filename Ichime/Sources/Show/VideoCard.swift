@@ -30,11 +30,13 @@ struct VideoCard<Label: View>: View {
             else if phase.error != nil {
               Image(systemName: "photo.trianglebadge.exclamationmark")
             }
-            else if phase.image == nil {
+            else if self.imageURL != nil && phase.image == nil {
               Image(systemName: "photo")
             }
-            else {
+            else if self.imageURL != nil {
               ProgressView()
+            } else {
+              EmptyView()
             }
           }
         }
