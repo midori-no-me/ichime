@@ -10,6 +10,7 @@ public struct ShowDetails: Sendable {
   public let airingSeason: AiringSeason?
   public let year: Int?
   public let episodesTotal: Int?
+  public let episodesReleased: Double?
   public let isAiring: Bool
   public let links: [Show.Link]
   public let genres: [String]
@@ -33,5 +34,11 @@ public struct ShowDetails: Sendable {
     self.links = show.links
     self.genres = show.genres
     self.episodes = show.episodes
+
+    let episodeNumberLimit = show.episodesTotal.map(Double.init) ?? .infinity
+    self.episodesReleased = show.episodes.lazy
+      .map(\.number)
+      .filter { $0 > 0 && $0 <= episodeNumberLimit }
+      .max()
   }
 }

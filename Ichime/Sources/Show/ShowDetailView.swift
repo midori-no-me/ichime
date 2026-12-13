@@ -243,8 +243,8 @@ struct ShowDetailView: View {
       facts.append(.ongoing)
     }
 
-    if let largestEpisodeNumber = show.episodes.lazy.map(\.number).max(), largestEpisodeNumber > 0 {
-      facts.append(.minimumEpisodeCount(largestEpisodeNumber))
+    if let episodesReleased = show.episodesReleased {
+      facts.append(.minimumEpisodeCount(episodesReleased))
     }
 
     return facts
