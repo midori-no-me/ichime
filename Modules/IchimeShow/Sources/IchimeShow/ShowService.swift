@@ -1,5 +1,6 @@
 import Anime365Kit
 import Foundation
+import ShikimoriKit
 
 @MainActor
 public struct ShowService {
@@ -12,6 +13,7 @@ public struct ShowService {
     case titles
     case posterURL = "posterUrl"
     case kind = "type"
+    case myAnimeListID = "myAnimeListId"
     case myAnimeListScore
     case airingSeason = "season"
     case year
@@ -25,6 +27,15 @@ public struct ShowService {
   public struct Page: Sendable {
     public let shows: [Show]
     public let nextOffset: Int?
+  }
+
+  public enum ShikimoriOrder: String, Sendable {
+    case popularity
+    case random
+  }
+
+  public enum ShikimoriStatus: String, Sendable {
+    case announced = "anons"
   }
 
   public enum LookupError: LocalizedError {
@@ -93,6 +104,7 @@ public struct ShowService {
     limit: Int? = nil,
     fields: Set<Field>? = nil,
     chips: SeriesChips? = nil,
+    myAnimeListIDs: [Int]? = nil,
     isActive: Bool? = nil,
     isAiring: Bool? = nil,
     year: Int? = nil,
@@ -104,6 +116,7 @@ public struct ShowService {
         offset: offset,
         fields: Self.requestedFields(fields),
         chips: try chips?.build(),
+        myAnimeListIds: myAnimeListIDs,
         isActive: isActive.map { $0 ? ._1 : ._0 },
         isAiring: isAiring.map { $0 ? ._1 : ._0 },
         year: year,
@@ -120,6 +133,56 @@ public struct ShowService {
     case .undocumented(let statusCode, _):
       throw UnexpectedStatusCode(code: statusCode)
     }
+  }
+
+  /// Matches Shikimori results to the 365 catalog in Shikimori order. Offsets count Shikimori results.
+  public func list(
+    baseURL: URL,
+    shikimoriBaseURL: URL,
+    hentaiOnly: Bool,
+    order: ShikimoriOrder,
+    status: ShikimoriStatus? = nil,
+    season: AiringSeason? = nil,
+    offset: Int = 0,
+    limit: Int = 24,
+    fields: Set<Field>? = nil,
+  ) async throws -> Page {
+    let limit = min(max(limit, 1), 50)
+    let offset = max(offset, 0)
+    let seasonFilter = season.map { season in
+      switch season.season {
+      case .winter: "winter_\(season.year)"
+      case .spring: "spring_\(season.year)"
+      case .summer: "summer_\(season.year)"
+      case .autumn: "fall_\(season.year)"
+      }
+    }
+    let client = ShikimoriClient(baseURL: shikimoriBaseURL)
+    let ids = try await client.animeIDs(
+      rating: hentaiOnly ? "rx" : "!rx",
+      censored: !hentaiOnly,
+      order: order.rawValue,
+      page: order == .random ? 1 : offset / limit + 1,
+      limit: limit,
+      season: seasonFilter,
+      status: status?.rawValue,
+    )
+    guard !ids.isEmpty else { return Page(shows: [], nextOffset: nil) }
+
+    let lookupFields = fields.flatMap { $0.isEmpty ? nil : $0.union([.myAnimeListID]) }
+    let matches = try await self.list(baseURL: baseURL, fields: lookupFields, myAnimeListIDs: ids)
+    var showsByID: [Int: Show] = [:]
+    for show in matches.shows {
+      guard let id = show.myAnimeListID else { continue }
+      if let existing = showsByID[id] {
+        let existingHasPreview = existing.id != nil && existing.title != nil
+        guard !existingHasPreview, show.id != nil, show.title != nil else { continue }
+      }
+      showsByID[id] = show
+    }
+
+    let nextOffset = order == .popularity && ids.count == limit ? offset + limit : nil
+    return Page(shows: ids.compactMap { showsByID.removeValue(forKey: $0) }, nextOffset: nextOffset)
   }
 
   private static func requestedFields(_ fields: Set<Field>?) -> String? {

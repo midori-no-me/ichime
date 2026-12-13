@@ -15,13 +15,12 @@ struct ContentView: View {
 
   let anime365BaseURLRepository: Anime365BaseURLRepository
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
+  let shikimoriBaseURLRepository: ShikimoriBaseURLRepository
   let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
   let authSession: AuthSession
   let currentlyWatchingService: CurrentlyWatchingService
-  let ongoingsService: OngoingsService
   let showDetailsService: ShowDetailsService
-  let showSeasonalService: ShowSeasonalService
-  let topScoredService: TopScoredService
+  let catalogService: CatalogService
 
   // MARK: Content Properties
 
@@ -37,24 +36,23 @@ struct ContentView: View {
         Anime365ContentView(
           anime365BaseURLRepository: self.anime365BaseURLRepository,
           hentai365BaseURLRepository: self.hentai365BaseURLRepository,
+          shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
           preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
           authSession: self.authSession,
           currentlyWatchingService: self.currentlyWatchingService,
-          ongoingsService: self.ongoingsService,
           showDetailsService: self.showDetailsService,
-          showSeasonalService: self.showSeasonalService,
-          topScoredService: self.topScoredService,
+          catalogService: self.catalogService,
           selectedWebsite: self.$selectedWebsite,
         )
       case .hentai365:
         Hentai365ContentView(
           anime365BaseURLRepository: self.anime365BaseURLRepository,
           hentai365BaseURLRepository: self.hentai365BaseURLRepository,
+          shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
           preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
           authSession: self.authSession,
           showDetailsService: self.showDetailsService,
-          showSeasonalService: self.showSeasonalService,
-          topScoredService: self.topScoredService,
+          catalogService: self.catalogService,
           selectedWebsite: self.$selectedWebsite,
         )
       }

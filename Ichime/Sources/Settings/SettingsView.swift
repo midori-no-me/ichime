@@ -8,6 +8,7 @@ struct SettingsView: View {
 
   let anime365BaseURLRepository: Anime365BaseURLRepository
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
+  let shikimoriBaseURLRepository: ShikimoriBaseURLRepository
   let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
 
   private var appName: String {
@@ -41,6 +42,10 @@ struct SettingsView: View {
       Section("Приложение") {
         NavigationLink("Язык") {
           LocalizationSettingsView(preferredTitleLanguageRepository: self.preferredTitleLanguageRepository)
+        }
+
+        NavigationLink("Прочее") {
+          AdditionalSettingsView(shikimoriBaseURLRepository: self.shikimoriBaseURLRepository)
         }
       }
 

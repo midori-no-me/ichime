@@ -556,6 +556,10 @@ public enum Operations {
                 public var order: Operations.ListSeries.Input.Query.OrderPayload?
                 /// - Remark: Generated from `#/paths/series/GET/query/myAnimeListId`.
                 public var myAnimeListId: Swift.Int?
+                /// Поиск по нескольким идентификаторам MyAnimeList.
+                ///
+                /// - Remark: Generated from `#/paths/series/GET/query/myAnimeListId[]`.
+                public var myAnimeListIds: [Swift.Int]?
                 /// - Remark: Generated from `#/paths/series/GET/query/isActive`.
                 public var isActive: Components.Schemas.BooleanInt?
                 /// Онгоинг.
@@ -579,6 +583,7 @@ public enum Operations {
                 ///   - afterId:
                 ///   - order:
                 ///   - myAnimeListId:
+                ///   - myAnimeListIds: Поиск по нескольким идентификаторам MyAnimeList.
                 ///   - isActive:
                 ///   - isAiring: Онгоинг.
                 ///   - _type:
@@ -593,6 +598,7 @@ public enum Operations {
                     afterId: Swift.Int? = nil,
                     order: Operations.ListSeries.Input.Query.OrderPayload? = nil,
                     myAnimeListId: Swift.Int? = nil,
+                    myAnimeListIds: [Swift.Int]? = nil,
                     isActive: Components.Schemas.BooleanInt? = nil,
                     isAiring: Components.Schemas.BooleanInt? = nil,
                     _type: Components.Schemas.SeriesType? = nil,
@@ -607,6 +613,7 @@ public enum Operations {
                     self.afterId = afterId
                     self.order = order
                     self.myAnimeListId = myAnimeListId
+                    self.myAnimeListIds = myAnimeListIds
                     self.isActive = isActive
                     self.isAiring = isAiring
                     self._type = _type

@@ -17,6 +17,7 @@ struct IchimeApp: App {
 
   private let anime365BaseURLRepository: Anime365BaseURLRepository = .init()
   private let hentai365BaseURLRepository: Hentai365BaseURLRepository = .init()
+  private let shikimoriBaseURLRepository: ShikimoriBaseURLRepository = .init()
   private let preferredTitleLanguageRepository: PreferredTitleLanguageRepository = .init()
   private let showService = ShowService()
 
@@ -27,19 +28,18 @@ struct IchimeApp: App {
       ContentView(
         anime365BaseURLRepository: self.anime365BaseURLRepository,
         hentai365BaseURLRepository: self.hentai365BaseURLRepository,
+        shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
         preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
         authSession: self.authSession,
         currentlyWatchingService: CurrentlyWatchingService(
           anime365BaseURLRepository: self.anime365BaseURLRepository,
           authSession: self.authSession,
         ),
-        ongoingsService: OngoingsService(
-          anime365BaseURLRepository: self.anime365BaseURLRepository,
+        showDetailsService: ShowDetailsService(showService: self.showService),
+        catalogService: CatalogService(
+          shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
           showService: self.showService,
         ),
-        showDetailsService: ShowDetailsService(showService: self.showService),
-        showSeasonalService: ShowSeasonalService(showService: self.showService),
-        topScoredService: TopScoredService(showService: self.showService),
       )
       .onChange(of: self.analyticsProfile, initial: true) { _, profile in
         self.analyticsAppDelegate.updateAnalyticsProfile(profile)

@@ -26,7 +26,7 @@ struct OngoingsSection: View {
   // MARK: Properties
 
   let baseURL: URL
-  let service: OngoingsService
+  let service: CatalogService
   let showDetailsService: ShowDetailsService
   let preferredTitleLanguage: PreferredTitleLanguage
 
@@ -144,7 +144,7 @@ struct OngoingsSection: View {
 
     do {
       self.currentSeason = .current()
-      let page = try await self.service.loadPage(currentSeason: self.currentSeason)
+      let page = try await self.service.loadOngoings(baseURL: self.baseURL, currentSeason: self.currentSeason)
       try Task.checkCancellation()
       withAnimation {
         self.state = .loaded(shows: OrderedSet(page.shows), nextOffset: page.nextOffset)
@@ -171,7 +171,11 @@ struct OngoingsSection: View {
       var updatedShows = shows
 
       while let offset = nextOffset {
-        guard let page = try? await self.service.loadPage(offset: offset, currentSeason: self.currentSeason),
+        guard let page = try? await self.service.loadOngoings(
+          baseURL: self.baseURL,
+          offset: offset,
+          currentSeason: self.currentSeason,
+        ),
           !Task.isCancelled
         else { return }
 

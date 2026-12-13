@@ -353,8 +353,47 @@ extension Components {
             public var season: Swift.String?
             /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/title`.
             public var title: Swift.String?
+            /// Названия тайтла. При отсутствии данных API может вернуть пустой массив.
+            ///
             /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/titles`.
-            public var titles: Components.Schemas.SeriesTitles?
+            @frozen public enum TitlesPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/titles/case1`.
+                case SeriesTitles(Components.Schemas.SeriesTitles)
+                /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/titles/case2`.
+                case case2([OpenAPIRuntime.OpenAPIValueContainer])
+                public init(from decoder: any Swift.Decoder) throws {
+                    var errors: [any Swift.Error] = []
+                    do {
+                        self = .SeriesTitles(try .init(from: decoder))
+                        return
+                    } catch {
+                        errors.append(error)
+                    }
+                    do {
+                        self = .case2(try decoder.decodeFromSingleValueContainer())
+                        return
+                    } catch {
+                        errors.append(error)
+                    }
+                    throw Swift.DecodingError.failedToDecodeOneOfSchema(
+                        type: Self.self,
+                        codingPath: decoder.codingPath,
+                        errors: errors
+                    )
+                }
+                public func encode(to encoder: any Swift.Encoder) throws {
+                    switch self {
+                    case let .SeriesTitles(value):
+                        try value.encode(to: encoder)
+                    case let .case2(value):
+                        try encoder.encodeToSingleValueContainer(value)
+                    }
+                }
+            }
+            /// Названия тайтла. При отсутствии данных API может вернуть пустой массив.
+            ///
+            /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/titles`.
+            public var titles: Components.Schemas.SeriesWithOptionalFields.TitlesPayload?
             /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/type`.
             public var _type: Components.Schemas.SeriesType?
             /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/typeTitle`.
@@ -378,7 +417,7 @@ extension Components {
             ///   - posterUrl:
             ///   - season:
             ///   - title:
-            ///   - titles:
+            ///   - titles: Названия тайтла. При отсутствии данных API может вернуть пустой массив.
             ///   - _type:
             ///   - typeTitle:
             ///   - url:
@@ -396,7 +435,7 @@ extension Components {
                 posterUrl: Components.Schemas.Url? = nil,
                 season: Swift.String? = nil,
                 title: Swift.String? = nil,
-                titles: Components.Schemas.SeriesTitles? = nil,
+                titles: Components.Schemas.SeriesWithOptionalFields.TitlesPayload? = nil,
                 _type: Components.Schemas.SeriesType? = nil,
                 typeTitle: Swift.String? = nil,
                 url: Components.Schemas.Url? = nil,

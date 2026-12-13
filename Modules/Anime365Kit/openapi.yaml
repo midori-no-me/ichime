@@ -99,6 +99,12 @@ paths:
         - name: myAnimeListId
           in: query
           schema: { type: integer }
+        - name: 'myAnimeListId[]'
+          in: query
+          description: 'Поиск по нескольким идентификаторам MyAnimeList.'
+          style: form
+          explode: true
+          schema: { type: array, items: { type: integer } }
         - name: isActive
           in: query
           schema: { $ref: '#/components/schemas/BooleanInt' }
@@ -300,7 +306,13 @@ components:
         posterUrl: { $ref: '#/components/schemas/URL' }
         season: { type: string }
         title: { type: string }
-        titles: { $ref: '#/components/schemas/SeriesTitles' }
+        titles:
+          description: 'Названия тайтла. При отсутствии данных API может вернуть пустой массив.'
+          oneOf:
+            - $ref: '#/components/schemas/SeriesTitles'
+            - type: array
+              maxItems: 0
+              items: {}
         type: { $ref: '#/components/schemas/SeriesType' }
         typeTitle: { type: string }
         url: { $ref: '#/components/schemas/URL' }

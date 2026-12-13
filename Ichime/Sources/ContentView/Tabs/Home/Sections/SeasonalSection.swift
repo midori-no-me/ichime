@@ -7,10 +7,10 @@ import SwiftUI
 struct SeasonalSection: View {
   // MARK: Properties
 
-  let period: ShowSeasonalService.Period
+  let period: CatalogService.Period
   let website: Website
   let baseURL: URL
-  let service: ShowSeasonalService
+  let service: CatalogService
   let showDetailsService: ShowDetailsService
   let preferredTitleLanguage: PreferredTitleLanguage
 
@@ -34,7 +34,7 @@ struct SeasonalSection: View {
       preferredTitleLanguage: self.preferredTitleLanguage,
       showsSeasonOnCards: self.website == .hentai365,
     ) { offset in
-      let page = try await self.service.loadPage(baseURL: self.baseURL, period: self.period, offset: offset)
+      let page = try await self.service.loadSeasonal(baseURL: self.baseURL, period: self.period, offset: offset)
       return (page.shows, page.nextOffset)
     }
   }

@@ -16,23 +16,24 @@ struct Anime365HomeView: View {
 
   let anime365BaseURLRepository: Anime365BaseURLRepository
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
+  let shikimoriBaseURLRepository: ShikimoriBaseURLRepository
   let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
   let authSession: AuthSession
   let currentlyWatchingService: CurrentlyWatchingService
-  let ongoingsService: OngoingsService
   let showDetailsService: ShowDetailsService
-  let showSeasonalService: ShowSeasonalService
-  let topScoredService: TopScoredService
+  let catalogService: CatalogService
 
   // MARK: Content Properties
 
   var body: some View {
     let baseURL = self.anime365BaseURLRepository.baseURL
+    let shikimoriBaseURL = self.shikimoriBaseURLRepository.baseURL
 
     let preferredTitleLanguage = self.preferredTitleLanguageRepository.get()
 
     let currentSeason = AiringSeason.current()
-    let periods: [ShowSeasonalService.Period] = [
+    let nextSeason = currentSeason.shifted(by: 1)
+    let periods: [CatalogService.Period] = [
       .season(currentSeason),
       .season(currentSeason.shifted(by: -1)),
     ]
@@ -50,7 +51,7 @@ struct Anime365HomeView: View {
 
           OngoingsSection(
             baseURL: baseURL,
-            service: self.ongoingsService,
+            service: self.catalogService,
             showDetailsService: self.showDetailsService,
             preferredTitleLanguage: preferredTitleLanguage,
           )
@@ -61,7 +62,7 @@ struct Anime365HomeView: View {
               period: period,
               website: .anime365,
               baseURL: baseURL,
-              service: self.showSeasonalService,
+              service: self.catalogService,
               showDetailsService: self.showDetailsService,
               preferredTitleLanguage: preferredTitleLanguage,
             )
@@ -71,20 +72,49 @@ struct Anime365HomeView: View {
           TopScoredSection(
             website: .anime365,
             baseURL: baseURL,
-            service: self.topScoredService,
+            service: self.catalogService,
             showDetailsService: self.showDetailsService,
             preferredTitleLanguage: preferredTitleLanguage,
           )
           .id(baseURL)
 
-          SeasonalSection(
-            period: .season(currentSeason.shifted(by: 1)),
+          MostPopularSection(
             website: .anime365,
             baseURL: baseURL,
-            service: self.showSeasonalService,
+            service: self.catalogService,
             showDetailsService: self.showDetailsService,
             preferredTitleLanguage: preferredTitleLanguage,
           )
+          .id(shikimoriBaseURL)
+          .id(baseURL)
+
+          ShowCatalogSection(
+            title: LocalizedStringKey(nextSeason.cardLabel),
+            website: .anime365,
+            baseURL: baseURL,
+            showDetailsService: self.showDetailsService,
+            preferredTitleLanguage: preferredTitleLanguage,
+            showsSeasonOnCards: false,
+          ) { offset in
+            let page = try await self.catalogService.loadUpcomingSeason(
+              baseURL: baseURL,
+              season: nextSeason,
+              offset: offset,
+            )
+            return (page.shows, page.nextOffset)
+          }
+          .id(nextSeason)
+          .id(shikimoriBaseURL)
+          .id(baseURL)
+
+          MostAnticipatedSection(
+            website: .anime365,
+            baseURL: baseURL,
+            service: self.catalogService,
+            showDetailsService: self.showDetailsService,
+            preferredTitleLanguage: preferredTitleLanguage,
+          )
+          .id(shikimoriBaseURL)
           .id(baseURL)
         }
         .safeAreaPadding(.horizontal)
@@ -94,6 +124,7 @@ struct Anime365HomeView: View {
           ProfileButton(
             anime365BaseURLRepository: self.anime365BaseURLRepository,
             hentai365BaseURLRepository: self.hentai365BaseURLRepository,
+            shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
             preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
             authSession: self.authSession,
             selectedWebsite: self.$selectedWebsite,

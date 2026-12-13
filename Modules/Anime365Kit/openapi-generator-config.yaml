@@ -3,6 +3,8 @@ generate:
   - client
 accessModifier: public
 namingStrategy: idiomatic
+nameOverrides:
+  'myAnimeListId[]': myAnimeListIds
 typeOverrides:
   schemas:
     URL: Foundation.URL

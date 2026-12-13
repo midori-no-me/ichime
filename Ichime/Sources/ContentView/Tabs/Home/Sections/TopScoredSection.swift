@@ -9,7 +9,7 @@ struct TopScoredSection: View {
 
   let website: Website
   let baseURL: URL
-  let service: TopScoredService
+  let service: CatalogService
   let showDetailsService: ShowDetailsService
   let preferredTitleLanguage: PreferredTitleLanguage
 
@@ -23,7 +23,7 @@ struct TopScoredSection: View {
       showDetailsService: self.showDetailsService,
       preferredTitleLanguage: self.preferredTitleLanguage,
     ) { offset in
-      let page = try await self.service.loadPage(baseURL: self.baseURL, offset: offset)
+      let page = try await self.service.loadTopScored(baseURL: self.baseURL, offset: offset)
       return (page.shows, page.nextOffset)
     }
   }

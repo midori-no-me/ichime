@@ -29,6 +29,7 @@ public struct Show: Sendable {
   public let descriptions: [Description]
   public let posterURL: URL?
   public let kind: ShowKind?
+  public let myAnimeListID: Int?
   public let myAnimeListScore: Double?
   public let airingSeason: AiringSeason?
   public let year: Int?
@@ -42,10 +43,16 @@ public struct Show: Sendable {
 
   init(_ item: Components.Schemas.SeriesWithOptionalFields) {
     self.id = item.id
-    self.title = item.titles.map(ShowTitle.init) ?? item.title.map { ShowTitle(ComposedSeriesTitle($0)) }
+    if case .SeriesTitles(let titles) = item.titles {
+      self.title = ShowTitle(titles)
+    }
+    else {
+      self.title = item.title.map { ShowTitle(ComposedSeriesTitle($0)) }
+    }
     self.descriptions = item.descriptions?.map { Description(source: $0.source, value: $0.value) } ?? []
     self.posterURL = item.posterUrl
     self.kind = item._type.map(ShowKind.init(anime365Type:))
+    self.myAnimeListID = item.myAnimeListId
     self.myAnimeListScore = item.myAnimeListScore.flatMap { $0 > 0 ? $0 : nil }
     self.airingSeason = item.season.flatMap(AiringSeason.init(anime365SeasonLabel:))
     self.year = item.year.flatMap { $0 > 0 ? $0 : nil }
