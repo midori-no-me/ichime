@@ -30,11 +30,11 @@ public struct ShowPreview: Identifiable, Hashable, Sendable {
   }
 
   public init?(show: Show) {
-    guard let id = show.id, let title = show.title else { return nil }
+    guard let id = show.id else { return nil }
 
     self.init(
       id: id,
-      title: title,
+      title: show.title,
       posterURL: show.posterURL,
       kind: show.kind,
       myAnimeListScore: show.myAnimeListScore,

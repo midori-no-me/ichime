@@ -261,8 +261,8 @@ components:
 
     SeriesTitles:
       type: object
-      required: [romaji]
       properties:
+        ja: { type: string }
         romaji: { type: string }
         ru: { type: string }
         en: { type: string }
@@ -305,7 +305,6 @@ components:
         numberOfEpisodes: { type: integer }
         posterUrl: { $ref: '#/components/schemas/URL' }
         season: { type: string }
-        title: { type: string }
         titles:
           description: 'Названия тайтла. При отсутствии данных API может вернуть пустой массив.'
           oneOf:

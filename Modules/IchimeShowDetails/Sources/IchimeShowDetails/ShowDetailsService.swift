@@ -24,7 +24,7 @@ public struct ShowDetailsService {
       id: id,
       baseURL: baseURL,
       fields: [
-        .fullTitle, .titles, .posterURL, .descriptions, .kind, .myAnimeListScore, .airingSeason, .year,
+        .titles, .posterURL, .descriptions, .kind, .myAnimeListScore, .airingSeason, .year,
         .episodesTotal, .isAiring, .links, .genres, .episodes, .myAnimeListID,
       ],
     )
@@ -36,6 +36,6 @@ public struct ShowDetailsService {
       try Task.checkCancellation()
     }
 
-    return try ShowDetails(show: show, metadata: metadata)
+    return ShowDetails(show: show, metadata: metadata)
   }
 }

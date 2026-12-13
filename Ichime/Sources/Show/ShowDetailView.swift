@@ -3,6 +3,7 @@ import IchimeCore
 import IchimeSettings
 import IchimeShow
 import IchimeShowDetails
+import IchimeUtils
 import SwiftUI
 
 struct ShowDetailView: View {
@@ -153,10 +154,12 @@ struct ShowDetailView: View {
           .colorScheme(.dark)
         }
 
-        VStack {
+        VStack(spacing: 24) {
           if !show.episodes.isEmpty {
             self.episodeList(show.episodes)
           }
+
+          ShowInformationSection(show: show, preferredTitleLanguage: self.preferredTitleLanguage)
         }
         .safeAreaPadding(.horizontal)
         .padding(.top)
@@ -317,15 +320,15 @@ struct ShowDetailView: View {
             case .minimumEpisodeCount(let count):
               Text("Вышло \(count, format: .number) эп.")
             case .nextEpisodeAt(let date):
-              let format = Date.FormatStyle.dateTime.day().month(.abbreviated).hour().minute()
+              let release = EpisodeReleaseDateFormatter.string(for: date)
 
               Label {
-                Text(date, format: format)
+                Text(verbatim: release)
               } icon: {
                 Image(systemName: "calendar")
               }
               .labelIconToTitleSpacing(4)
-              .accessibilityLabel(Text("Следующий эпизод \(date, format: format)"))
+              .accessibilityLabel(Text("Следующий эпизод \(release)"))
             }
           }
         }

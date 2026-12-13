@@ -57,6 +57,8 @@ extension ShikimoriClient {
     public let studios: [Studio]?
     public let nextEpisodeAt: String?
     public let rating: String?
+    public let duration: Int?
+    public let origin: String?
     public let screenshots: [Screenshot]?
     public let related: [Related]?
     public let personRoles: [PersonRole]?

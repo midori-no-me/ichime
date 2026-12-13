@@ -25,7 +25,7 @@ public struct Show: Sendable {
   // MARK: Properties
 
   public let id: Int?
-  public let title: ShowTitle?
+  public let title: ShowTitle
   public let descriptions: [Description]
   public let posterURL: URL?
   public let kind: ShowKind?
@@ -47,7 +47,7 @@ public struct Show: Sendable {
       self.title = ShowTitle(titles)
     }
     else {
-      self.title = item.title.map { ShowTitle(ComposedSeriesTitle($0)) }
+      self.title = ShowTitle(.init())
     }
     self.descriptions = item.descriptions?.map { Description(source: $0.source, value: $0.value) } ?? []
     self.posterURL = item.posterUrl

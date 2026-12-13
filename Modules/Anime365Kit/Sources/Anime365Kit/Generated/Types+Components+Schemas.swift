@@ -245,8 +245,10 @@ extension Components {
         }
         /// - Remark: Generated from `#/components/schemas/SeriesTitles`.
         public struct SeriesTitles: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SeriesTitles/ja`.
+            public var ja: Swift.String?
             /// - Remark: Generated from `#/components/schemas/SeriesTitles/romaji`.
-            public var romaji: Swift.String
+            public var romaji: Swift.String?
             /// - Remark: Generated from `#/components/schemas/SeriesTitles/ru`.
             public var ru: Swift.String?
             /// - Remark: Generated from `#/components/schemas/SeriesTitles/en`.
@@ -254,19 +256,23 @@ extension Components {
             /// Creates a new `SeriesTitles`.
             ///
             /// - Parameters:
+            ///   - ja:
             ///   - romaji:
             ///   - ru:
             ///   - en:
             public init(
-                romaji: Swift.String,
+                ja: Swift.String? = nil,
+                romaji: Swift.String? = nil,
                 ru: Swift.String? = nil,
                 en: Swift.String? = nil
             ) {
+                self.ja = ja
                 self.romaji = romaji
                 self.ru = ru
                 self.en = en
             }
             public enum CodingKeys: String, CodingKey {
+                case ja
                 case romaji
                 case ru
                 case en
@@ -351,8 +357,6 @@ extension Components {
             public var posterUrl: Components.Schemas.Url?
             /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/season`.
             public var season: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/title`.
-            public var title: Swift.String?
             /// Названия тайтла. При отсутствии данных API может вернуть пустой массив.
             ///
             /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/titles`.
@@ -416,7 +420,6 @@ extension Components {
             ///   - numberOfEpisodes:
             ///   - posterUrl:
             ///   - season:
-            ///   - title:
             ///   - titles: Названия тайтла. При отсутствии данных API может вернуть пустой массив.
             ///   - _type:
             ///   - typeTitle:
@@ -434,7 +437,6 @@ extension Components {
                 numberOfEpisodes: Swift.Int? = nil,
                 posterUrl: Components.Schemas.Url? = nil,
                 season: Swift.String? = nil,
-                title: Swift.String? = nil,
                 titles: Components.Schemas.SeriesWithOptionalFields.TitlesPayload? = nil,
                 _type: Components.Schemas.SeriesType? = nil,
                 typeTitle: Swift.String? = nil,
@@ -452,7 +454,6 @@ extension Components {
                 self.numberOfEpisodes = numberOfEpisodes
                 self.posterUrl = posterUrl
                 self.season = season
-                self.title = title
                 self.titles = titles
                 self._type = _type
                 self.typeTitle = typeTitle
@@ -471,7 +472,6 @@ extension Components {
                 case numberOfEpisodes
                 case posterUrl
                 case season
-                case title
                 case titles
                 case _type = "type"
                 case typeTitle

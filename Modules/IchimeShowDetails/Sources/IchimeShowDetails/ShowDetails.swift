@@ -27,6 +27,52 @@ public struct ShowDetails: Sendable {
     }
   }
 
+  /// Labels use Shikimori's Russian translations verbatim.
+  /// https://github.com/shikimori/shikimori/blob/master/config/locales/ru.yml#L572-L589
+  public enum Origin: String, Sendable {
+    case original
+    case manga
+    case webManga = "web_manga"
+    case fourKomaManga = "four_koma_manga"
+    case novel
+    case webNovel = "web_novel"
+    case visualNovel = "visual_novel"
+    case lightNovel = "light_novel"
+    case game
+    case cardGame = "card_game"
+    case music
+    case radio
+    case book
+    case pictureBook = "picture_book"
+    case mixedMedia = "mixed_media"
+    case other
+    case unknown
+
+    // MARK: Computed Properties
+
+    public var label: String {
+      switch self {
+      case .original: String(localized: "Оригинал")
+      case .manga: String(localized: "Манга")
+      case .webManga: String(localized: "Веб-манга")
+      case .fourKomaManga: String(localized: "Енкома")
+      case .novel: String(localized: "Новелла")
+      case .webNovel: String(localized: "Веб-новелла")
+      case .visualNovel: String(localized: "Визуальная новелла")
+      case .lightNovel: String(localized: "Ранобэ")
+      case .game: String(localized: "Игра")
+      case .cardGame: String(localized: "Карточная игра")
+      case .music: String(localized: "Музыка")
+      case .radio: String(localized: "Радио")
+      case .book: String(localized: "Книга")
+      case .pictureBook: String(localized: "Книга с картинками")
+      case .mixedMedia: String(localized: "Более одного")
+      case .other: String(localized: "Другое")
+      case .unknown: String(localized: "Неизвестен")
+      }
+    }
+  }
+
   public struct Studio: Identifiable, Sendable {
     public let id: Int
     public let name: String
@@ -45,10 +91,6 @@ public struct ShowDetails: Sendable {
     public let posterURL: URL?
   }
 
-  private struct MissingTitle: LocalizedError {
-    var errorDescription: String? { String(localized: "В ответе Anime 365 API отсутствует название тайтла.") }
-  }
-
   // MARK: Properties
 
   public let title: ShowTitle
@@ -65,6 +107,8 @@ public struct ShowDetails: Sendable {
   public let genres: [String]
   public let episodes: [Show.Episode]
   public let rating: Rating?
+  public let episodeDuration: Duration?
+  public let origin: Origin?
   public let nextEpisodeAt: Date?
   public let studios: [Studio]
   public let screenshotURLs: [URL]
@@ -74,9 +118,8 @@ public struct ShowDetails: Sendable {
 
   // MARK: Lifecycle
 
-  init(show: Show, metadata: ShikimoriClient.AnimeMetadata?) throws {
-    guard let title = show.title else { throw MissingTitle() }
-    self.title = title
+  init(show: Show, metadata: ShikimoriClient.AnimeMetadata?) {
+    self.title = show.title
     self.posterURL = show.posterURL
     self.descriptions = show.descriptions
     self.kind = show.kind
@@ -90,6 +133,8 @@ public struct ShowDetails: Sendable {
     self.episodes = show.episodes
 
     self.rating = metadata?.rating.flatMap(Rating.init(rawValue:))
+    self.episodeDuration = metadata?.duration.flatMap { $0 > 0 ? .seconds($0 * 60) : nil }
+    self.origin = metadata?.origin.flatMap(Origin.init(rawValue:))
     self.nextEpisodeAt = metadata?.nextEpisodeAt.flatMap { try? Date.ISO8601FormatStyle().parse($0) }
     self.studios = (metadata?.studios ?? []).compactMap { studio in
       guard let id = Int(studio.id), id > 0 else { return nil }

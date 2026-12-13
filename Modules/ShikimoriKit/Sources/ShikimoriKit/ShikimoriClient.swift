@@ -123,6 +123,8 @@ public struct ShikimoriClient: Sendable {
           studios { id name imageUrl }
           nextEpisodeAt
           rating
+          duration
+          origin
           screenshots { originalUrl }
           related { relationKind anime { malId } }
           personRoles {

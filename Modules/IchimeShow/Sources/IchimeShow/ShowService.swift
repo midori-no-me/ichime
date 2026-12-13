@@ -8,7 +8,6 @@ public struct ShowService {
 
   public enum Field: String, CaseIterable, Sendable {
     case id
-    case fullTitle = "title"
     case descriptions
     case titles
     case posterURL = "posterUrl"
@@ -175,8 +174,10 @@ public struct ShowService {
     for show in matches.shows {
       guard let id = show.myAnimeListID else { continue }
       if let existing = showsByID[id] {
-        let existingHasPreview = existing.id != nil && existing.title != nil
-        guard !existingHasPreview, show.id != nil, show.title != nil else { continue }
+        guard
+          show.id != nil,
+          existing.id == nil || (!existing.title.hasLocalizedTitle && show.title.hasLocalizedTitle)
+        else { continue }
       }
       showsByID[id] = show
     }
