@@ -128,7 +128,7 @@ private struct PortraitPosterArtwork: View {
   var body: some View {
     Color(white: 0.35)
       .overlay {
-        AsyncImage(url: self.imageURL) { phase in
+        AsyncImage(url: self.imageURL, transaction: .init(animation: .default)) { phase in
           phase.image?
             .resizable()
             .scaledToFill()
