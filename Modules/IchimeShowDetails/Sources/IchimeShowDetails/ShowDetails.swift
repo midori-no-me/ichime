@@ -10,7 +10,7 @@ public struct ShowDetails: Sendable {
   public let airingSeason: AiringSeason?
   public let year: Int?
   public let episodesTotal: Int?
-  public let isAiring: Bool?
+  public let isAiring: Bool
   public let links: [Show.Link]
   public let genres: [String]
   public let episodes: [Show.Episode]
@@ -29,7 +29,7 @@ public struct ShowDetails: Sendable {
     self.airingSeason = show.airingSeason
     self.year = show.year
     self.episodesTotal = show.episodesTotal
-    self.isAiring = show.isAiring
+    self.isAiring = show.isAiring ?? false
     self.links = show.links
     self.genres = show.genres
     self.episodes = show.episodes

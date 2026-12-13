@@ -11,6 +11,7 @@ public struct Show: Sendable {
 
   public struct Episode: Identifiable, Sendable {
     public let id: Int
+    public let number: Double
     public let label: String
     public let uploadedAt: Date?
     public let type: Components.Schemas.EpisodeType
@@ -55,6 +56,7 @@ public struct Show: Sendable {
     self.episodes = item.episodes?.map { episode in
       Episode(
         id: episode.id,
+        number: episode.episodeInt,
         label: episode.episodeFull,
         uploadedAt: ApiDateDecoder.decode(episode.firstUploadedDateTime),
         type: episode.episodeType,

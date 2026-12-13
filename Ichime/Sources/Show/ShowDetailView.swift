@@ -23,6 +23,11 @@ struct ShowDetailView: View {
     case episodeCount(Int)
   }
 
+  private enum OngoingFact: Hashable {
+    case minimumEpisodeCount(Double)
+    case ongoing
+  }
+
   // MARK: SwiftUI Properties
 
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -109,6 +114,7 @@ struct ShowDetailView: View {
   private var detailContent: some View {
     if case .loaded(let show) = self.state {
       let facts = self.facts(for: show)
+      let ongoingFacts = self.ongoingFacts(for: show)
 
       PortraitPosterScrollView {
         PortraitPosterHeader(imageURL: show.posterURL) {
@@ -118,6 +124,10 @@ struct ShowDetailView: View {
             Spacer(minLength: 0)
 
             VStack(alignment: .leading, spacing: 12) {
+              if show.isAiring && !ongoingFacts.isEmpty {
+                self.ongoingFactChipsView(facts: ongoingFacts)
+              }
+
               self.primaryAndSecondaryTitlesView(showTitle: show.title)
 
               if !show.genres.isEmpty {
@@ -226,6 +236,20 @@ struct ShowDetailView: View {
     return facts
   }
 
+  private func ongoingFacts(for show: ShowDetails) -> [OngoingFact] {
+    var facts: [OngoingFact] = []
+
+    if show.isAiring {
+      facts.append(.ongoing)
+    }
+
+    if let largestEpisodeNumber = show.episodes.lazy.map(\.number).max(), largestEpisodeNumber > 0 {
+      facts.append(.minimumEpisodeCount(largestEpisodeNumber))
+    }
+
+    return facts
+  }
+
   private func factChipsView(facts: [Fact]) -> some View {
     ScrollView(.horizontal) {
       HStack(alignment: .center) {
@@ -254,6 +278,24 @@ struct ShowDetailView: View {
     .scrollIndicators(.hidden)
   }
 
+  private func ongoingFactChipsView(facts: [OngoingFact]) -> some View {
+    ScrollView(.horizontal) {
+      HStack(alignment: .center) {
+        ForEach(facts, id: \.self) { fact in
+          self.ongoingFactChip {
+            switch fact {
+            case .ongoing:
+              Text("Онгоинг")
+            case .minimumEpisodeCount(let count):
+              Text("Вышло \(count, format: .number) эп.")
+            }
+          }
+        }
+      }
+    }
+    .scrollIndicators(.hidden)
+  }
+
   private func factChip(@ViewBuilder content: () -> some View) -> some View {
     content()
       .font(.caption2)
@@ -264,6 +306,16 @@ struct ShowDetailView: View {
         RoundedRectangle(cornerRadius: 6)
           .strokeBorder(.secondary, lineWidth: 1)
       }
+  }
+
+  private func ongoingFactChip(@ViewBuilder content: () -> some View) -> some View {
+    content()
+      .font(.caption2)
+      .padding(.horizontal, 8)
+      .padding(.vertical, 4)
+//      .background(.thinMaterial)
+      .glassEffect()
+//      .clipShape(.rect(cornerRadius: 6))
   }
 
   private func episodeList(_ episodes: [Show.Episode]) -> some View {
