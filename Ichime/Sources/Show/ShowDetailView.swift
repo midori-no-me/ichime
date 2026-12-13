@@ -259,7 +259,7 @@ struct ShowDetailView: View {
             case .score(let score):
               let formattedScore = ShowScoreFormatter.string(for: score)
 
-              Label(formattedScore, systemImage: "star.fill")
+              Label(formattedScore, image: "MyAnimeList")
                 .labelIconToTitleSpacing(4)
                 .accessibilityLabel(Text("Оценка MyAnimeList \(formattedScore)"))
             case .airingSeason(let airingSeason):
