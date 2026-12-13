@@ -17,14 +17,17 @@ struct ShowDetailView: View {
 
   private enum Fact: Hashable {
     case score(Double)
+    case rating(ShowDetails.Rating)
     case airingSeason(AiringSeason)
     case year(Int)
     case kind(ShowKind)
     case episodeCount(Int)
+    case studio(name: String, additionalCount: Int)
   }
 
   private enum OngoingFact: Hashable {
     case minimumEpisodeCount(Double)
+    case nextEpisodeAt(Date)
     case ongoing
   }
 
@@ -219,6 +222,10 @@ struct ShowDetailView: View {
       facts.append(.score(score))
     }
 
+    if let rating = show.rating {
+      facts.append(.rating(rating))
+    }
+
     if let airingSeason = show.airingSeason {
       facts.append(.airingSeason(airingSeason))
     } else if let year = show.year {
@@ -233,6 +240,10 @@ struct ShowDetailView: View {
       facts.append(.episodeCount(episodesTotal))
     }
 
+    if let studio = show.studios.first {
+      facts.append(.studio(name: studio.name, additionalCount: show.studios.count - 1))
+    }
+
     return facts
   }
 
@@ -245,6 +256,10 @@ struct ShowDetailView: View {
 
     if let episodesReleased = show.episodesReleased {
       facts.append(.minimumEpisodeCount(episodesReleased))
+    }
+
+    if let nextEpisodeAt = show.nextEpisodeAt {
+      facts.append(.nextEpisodeAt(nextEpisodeAt))
     }
 
     return facts
@@ -262,6 +277,9 @@ struct ShowDetailView: View {
               Label(formattedScore, image: "MyAnimeList")
                 .labelIconToTitleSpacing(4)
                 .accessibilityLabel(Text("Оценка MyAnimeList \(formattedScore)"))
+            case .rating(let rating):
+              Text(verbatim: rating.label)
+                .accessibilityLabel(Text("Возрастной рейтинг \(rating.label)"))
             case .airingSeason(let airingSeason):
               Text(airingSeason.cardLabel)
             case .year(let year):
@@ -270,6 +288,16 @@ struct ShowDetailView: View {
               Text(kind.cardLabel)
             case .episodeCount(let count):
               Text("\(count, format: .number) эп.")
+            case .studio(let name, let additionalCount):
+              HStack(spacing: 4) {
+                Text(verbatim: name)
+
+                if additionalCount > 0 {
+                  Text("+\(additionalCount, format: .number)")
+                    .foregroundStyle(.secondary)
+                }
+              }
+              .accessibilityElement(children: .combine)
             }
           }
         }
@@ -288,6 +316,16 @@ struct ShowDetailView: View {
               Text("Онгоинг")
             case .minimumEpisodeCount(let count):
               Text("Вышло \(count, format: .number) эп.")
+            case .nextEpisodeAt(let date):
+              let format = Date.FormatStyle.dateTime.day().month(.abbreviated).hour().minute()
+
+              Label {
+                Text(date, format: format)
+              } icon: {
+                Image(systemName: "calendar")
+              }
+              .labelIconToTitleSpacing(4)
+              .accessibilityLabel(Text("Следующий эпизод \(date, format: format)"))
             }
           }
         }

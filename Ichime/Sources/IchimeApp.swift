@@ -35,7 +35,10 @@ struct IchimeApp: App {
           anime365BaseURLRepository: self.anime365BaseURLRepository,
           authSession: self.authSession,
         ),
-        showDetailsService: ShowDetailsService(showService: self.showService),
+        showDetailsService: ShowDetailsService(
+          shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
+          showService: self.showService,
+        ),
         catalogService: CatalogService(
           shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
           showService: self.showService,
