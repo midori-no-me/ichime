@@ -2,10 +2,9 @@ import SwiftUI
 import IchimeAuthSession
 import IchimeCore
 import IchimeLibrary
-import IchimeOngoings
 import IchimeSettings
+import IchimeShowCatalog
 import IchimeShowDetails
-import IchimeTopScored
 
 struct ContentView: View {
   // MARK: SwiftUI Properties
@@ -21,6 +20,7 @@ struct ContentView: View {
   let currentlyWatchingService: CurrentlyWatchingService
   let ongoingsService: OngoingsService
   let showDetailsService: ShowDetailsService
+  let showSeasonalService: ShowSeasonalService
   let topScoredService: TopScoredService
 
   // MARK: Content Properties
@@ -42,6 +42,7 @@ struct ContentView: View {
           currentlyWatchingService: self.currentlyWatchingService,
           ongoingsService: self.ongoingsService,
           showDetailsService: self.showDetailsService,
+          showSeasonalService: self.showSeasonalService,
           topScoredService: self.topScoredService,
           selectedWebsite: self.$selectedWebsite,
         )
@@ -52,6 +53,7 @@ struct ContentView: View {
           preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
           authSession: self.authSession,
           showDetailsService: self.showDetailsService,
+          showSeasonalService: self.showSeasonalService,
           topScoredService: self.topScoredService,
           selectedWebsite: self.$selectedWebsite,
         )

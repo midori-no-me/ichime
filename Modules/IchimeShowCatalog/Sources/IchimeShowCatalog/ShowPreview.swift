@@ -29,6 +29,19 @@ public struct ShowPreview: Identifiable, Hashable, Sendable {
     self.airingSeason = airingSeason
   }
 
+  public init?(show: Show) {
+    guard let id = show.id, let title = show.title else { return nil }
+
+    self.init(
+      id: id,
+      title: title,
+      posterURL: show.posterURL,
+      kind: show.kind,
+      myAnimeListScore: show.myAnimeListScore,
+      airingSeason: show.airingSeason,
+    )
+  }
+
   // MARK: Static Functions
 
   public static func == (lhs: Self, rhs: Self) -> Bool {

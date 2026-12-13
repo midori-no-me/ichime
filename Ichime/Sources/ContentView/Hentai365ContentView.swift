@@ -1,8 +1,8 @@
 import IchimeAuthSession
 import IchimeCore
 import IchimeSettings
+import IchimeShowCatalog
 import IchimeShowDetails
-import IchimeTopScored
 import SwiftUI
 
 struct Hentai365ContentView: View {
@@ -16,6 +16,7 @@ struct Hentai365ContentView: View {
   let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
   let authSession: AuthSession
   let showDetailsService: ShowDetailsService
+  let showSeasonalService: ShowSeasonalService
   let topScoredService: TopScoredService
 
   // MARK: SwiftUI Properties
@@ -36,6 +37,7 @@ struct Hentai365ContentView: View {
           preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
           authSession: self.authSession,
           showDetailsService: self.showDetailsService,
+          showSeasonalService: self.showSeasonalService,
           topScoredService: self.topScoredService,
         )
       }

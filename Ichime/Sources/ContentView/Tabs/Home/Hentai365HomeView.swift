@@ -1,8 +1,9 @@
 import IchimeAuthSession
 import IchimeCore
 import IchimeSettings
+import IchimeShow
+import IchimeShowCatalog
 import IchimeShowDetails
-import IchimeTopScored
 import SwiftUI
 
 struct Hentai365HomeView: View {
@@ -17,6 +18,7 @@ struct Hentai365HomeView: View {
   let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
   let authSession: AuthSession
   let showDetailsService: ShowDetailsService
+  let showSeasonalService: ShowSeasonalService
   let topScoredService: TopScoredService
 
   // MARK: Content Properties
@@ -26,13 +28,38 @@ struct Hentai365HomeView: View {
 
     let preferredTitleLanguage = self.preferredTitleLanguageRepository.get()
 
+    let currentYear = AiringSeason.current().year
+    let periods: [ShowSeasonalService.Period] = [.year(currentYear), .year(currentYear - 1)]
+
     NavigationStack {
       ScrollView(.vertical) {
         VStack(spacing: 24) {
+          ForEach(periods, id: \.self) { period in
+            SeasonalSection(
+              period: period,
+              website: .hentai365,
+              baseURL: baseURL,
+              service: self.showSeasonalService,
+              showDetailsService: self.showDetailsService,
+              preferredTitleLanguage: preferredTitleLanguage,
+            )
+            .id(baseURL)
+          }
+
           TopScoredSection(
             website: .hentai365,
             baseURL: baseURL,
             service: self.topScoredService,
+            showDetailsService: self.showDetailsService,
+            preferredTitleLanguage: preferredTitleLanguage,
+          )
+          .id(baseURL)
+
+          SeasonalSection(
+            period: .year(currentYear + 1),
+            website: .hentai365,
+            baseURL: baseURL,
+            service: self.showSeasonalService,
             showDetailsService: self.showDetailsService,
             preferredTitleLanguage: preferredTitleLanguage,
           )

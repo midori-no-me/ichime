@@ -1,6 +1,6 @@
-import IchimeOngoings
 import IchimeSettings
 import IchimeShow
+import IchimeShowCatalog
 import IchimeShowDetails
 import OrderedCollections
 import SwiftUI

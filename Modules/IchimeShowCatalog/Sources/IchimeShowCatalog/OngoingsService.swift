@@ -43,19 +43,6 @@ public struct OngoingsService {
       isAiring: true,
     )
 
-    let previews = page.shows.compactMap { show -> ShowPreview? in
-      guard let id = show.id, let title = show.title else { return nil }
-
-      return ShowPreview(
-        id: id,
-        title: title,
-        posterURL: show.posterURL,
-        kind: show.kind,
-        myAnimeListScore: show.myAnimeListScore,
-        airingSeason: show.airingSeason,
-      )
-    }
-
-    return Page(shows: previews, nextOffset: page.nextOffset)
+    return Page(shows: page.shows.compactMap(ShowPreview.init(show:)), nextOffset: page.nextOffset)
   }
 }

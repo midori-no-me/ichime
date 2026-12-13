@@ -95,6 +95,7 @@ public struct ShowService {
     chips: SeriesChips? = nil,
     isActive: Bool? = nil,
     isAiring: Bool? = nil,
+    year: Int? = nil,
   ) async throws -> Page {
     let client = Client.anime365(baseURL: baseURL)
     let response = try await client.listSeries(
@@ -105,6 +106,7 @@ public struct ShowService {
         chips: try chips?.build(),
         isActive: isActive.map { $0 ? ._1 : ._0 },
         isAiring: isAiring.map { $0 ? ._1 : ._0 },
+        year: year,
       )
     )
 

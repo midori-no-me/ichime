@@ -2,10 +2,10 @@
 import PackageDescription
 
 let package = Package(
-  name: "IchimeOngoings",
+  name: "IchimeShowCatalog",
   platforms: [.iOS("27.2"), .tvOS("27.2")],
   products: [
-    .library(name: "IchimeOngoings", targets: ["IchimeOngoings"])
+    .library(name: "IchimeShowCatalog", targets: ["IchimeShowCatalog"])
   ],
   dependencies: [
     .package(path: "../Anime365Kit"),
@@ -14,7 +14,7 @@ let package = Package(
   ],
   targets: [
     .target(
-      name: "IchimeOngoings",
+      name: "IchimeShowCatalog",
       dependencies: ["Anime365Kit", "IchimeSettings", "IchimeShow"],
     )
   ],

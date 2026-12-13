@@ -1,10 +1,10 @@
 import IchimeAuthSession
 import IchimeCore
 import IchimeLibrary
-import IchimeOngoings
 import IchimeSettings
+import IchimeShow
+import IchimeShowCatalog
 import IchimeShowDetails
-import IchimeTopScored
 import SwiftUI
 
 struct Anime365HomeView: View {
@@ -21,6 +21,7 @@ struct Anime365HomeView: View {
   let currentlyWatchingService: CurrentlyWatchingService
   let ongoingsService: OngoingsService
   let showDetailsService: ShowDetailsService
+  let showSeasonalService: ShowSeasonalService
   let topScoredService: TopScoredService
 
   // MARK: Content Properties
@@ -29,6 +30,12 @@ struct Anime365HomeView: View {
     let baseURL = self.anime365BaseURLRepository.baseURL
 
     let preferredTitleLanguage = self.preferredTitleLanguageRepository.get()
+
+    let currentSeason = AiringSeason.current()
+    let periods: [ShowSeasonalService.Period] = [
+      .season(currentSeason),
+      .season(currentSeason.shifted(by: -1)),
+    ]
 
     NavigationStack {
       ScrollView(.vertical) {
@@ -49,10 +56,32 @@ struct Anime365HomeView: View {
           )
           .id(baseURL)
 
+          ForEach(periods, id: \.self) { period in
+            SeasonalSection(
+              period: period,
+              website: .anime365,
+              baseURL: baseURL,
+              service: self.showSeasonalService,
+              showDetailsService: self.showDetailsService,
+              preferredTitleLanguage: preferredTitleLanguage,
+            )
+            .id(baseURL)
+          }
+
           TopScoredSection(
             website: .anime365,
             baseURL: baseURL,
             service: self.topScoredService,
+            showDetailsService: self.showDetailsService,
+            preferredTitleLanguage: preferredTitleLanguage,
+          )
+          .id(baseURL)
+
+          SeasonalSection(
+            period: .season(currentSeason.shifted(by: 1)),
+            website: .anime365,
+            baseURL: baseURL,
+            service: self.showSeasonalService,
             showDetailsService: self.showDetailsService,
             preferredTitleLanguage: preferredTitleLanguage,
           )

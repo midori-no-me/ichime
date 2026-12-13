@@ -1,10 +1,9 @@
 import IchimeAuthSession
 import IchimeLibrary
-import IchimeOngoings
 import IchimeSettings
 import IchimeShow
+import IchimeShowCatalog
 import IchimeShowDetails
-import IchimeTopScored
 import SwiftUI
 
 @main
@@ -39,6 +38,7 @@ struct IchimeApp: App {
           showService: self.showService,
         ),
         showDetailsService: ShowDetailsService(showService: self.showService),
+        showSeasonalService: ShowSeasonalService(showService: self.showService),
         topScoredService: TopScoredService(showService: self.showService),
       )
       .onChange(of: self.analyticsProfile, initial: true) { _, profile in
