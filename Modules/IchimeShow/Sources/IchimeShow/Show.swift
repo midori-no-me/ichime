@@ -48,7 +48,7 @@ public struct Show: Sendable {
     self.myAnimeListScore = item.myAnimeListScore.flatMap { $0 > 0 ? $0 : nil }
     self.airingSeason = item.season.flatMap(AiringSeason.init(anime365SeasonLabel:))
     self.year = item.year.flatMap { $0 > 0 ? $0 : nil }
-    self.episodesTotal = item.numberOfEpisodes
+    self.episodesTotal = item.numberOfEpisodes.flatMap { $0 > 0 ? $0 : nil }
     self.isAiring = item.isAiring.map { $0 == ._1 }
     self.links = item.links?.map { Link(title: $0.title, url: $0.url) } ?? []
     self.genres = item.genres?.map(\.title) ?? []

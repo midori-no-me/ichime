@@ -108,41 +108,21 @@ struct ShowDetailView: View {
             Spacer(minLength: 0)
 
             VStack(alignment: .leading, spacing: 12) {
-              VStack(alignment: .leading) {
-                Group {
-                  Text(show.title.preferredTitle(using: self.preferredTitleLanguage))
-                    .font(.title2)
-
-                  if let secondaryTitle = show.title.secondaryTitle(using: self.preferredTitleLanguage) {
-                    Text(secondaryTitle)
-                      .font(.title3)
-                      .foregroundStyle(.secondary)
-                  }
-                }
-                .fontWeight(.semibold)
-                .lineLimit(2)
-                .truncationMode(.tail)
-                .frame(maxWidth: .infinity, alignment: .leading)
-              }
-              .frame(maxWidth: .infinity, alignment: .leading)
+              self.primaryAndSecondaryTitlesView(showTitle: show.title)
 
               if !show.genres.isEmpty {
-                Text(show.genres.joined(separator: " • "))
-                  .font(.subheadline)
+                self.genresView(genres: show.genres)
               }
 
               if let description = show.descriptions.first?.value {
-                Text(description)
-                  .foregroundStyle(.secondary)
-                  .font(.subheadline)
-                  .lineLimit(5)
+                self.compactDescriptionView(description: description)
               }
 
-              self.coverMetadata(for: show)
+              self.factChipsView(for: show)
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal)
+            .safeAreaPadding(.horizontal)
             .padding(.bottom)
             .padding(.top, titleShadeGap)
             .portraitPosterShadeStart()
@@ -166,39 +146,87 @@ struct ShowDetailView: View {
 
   // MARK: Functions
 
-  private func coverMetadata(for show: ShowDetails) -> some View {
-    let seasonAndYear = show.airingSeason.map {
-      AiringSeason(season: $0.season, year: show.year ?? $0.year).cardLabel
-    } ?? show.year.map { String(localized: "\(String($0)) г.") }
+  private func primaryAndSecondaryTitlesView(showTitle: ShowTitle) -> some View {
+    VStack(alignment: .leading) {
+      self.primaryTitleView(title: showTitle.preferredTitle(using: self.preferredTitleLanguage))
 
-    return FactChipLayout() {
-      if let score = show.myAnimeListScore {
-        let formattedScore = ShowScoreFormatter.string(for: score)
-        self.factChip {
-          Label(formattedScore, systemImage: "star.fill")
-            .labelIconToTitleSpacing(4)
-            .accessibilityLabel(Text("Оценка MyAnimeList \(formattedScore)"))
-        }
+      if let secondaryTitle = showTitle.secondaryTitle(using: self.preferredTitleLanguage) {
+        self.secondaryTitleView(title: secondaryTitle)
       }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
 
-      if let seasonAndYear {
-        self.factChip {
-          Text(seasonAndYear)
+  private func secondaryTitleView(title: String) -> some View {
+    Text(title)
+      .font(.title3)
+      .foregroundStyle(.secondary)
+      .fontWeight(.semibold)
+      .lineLimit(2)
+      .truncationMode(.tail)
+      .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  private func primaryTitleView(title: String) -> some View {
+    Text(title)
+      .font(.title2)
+      .fontWeight(.semibold)
+      .lineLimit(2)
+      .truncationMode(.tail)
+      .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  private func genresView(genres: [String]) -> some View {
+    Text(genres.joined(separator: " • "))
+      .font(.subheadline)
+      .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  private func compactDescriptionView(description: String) -> some View {
+    Text(description)
+      .foregroundStyle(.secondary)
+      .font(.subheadline)
+      .lineLimit(5)
+      .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  private func factChipsView(for show: ShowDetails) -> some View {
+    ScrollView(.horizontal) {
+      HStack(alignment: .center) {
+        if let score = show.myAnimeListScore {
+          let formattedScore = ShowScoreFormatter.string(for: score)
+
+          self.factChip {
+            Label(formattedScore, systemImage: "star.fill")
+              .labelIconToTitleSpacing(4)
+              .accessibilityLabel(Text("Оценка MyAnimeList \(formattedScore)"))
+          }
         }
-      }
 
-      if let kind = show.kind {
-        self.factChip {
-          Text(kind.cardLabel)
+        if let airingSeason = show.airingSeason {
+          self.factChip {
+            Text(airingSeason.cardLabel)
+          }
+        } else if let year = show.year {
+          self.factChip {
+            Text("\(year) г.")
+          }
         }
-      }
 
-      if let episodesTotal = show.episodesTotal {
-        self.factChip {
-          Text("\(episodesTotal, format: .number) эп.")
+        if let kind = show.kind {
+          self.factChip {
+            Text(kind.cardLabel)
+          }
+        }
+
+        if let episodesTotal = show.episodesTotal {
+          self.factChip {
+            Text("\(episodesTotal, format: .number) эп.")
+          }
         }
       }
     }
+    .scrollIndicators(.hidden)
   }
 
   private func factChip(@ViewBuilder content: () -> some View) -> some View {
@@ -250,50 +278,6 @@ struct ShowDetailView: View {
       withAnimation {
         self.state = .failed(error)
       }
-    }
-  }
-}
-
-private struct FactChipLayout: Layout {
-  private let spacing: CGFloat = 6
-
-  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-    let frames = self.frames(for: subviews, width: proposal.width ?? .infinity)
-    return CGSize(width: frames.map(\.maxX).max() ?? 0, height: frames.map(\.maxY).max() ?? 0)
-  }
-
-  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-    let frames = self.frames(for: subviews, width: bounds.width)
-    for (subview, frame) in zip(subviews, frames) {
-      subview.place(
-        at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
-        anchor: .topLeading,
-        proposal: ProposedViewSize(frame.size),
-      )
-    }
-  }
-
-  private func frames(for subviews: Subviews, width: CGFloat) -> [CGRect] {
-    var x: CGFloat = 0
-    var y: CGFloat = 0
-    var rowHeight: CGFloat = 0
-
-    return subviews.map { subview in
-      let idealSize = subview.sizeThatFits(.unspecified)
-      let size = idealSize.width > width
-        ? subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
-        : idealSize
-
-      if x > 0, x + size.width > width {
-        x = 0
-        y += rowHeight + self.spacing
-        rowHeight = 0
-      }
-
-      let frame = CGRect(origin: CGPoint(x: x, y: y), size: size)
-      x += size.width + self.spacing
-      rowHeight = max(rowHeight, size.height)
-      return frame
     }
   }
 }

@@ -136,7 +136,7 @@ private struct PortraitPosterShade: View {
   let height: CGFloat
 
   var body: some View {
-    let shade = Color.black.opacity(0.5)
+    let shade = Color.black.opacity(0.6)
 
     if self.fadeEnd > 0, self.height > 0 {
       LinearGradient(
