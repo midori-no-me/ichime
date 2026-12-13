@@ -15,6 +15,14 @@ struct ShowDetailView: View {
     case failed(any Error)
   }
 
+  private enum Fact: Hashable {
+    case score(Double)
+    case airingSeason(AiringSeason)
+    case year(Int)
+    case kind(ShowKind)
+    case episodeCount(Int)
+  }
+
   // MARK: SwiftUI Properties
 
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -100,6 +108,8 @@ struct ShowDetailView: View {
   @ViewBuilder
   private var detailContent: some View {
     if case .loaded(let show) = self.state {
+      let facts = self.facts(for: show)
+
       PortraitPosterScrollView {
         PortraitPosterHeader(imageURL: show.posterURL) {
           let titleShadeGap: CGFloat = 8
@@ -118,7 +128,9 @@ struct ShowDetailView: View {
                 self.compactDescriptionView(description: description)
               }
 
-              self.factChipsView(for: show)
+              if !facts.isEmpty {
+                self.factChipsView(facts: facts)
+              }
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -190,38 +202,51 @@ struct ShowDetailView: View {
       .frame(maxWidth: .infinity, alignment: .leading)
   }
 
-  private func factChipsView(for show: ShowDetails) -> some View {
+  private func facts(for show: ShowDetails) -> [Fact] {
+    var facts: [Fact] = []
+
+    if let score = show.myAnimeListScore {
+      facts.append(.score(score))
+    }
+
+    if let airingSeason = show.airingSeason {
+      facts.append(.airingSeason(airingSeason))
+    } else if let year = show.year {
+      facts.append(.year(year))
+    }
+
+    if let kind = show.kind {
+      facts.append(.kind(kind))
+    }
+
+    if let episodesTotal = show.episodesTotal {
+      facts.append(.episodeCount(episodesTotal))
+    }
+
+    return facts
+  }
+
+  private func factChipsView(facts: [Fact]) -> some View {
     ScrollView(.horizontal) {
       HStack(alignment: .center) {
-        if let score = show.myAnimeListScore {
-          let formattedScore = ShowScoreFormatter.string(for: score)
+        ForEach(facts, id: \.self) { fact in
+          self.factChip {
+            switch fact {
+            case .score(let score):
+              let formattedScore = ShowScoreFormatter.string(for: score)
 
-          self.factChip {
-            Label(formattedScore, systemImage: "star.fill")
-              .labelIconToTitleSpacing(4)
-              .accessibilityLabel(Text("Оценка MyAnimeList \(formattedScore)"))
-          }
-        }
-
-        if let airingSeason = show.airingSeason {
-          self.factChip {
-            Text(airingSeason.cardLabel)
-          }
-        } else if let year = show.year {
-          self.factChip {
-            Text("\(year) г.")
-          }
-        }
-
-        if let kind = show.kind {
-          self.factChip {
-            Text(kind.cardLabel)
-          }
-        }
-
-        if let episodesTotal = show.episodesTotal {
-          self.factChip {
-            Text("\(episodesTotal, format: .number) эп.")
+              Label(formattedScore, systemImage: "star.fill")
+                .labelIconToTitleSpacing(4)
+                .accessibilityLabel(Text("Оценка MyAnimeList \(formattedScore)"))
+            case .airingSeason(let airingSeason):
+              Text(airingSeason.cardLabel)
+            case .year(let year):
+              Text("\(year) г.")
+            case .kind(let kind):
+              Text(kind.cardLabel)
+            case .episodeCount(let count):
+              Text("\(count, format: .number) эп.")
+            }
           }
         }
       }
