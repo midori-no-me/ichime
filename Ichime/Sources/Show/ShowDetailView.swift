@@ -327,7 +327,7 @@ struct ShowDetailView: View {
           var bottomChips: [String] = []
 
           if let uploadedAt = episode.uploadedAt {
-            bottomChips.append(uploadedAt.formatted())
+            bottomChips.append(EpisodeUploadDateFormatter.string(for: uploadedAt))
           }
 
           return VideoCard(imageURL: nil, topChips: [], bottomChips: bottomChips, label: episode.label)

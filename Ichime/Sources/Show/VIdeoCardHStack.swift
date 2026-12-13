@@ -21,20 +21,20 @@ struct VideoCardHStack<InputData: Hashable & Equatable, Content: View>: View {
     #else
       if horizontalSizeClass == .regular {
         if verticalSizeClass == .compact {
-          return 4
+          return 3
         }
 
         if verticalSizeClass == .regular {
-          return 7
+          return 6
         }
       }
       else if horizontalSizeClass == .compact {
         if verticalSizeClass == .compact {
-          return 4
+          return 3
         }
 
         if verticalSizeClass == .regular {
-          return 3
+          return 2
         }
       }
 
@@ -114,9 +114,9 @@ struct VideoCardHStack<InputData: Hashable & Equatable, Content: View>: View {
         VideoCardHStack(cards: Array(cards.indices), loadMore: nil) { index in
           cards[index]
         }
-        .padding()
       }
       .scrollIndicators(.hidden)
+      .safeAreaPadding(.horizontal)
     }
   }
 }
