@@ -144,7 +144,7 @@ struct ShowDetailView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .safeAreaPadding(.horizontal)
             .padding(.bottom)
-            .portraitPosterShadeStart()
+            .artworkShadeStart()
           }
           .frame(minHeight: 600)
           .colorScheme(.dark)

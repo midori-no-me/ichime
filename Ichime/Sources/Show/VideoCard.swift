@@ -54,26 +54,17 @@ struct VideoCard<Label: View>: View {
             Spacer(minLength: 0)
 
             if !self.bottomChips.isEmpty {
-              ZStack(alignment: .bottom) {
-                Rectangle()
-                  .fill(
-                    LinearGradient(
-                      gradient: .init(colors: [.clear, .black.opacity(0.7)]),
-                      startPoint: .center,
-                      endPoint: .bottom
-                    )
-                  )
-
-                VStack(alignment: .trailing) {
-                  ForEach(self.bottomChips, id: \.self) { chip in
-                    self.metadataView(text: chip)
-                  }
+              VStack(alignment: .trailing) {
+                ForEach(self.bottomChips, id: \.self) { chip in
+                  self.metadataView(text: chip)
                 }
-                .padding(6)
               }
+              .padding(self.metadataChipsPadding)
+              .artworkShadeStart()
             }
           }
           .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+          .artworkShadeBackground()
         }
         .overlay {
           RoundedRectangle(cornerRadius: self.cornerRadius, style: .circular)

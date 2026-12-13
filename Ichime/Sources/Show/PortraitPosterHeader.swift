@@ -11,7 +11,7 @@ struct PortraitPosterHeader<Overlay: View>: View {
   var body: some View {
     self.overlay
       .frame(maxWidth: .infinity)
-      .backgroundPreferenceValue(PortraitPosterShadeStartPreference.self) { shadeStart in
+      .backgroundPreferenceValue(ArtworkShadeStartPreference.self) { shadeStart in
         GeometryReader { geometry in
           let contentSpace = NamedCoordinateSpace.named(PortraitPosterCoordinateSpace.scrollContent)
           if geometry.bounds(of: contentSpace) != nil, geometry.frame(in: contentSpace).minY == 0 {
@@ -25,7 +25,7 @@ struct PortraitPosterHeader<Overlay: View>: View {
               .overlay {
                 if let shadeStart {
                   GeometryReader { artwork in
-                    PortraitPosterShade(fadeEnd: artwork[shadeStart].y, height: artwork.size.height)
+                    ArtworkShade(fadeEnd: artwork[shadeStart].y, height: artwork.size.height)
                   }
                 }
               }
@@ -78,7 +78,7 @@ struct PortraitPosterScrollView<Content: View>: View {
                 if let shadeStart = poster.shadeStart {
                   // Shade the full artwork so the fade is cropped along with the poster.
                   let distanceFromBottom = bounds.maxY - geometry[shadeStart].y
-                  PortraitPosterShade(fadeEnd: artworkHeight - distanceFromBottom, height: artworkHeight)
+                  ArtworkShade(fadeEnd: artworkHeight - distanceFromBottom, height: artworkHeight)
                 }
               }
               .frame(height: visibleHeight, alignment: .bottom)
@@ -98,20 +98,6 @@ private enum PortraitPosterCoordinateSpace {
   case scrollContent
 }
 
-extension View {
-  func portraitPosterShadeStart() -> some View {
-    self.anchorPreference(key: PortraitPosterShadeStartPreference.self, value: .top) { $0 }
-  }
-}
-
-private struct PortraitPosterShadeStartPreference: PreferenceKey {
-  static var defaultValue: Anchor<CGPoint>? { nil }
-
-  static func reduce(value: inout Anchor<CGPoint>?, nextValue: () -> Anchor<CGPoint>?) {
-    value = value ?? nextValue()
-  }
-}
-
 private struct PortraitPosterPreference: PreferenceKey {
   // MARK: Nested Types
 
@@ -129,30 +115,6 @@ private struct PortraitPosterPreference: PreferenceKey {
 
   static func reduce(value: inout Poster?, nextValue: () -> Poster?) {
     value = value ?? nextValue()
-  }
-}
-
-private struct PortraitPosterShade: View {
-  let fadeEnd: CGFloat
-  let height: CGFloat
-
-  var body: some View {
-    let shade = Color.black.opacity(0.6)
-
-    if self.fadeEnd > 0, self.height > 0 {
-      LinearGradient(
-        stops: [
-          .init(color: .black.opacity(0), location: 0),
-          .init(color: shade, location: min(self.fadeEnd / self.height, 1)),
-          .init(color: shade, location: 1),
-        ],
-        startPoint: .top,
-        endPoint: .bottom,
-      )
-    }
-    else {
-      shade
-    }
   }
 }
 
