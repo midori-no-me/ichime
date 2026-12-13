@@ -9,7 +9,7 @@ public struct Show: Sendable {
     public let value: String
   }
 
-  public struct Episode: Identifiable, Sendable {
+  public struct Episode: Identifiable, Sendable, Hashable {
     public let id: Int
     public let number: Double
     public let label: String

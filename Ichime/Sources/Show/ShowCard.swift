@@ -40,7 +40,7 @@ struct ShowCard<Label: View>: View {
         }
         .background(.quaternary)
         .overlay(alignment: .center) {
-          VStack {
+          VStack(spacing: 0) {
             HStack(spacing: self.chipSpacing) {
               ForEach(self.topChips, id: \.self) { chip in
                 self.chipView(text: chip)
@@ -49,7 +49,7 @@ struct ShowCard<Label: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(self.metadataChipsPadding)
 
-            Spacer()
+            Spacer(minLength: 0)
 
             if !self.bottomChips.isEmpty {
               ZStack(alignment: .bottom) {

@@ -150,9 +150,13 @@ struct ShowDetailView: View {
           .colorScheme(.dark)
         }
 
-        if !show.episodes.isEmpty {
-          self.episodeList(show.episodes)
+        VStack {
+          if !show.episodes.isEmpty {
+            self.episodeList(show.episodes)
+          }
         }
+        .safeAreaPadding(.horizontal)
+        .padding(.top)
       }
     }
     else {
@@ -315,19 +319,22 @@ struct ShowDetailView: View {
   }
 
   private func episodeList(_ episodes: [Show.Episode]) -> some View {
-    LazyVStack(alignment: .leading) {
-      SectionHeader(title: "Эпизоды", showsChevron: false)
+    VStack {
+      SectionHeader(title: "Эпизоды", showsChevron: true)
 
-      ForEach(episodes) { episode in
-        Divider()
+      ScrollView(.horizontal) {
+        VideoCardHStack(cards: episodes, loadMore: nil) { episode in
+          var bottomChips: [String] = []
 
-        Text(verbatim: episode.label)
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .padding(.vertical, 8)
+          if let uploadedAt = episode.uploadedAt {
+            bottomChips.append(uploadedAt.formatted())
+          }
+
+          return VideoCard(imageURL: nil, topChips: [], bottomChips: bottomChips, label: episode.label)
+        }
       }
+      .scrollIndicators(.hidden)
     }
-    .safeAreaPadding(.horizontal)
-    .padding(.vertical)
   }
 
   private func load() async {
