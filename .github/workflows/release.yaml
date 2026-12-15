@@ -14,7 +14,7 @@ concurrency:
 env:
   APP_VERSION: ${{ github.event.release.tag_name }}
   APPDB_API_BASE_URL: https://api.dbservices.to/v1.7
-  APPDB_MIN_TVOS_VERSION: "26.0"
+  APPDB_MIN_TVOS_VERSION: "27.0"
   TUIST_APP_VERSION: ${{ github.event.release.tag_name }}
   TUIST_BUILD_NUMBER: ${{ github.run_number }}
 
