@@ -39,7 +39,8 @@ struct ArtworkScrollView<Content: View>: View {
   // MARK: Properties
 
   let imageURL: URL?
-  @ViewBuilder let content: Content
+  let showsArtwork: Bool
+  let content: Content
 
   // MARK: Computed Properties
 
@@ -62,6 +63,14 @@ struct ArtworkScrollView<Content: View>: View {
     return Color(hue: hue, saturation: min(saturation * 0.36, 0.28), brightness: 0.96)
   }
 
+  // MARK: Lifecycle
+
+  init(imageURL: URL?, showsArtwork: Bool = true, @ViewBuilder content: () -> Content) {
+    self.imageURL = imageURL
+    self.showsArtwork = showsArtwork
+    self.content = content()
+  }
+
   // MARK: Content Properties
 
   var body: some View {
@@ -79,7 +88,7 @@ struct ArtworkScrollView<Content: View>: View {
         ScrollView {
           self.content
             .frame(maxWidth: .infinity)
-            .padding(.top, self.imageURL == nil ? 0 : contentPadding)
+            .padding(.top, self.showsArtwork && self.imageURL != nil ? contentPadding : 0)
         }
         .scrollBounceBehavior(.always)
         .scrollEdgeEffectStyle(.soft, for: .top)
@@ -107,19 +116,21 @@ struct ArtworkScrollView<Content: View>: View {
           ZStack(alignment: .top) {
             self.backgroundColor.ignoresSafeArea()
 
-            GeometryReader { geometry in
-              let visibleHeight = height - self.scrollDistance
+            if self.showsArtwork {
+              GeometryReader { geometry in
+                let visibleHeight = height - self.scrollDistance
 
-              if visibleHeight > 0, transitionHeight > 0 {
-                self.poster(
-                  artwork.image,
-                  width: geometry.size.width,
-                  height: visibleHeight,
-                  transitionHeight: transitionHeight,
-                )
+                if visibleHeight > 0, transitionHeight > 0 {
+                  self.poster(
+                    artwork.image,
+                    width: geometry.size.width,
+                    height: visibleHeight,
+                    transitionHeight: transitionHeight,
+                  )
+                }
               }
+              .ignoresSafeArea(.container, edges: [.top, .horizontal])
             }
-            .ignoresSafeArea(.container, edges: [.top, .horizontal])
           }
           .transition(.opacity)
         }
