@@ -187,7 +187,7 @@ struct ShowDetailView: View {
         self.primaryAndSecondaryTitlesView(showTitle: show.title)
       }
 
-      if !show.genres.isEmpty {
+      if self.horizontalSizeClass != .compact && !show.genres.isEmpty {
         self.genresView(genres: show.genres)
       }
 
