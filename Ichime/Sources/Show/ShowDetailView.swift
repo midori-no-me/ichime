@@ -48,9 +48,19 @@ struct ShowDetailView: View {
   let baseURL: URL
   let preferredTitleLanguage: PreferredTitleLanguage
 
+  // MARK: Computed Properties
+
+  private var navigationShowTitle: ShowTitle? {
+    guard self.horizontalSizeClass == .regular else { return nil }
+    if case .loaded(let show) = self.state { return show.title }
+    return self.title
+  }
+
   // MARK: Content Properties
 
   var body: some View {
+    let showTitle = self.navigationShowTitle
+
     self.detailContent.overlay {
       switch self.state {
       case .loading:
@@ -78,6 +88,8 @@ struct ShowDetailView: View {
         EmptyView()
       }
     }
+    .navigationTitle(Text(verbatim: showTitle?.preferredTitle(using: self.preferredTitleLanguage) ?? ""))
+    .navigationSubtitle(Text(verbatim: showTitle?.secondaryTitle(using: self.preferredTitleLanguage) ?? ""))
     .toolbar {
       ToolbarItemGroup {
         Button("Добавить в список", systemImage: "rectangle.stack.badge.plus.fill") {
@@ -171,7 +183,9 @@ struct ShowDetailView: View {
         self.ongoingFactChipsView(facts: ongoingFacts)
       }
 
-      self.primaryAndSecondaryTitlesView(showTitle: show.title)
+      if self.navigationShowTitle == nil {
+        self.primaryAndSecondaryTitlesView(showTitle: show.title)
+      }
 
       if !show.genres.isEmpty {
         self.genresView(genres: show.genres)
