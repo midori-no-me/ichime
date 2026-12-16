@@ -103,7 +103,7 @@ struct ShowDetailView: View {
       let ongoingFacts = self.ongoingFacts(for: show)
 
       ArtworkScrollView(imageURL: show.posterURL) {
-        VStack(spacing: 24) {
+        VStack(spacing: 16) {
           VStack(alignment: .leading, spacing: 12) {
             if show.isAiring && !ongoingFacts.isEmpty {
               self.ongoingFactChipsView(facts: ongoingFacts)
@@ -123,13 +123,16 @@ struct ShowDetailView: View {
               self.factChipsView(facts: facts)
             }
           }
+          .fixedSize(horizontal: false, vertical: true)
           .frame(maxWidth: .infinity, alignment: .leading)
 
-          if !show.episodes.isEmpty {
-            self.episodeList(show.episodes)
-          }
+          VStack(spacing: 24) {
+            if !show.episodes.isEmpty {
+              self.episodeList(show.episodes)
+            }
 
-          ShowInformationSection(show: show, preferredTitleLanguage: self.preferredTitleLanguage)
+            ShowInformationSection(show: show, preferredTitleLanguage: self.preferredTitleLanguage)
+          }
         }
         .safeAreaPadding(.horizontal)
       }
@@ -144,7 +147,7 @@ struct ShowDetailView: View {
   // MARK: Functions
 
   private func primaryAndSecondaryTitlesView(showTitle: ShowTitle) -> some View {
-    VStack(alignment: .leading) {
+    VStack(alignment: .leading, spacing: 4) {
       self.primaryTitleView(title: showTitle.preferredTitle(using: self.preferredTitleLanguage))
 
       if let secondaryTitle = showTitle.secondaryTitle(using: self.preferredTitleLanguage) {

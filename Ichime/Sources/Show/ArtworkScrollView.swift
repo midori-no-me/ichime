@@ -24,7 +24,7 @@ struct ArtworkScrollView<Content: View>: View {
   // MARK: Nested Types
 
   private struct Artwork {
-    let image: UIImage
+    let image: Image
     let averageColor: UIColor?
   }
 
@@ -69,30 +69,12 @@ struct ArtworkScrollView<Content: View>: View {
       let insets = viewport.safeAreaInsets
       let width = viewport.size.width + insets.leading + insets.trailing
       let artworkHeight = min(width * 1.2, (viewport.size.height + insets.top) * 0.72)
-      let blurStart = max(artworkHeight - 220, artworkHeight * 0.48)
+      let blurStart = max(artworkHeight - 220, artworkHeight * 0.48, insets.top)
       let transitionHeight = min(260, artworkHeight * 0.62)
-      let contentPadding = max(0, blurStart - insets.top)
+      let contentPadding = blurStart + transitionHeight / 2 - insets.top
 
       ZStack(alignment: .top) {
-        self.backgroundColor.ignoresSafeArea()
-
-        if let artwork = self.artwork, transitionHeight > 0 {
-          GeometryReader { geometry in
-            let visibleHeight = contentPadding + insets.top + transitionHeight - self.scrollDistance
-
-            if visibleHeight > 0 {
-              self.poster(
-                artwork.image,
-                width: geometry.size.width,
-                height: visibleHeight,
-                transitionHeight: transitionHeight,
-              )
-            }
-          }
-          .ignoresSafeArea(.container, edges: [.top, .horizontal])
-          .allowsHitTesting(false)
-          .accessibilityHidden(true)
-        }
+        self.artworkBackground(height: blurStart + transitionHeight, transitionHeight: transitionHeight)
 
         ScrollView {
           self.content
@@ -112,15 +94,48 @@ struct ArtworkScrollView<Content: View>: View {
         self.restingTopInset = nil
       }
     }
-    .task(id: self.imageURL) {
-      await self.loadArtwork()
-    }
   }
 
   // MARK: Content Methods
 
-  private func poster(_ image: UIImage, width: CGFloat, height: CGFloat, transitionHeight: CGFloat) -> some View {
-    let poster = Image(uiImage: image)
+  private func artworkBackground(height: CGFloat, transitionHeight: CGFloat) -> some View {
+    AsyncImage(url: self.imageURL, transaction: .init(animation: .default)) { phase in
+      ZStack(alignment: .top) {
+        Color(uiColor: .systemBackground).ignoresSafeArea()
+
+        if let artwork = self.artwork {
+          ZStack(alignment: .top) {
+            self.backgroundColor.ignoresSafeArea()
+
+            GeometryReader { geometry in
+              let visibleHeight = height - self.scrollDistance
+
+              if visibleHeight > 0, transitionHeight > 0 {
+                self.poster(
+                  artwork.image,
+                  width: geometry.size.width,
+                  height: visibleHeight,
+                  transitionHeight: transitionHeight,
+                )
+              }
+            }
+            .ignoresSafeArea(.container, edges: [.top, .horizontal])
+          }
+          .transition(.opacity)
+        }
+      }
+      .animation(.default, value: self.artwork?.image)
+      .onChange(of: phase.image, initial: true) { _, image in
+        self.artwork = image.map { Artwork(image: $0, averageColor: self.averageColor(of: $0)) }
+      }
+    }
+    .allowsHitTesting(false)
+    .accessibilityHidden(true)
+  }
+
+  private func poster(_ image: Image, width: CGFloat, height: CGFloat, transitionHeight: CGFloat) -> some View {
+    let poster =
+      image
       .resizable()
       .scaledToFill()
       .frame(width: width, height: height)
@@ -152,21 +167,11 @@ struct ArtworkScrollView<Content: View>: View {
 
   // MARK: Functions
 
-  private func loadArtwork() async {
-    self.artwork = nil
-    guard let imageURL = self.imageURL,
-      let (data, response) = try? await URLSession.shared.data(from: imageURL),
-      (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? true,
-      !Task.isCancelled,
-      let image = UIImage(data: data)
-    else { return }
+  private func averageColor(of image: Image) -> UIColor? {
+    let thumbnail = ImageRenderer(content: image.resizable().interpolation(.high).frame(width: 32, height: 32))
+    guard let pixels = thumbnail.cgImage else { return nil }
 
-    self.artwork = Artwork(image: image, averageColor: self.averageColor(of: image))
-  }
-
-  private func averageColor(of image: UIImage) -> UIColor? {
-    guard let image = CIImage(image: image) else { return nil }
-
+    let image = CIImage(cgImage: pixels)
     let average = CIFilter.areaAverage()
     average.inputImage = image
     average.extent = image.extent
