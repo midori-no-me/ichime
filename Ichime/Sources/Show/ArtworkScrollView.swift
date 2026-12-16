@@ -1,12 +1,31 @@
 import CoreImage.CIFilterBuiltins
 import SwiftUI
 
+private enum ArtworkFade {
+  // MARK: Static Properties
+
+  static let detail = Self.gradient(endingAt: 0.82)
+  static let background = Self.gradient(endingAt: 1)
+
+  // MARK: Static Functions
+
+  private static func gradient(endingAt end: CGFloat) -> Gradient {
+    Gradient(
+      stops: (0...16).map { step in
+        let progress = CGFloat(step) / 16
+        let opacity = 1 - progress * progress * (3 - 2 * progress)
+        return .init(color: .black.opacity(opacity), location: progress * end)
+      }
+    )
+  }
+}
+
 struct ArtworkScrollView<Content: View>: View {
   // MARK: Nested Types
 
   private struct Artwork {
     let image: UIImage
-    let averageColor: Color?
+    let averageColor: UIColor?
   }
 
   // MARK: SwiftUI Properties
@@ -29,12 +48,18 @@ struct ArtworkScrollView<Content: View>: View {
       return Color(uiColor: .systemBackground)
     }
 
-    return if self.colorScheme == .dark {
-      Color.black.mix(with: averageColor, by: 0.22, in: .device)
+    var hue: CGFloat = 0
+    var saturation: CGFloat = 0
+    var brightness: CGFloat = 0
+    guard averageColor.getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: nil) else {
+      return Color(uiColor: .systemBackground)
     }
-    else {
-      Color.white.mix(with: averageColor, by: 0.14, in: .device)
+
+    if self.colorScheme == .dark {
+      return Color(hue: hue, saturation: min(saturation * 1.35, 1), brightness: min(max(brightness * 0.55, 0.19), 0.40))
     }
+
+    return Color(hue: hue, saturation: min(saturation * 0.36, 0.28), brightness: 0.96)
   }
 
   // MARK: Content Properties
@@ -44,8 +69,9 @@ struct ArtworkScrollView<Content: View>: View {
       let insets = viewport.safeAreaInsets
       let width = viewport.size.width + insets.leading + insets.trailing
       let artworkHeight = min(width * 1.2, (viewport.size.height + insets.top) * 0.72)
-      let transitionHeight = min(220, artworkHeight * 0.52)
-      let contentPadding = max(0, artworkHeight - transitionHeight - insets.top)
+      let blurStart = max(artworkHeight - 220, artworkHeight * 0.48)
+      let transitionHeight = min(260, artworkHeight * 0.62)
+      let contentPadding = max(0, blurStart - insets.top)
 
       ZStack(alignment: .top) {
         self.backgroundColor.ignoresSafeArea()
@@ -109,7 +135,7 @@ struct ArtworkScrollView<Content: View>: View {
       .overlay {
         poster.mask {
           LinearGradient(
-            stops: [.init(color: .black, location: 0), .init(color: .clear, location: 0.82)],
+            gradient: ArtworkFade.detail,
             startPoint: transitionStart,
             endPoint: .bottom,
           )
@@ -117,12 +143,7 @@ struct ArtworkScrollView<Content: View>: View {
       }
       .mask {
         LinearGradient(
-          stops: [
-            .init(color: .black, location: 0),
-            .init(color: .black.opacity(0.8), location: 0.25),
-            .init(color: .black.opacity(0.2), location: 0.75),
-            .init(color: .clear, location: 1),
-          ],
+          gradient: ArtworkFade.background,
           startPoint: transitionStart,
           endPoint: .bottom,
         )
@@ -143,7 +164,7 @@ struct ArtworkScrollView<Content: View>: View {
     self.artwork = Artwork(image: image, averageColor: self.averageColor(of: image))
   }
 
-  private func averageColor(of image: UIImage) -> Color? {
+  private func averageColor(of image: UIImage) -> UIColor? {
     guard let image = CIImage(image: image) else { return nil }
 
     let average = CIFilter.areaAverage()
@@ -162,7 +183,12 @@ struct ArtworkScrollView<Content: View>: View {
     )
 
     guard pixel[3] != 0 else { return nil }
-    let alpha = Double(pixel[3])
-    return Color(red: Double(pixel[0]) / alpha, green: Double(pixel[1]) / alpha, blue: Double(pixel[2]) / alpha)
+    let alpha = CGFloat(pixel[3])
+    return UIColor(
+      red: CGFloat(pixel[0]) / alpha,
+      green: CGFloat(pixel[1]) / alpha,
+      blue: CGFloat(pixel[2]) / alpha,
+      alpha: 1
+    )
   }
 }
