@@ -34,6 +34,8 @@ struct ShowDetailView: View {
 
   // MARK: SwiftUI Properties
 
+  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
   @State private var state: LoadState = .loading
   @State private var isLoading = false
 
@@ -99,39 +101,31 @@ struct ShowDetailView: View {
   @ViewBuilder
   private var detailContent: some View {
     if case .loaded(let show) = self.state {
-      let facts = self.facts(for: show)
-      let ongoingFacts = self.ongoingFacts(for: show)
+      let usesColumns = self.horizontalSizeClass == .regular
+      let columnLayoutPadding: CGFloat = 16
 
-      ArtworkScrollView(imageURL: show.posterURL) {
-        LazyVStack(spacing: 24) {
-          VStack(alignment: .leading, spacing: 12) {
-            if show.isAiring && !ongoingFacts.isEmpty {
-              self.ongoingFactChipsView(facts: ongoingFacts)
+      GeometryReader { viewport in
+        ArtworkScrollView(imageURL: show.posterURL, showsArtwork: !usesColumns) {
+          LazyVStack(spacing: 24) {
+            if usesColumns {
+              self.wideHeader(
+                for: show,
+                availableWidth: max(0, viewport.size.width - columnLayoutPadding * 2),
+                maximumHeight: viewport.size.height,
+              )
+            }
+            else {
+              self.metadata(for: show)
             }
 
-            self.primaryAndSecondaryTitlesView(showTitle: show.title)
-
-            if !show.genres.isEmpty {
-              self.genresView(genres: show.genres)
+            if !show.episodes.isEmpty {
+              self.episodeList(show.episodes)
             }
 
-            if let description = show.descriptions.first?.value {
-              self.compactDescriptionView(description: description)
-            }
-
-            if !facts.isEmpty {
-              self.factChipsView(facts: facts)
-            }
+            ShowInformationSection(show: show, preferredTitleLanguage: self.preferredTitleLanguage)
           }
-          .frame(maxWidth: .infinity, alignment: .leading)
-
-          if !show.episodes.isEmpty {
-            self.episodeList(show.episodes)
-          }
-
-          ShowInformationSection(show: show, preferredTitleLanguage: self.preferredTitleLanguage)
+          .safeAreaPadding(.horizontal, usesColumns ? columnLayoutPadding : nil)
         }
-        .safeAreaPadding(.horizontal)
       }
     }
     else {
@@ -142,6 +136,57 @@ struct ShowDetailView: View {
   }
 
   // MARK: Functions
+
+  private func wideHeader(for show: ShowDetails, availableWidth: CGFloat, maximumHeight: CGFloat) -> some View {
+    let aspectRatio: CGFloat = 0.7123
+    let spacing: CGFloat = 24
+    let width = min(availableWidth * 0.33, maximumHeight * aspectRatio)
+
+    return HStack(alignment: .bottom, spacing: spacing) {
+      LazyVStack(alignment: .leading) {
+        self.metadata(for: show)
+      }
+
+      Color.clear
+        .frame(width: width, height: width / aspectRatio)
+        .overlay(alignment: .bottom) {
+          AsyncImage(url: show.posterURL, transaction: .init(animation: .default)) { phase in
+            phase.image?
+              .resizable()
+              .scaledToFit()
+              .clipShape(RoundedRectangle(cornerRadius: 16))
+              .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+          }
+        }
+        .accessibilityHidden(true)
+    }
+  }
+
+  private func metadata(for show: ShowDetails) -> some View {
+    let facts = self.facts(for: show)
+    let ongoingFacts = self.ongoingFacts(for: show)
+
+    return VStack(alignment: .leading, spacing: 12) {
+      if show.isAiring && !ongoingFacts.isEmpty {
+        self.ongoingFactChipsView(facts: ongoingFacts)
+      }
+
+      self.primaryAndSecondaryTitlesView(showTitle: show.title)
+
+      if !show.genres.isEmpty {
+        self.genresView(genres: show.genres)
+      }
+
+      if let description = show.descriptions.first?.value {
+        self.compactDescriptionView(description: description)
+      }
+
+      if !facts.isEmpty {
+        self.factChipsView(facts: facts)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
 
   private func primaryAndSecondaryTitlesView(showTitle: ShowTitle) -> some View {
     VStack(alignment: .leading, spacing: 4) {
