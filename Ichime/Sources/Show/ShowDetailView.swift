@@ -103,7 +103,7 @@ struct ShowDetailView: View {
       let ongoingFacts = self.ongoingFacts(for: show)
 
       ArtworkScrollView(imageURL: show.posterURL) {
-        VStack(spacing: 16) {
+        LazyVStack(spacing: 24) {
           VStack(alignment: .leading, spacing: 12) {
             if show.isAiring && !ongoingFacts.isEmpty {
               self.ongoingFactChipsView(facts: ongoingFacts)
@@ -123,16 +123,13 @@ struct ShowDetailView: View {
               self.factChipsView(facts: facts)
             }
           }
-          .fixedSize(horizontal: false, vertical: true)
           .frame(maxWidth: .infinity, alignment: .leading)
 
-          VStack(spacing: 24) {
-            if !show.episodes.isEmpty {
-              self.episodeList(show.episodes)
-            }
-
-            ShowInformationSection(show: show, preferredTitleLanguage: self.preferredTitleLanguage)
+          if !show.episodes.isEmpty {
+            self.episodeList(show.episodes)
           }
+
+          ShowInformationSection(show: show, preferredTitleLanguage: self.preferredTitleLanguage)
         }
         .safeAreaPadding(.horizontal)
       }
