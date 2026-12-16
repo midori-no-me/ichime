@@ -34,9 +34,6 @@ struct ShowDetailView: View {
 
   // MARK: SwiftUI Properties
 
-  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-  @Environment(\.verticalSizeClass) private var verticalSizeClass
-
   @State private var state: LoadState = .loading
   @State private var isLoading = false
 
@@ -49,24 +46,9 @@ struct ShowDetailView: View {
   let baseURL: URL
   let preferredTitleLanguage: PreferredTitleLanguage
 
-  // MARK: Computed Properties
-
-  private var displayTitle: ShowTitle? {
-    if let title { return title }
-    if case .loaded(let show) = self.state { return show.title }
-    return nil
-  }
-
-  private var usesPortraitPoster: Bool {
-    UIDevice.current.userInterfaceIdiom == .phone && self.horizontalSizeClass == .compact
-      && self.verticalSizeClass == .regular
-  }
-
   // MARK: Content Properties
 
   var body: some View {
-    let title = self.displayTitle
-
     self.detailContent.overlay {
       switch self.state {
       case .loading:
@@ -120,41 +102,29 @@ struct ShowDetailView: View {
       let facts = self.facts(for: show)
       let ongoingFacts = self.ongoingFacts(for: show)
 
-      PortraitPosterScrollView {
-        PortraitPosterHeader(imageURL: show.posterURL) {
-          VStack(alignment: .leading) {
-            Spacer(minLength: 0)
-
-            VStack(alignment: .leading, spacing: 12) {
-              if show.isAiring && !ongoingFacts.isEmpty {
-                self.ongoingFactChipsView(facts: ongoingFacts)
-              }
-
-              self.primaryAndSecondaryTitlesView(showTitle: show.title)
-
-              if !show.genres.isEmpty {
-                self.genresView(genres: show.genres)
-              }
-
-              if let description = show.descriptions.first?.value {
-                self.compactDescriptionView(description: description)
-              }
-
-              if !facts.isEmpty {
-                self.factChipsView(facts: facts)
-              }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .safeAreaPadding(.horizontal)
-            .padding(.bottom)
-            .artworkShadeStart()
-          }
-          .frame(minHeight: 600)
-          .colorScheme(.dark)
-        }
-
+      ArtworkScrollView(imageURL: show.posterURL) {
         VStack(spacing: 24) {
+          VStack(alignment: .leading, spacing: 12) {
+            if show.isAiring && !ongoingFacts.isEmpty {
+              self.ongoingFactChipsView(facts: ongoingFacts)
+            }
+
+            self.primaryAndSecondaryTitlesView(showTitle: show.title)
+
+            if !show.genres.isEmpty {
+              self.genresView(genres: show.genres)
+            }
+
+            if let description = show.descriptions.first?.value {
+              self.compactDescriptionView(description: description)
+            }
+
+            if !facts.isEmpty {
+              self.factChipsView(facts: facts)
+            }
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+
           if !show.episodes.isEmpty {
             self.episodeList(show.episodes)
           }
@@ -162,7 +132,6 @@ struct ShowDetailView: View {
           ShowInformationSection(show: show, preferredTitleLanguage: self.preferredTitleLanguage)
         }
         .safeAreaPadding(.horizontal)
-        .padding(.top)
       }
     }
     else {
