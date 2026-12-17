@@ -94,22 +94,28 @@ struct Hentai365HomeView: View {
       #if os(iOS)
         .toolbar {
           ToolbarItem {
-            ProfileButton(
-              anime365BaseURLRepository: self.anime365BaseURLRepository,
-              hentai365BaseURLRepository: self.hentai365BaseURLRepository,
-              shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
-              preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
-              authSession: self.authSession,
-              selectedWebsite: self.$selectedWebsite,
-            )
+            self.profileButton
           }
         }
         .navigationTitle(.init(verbatim: "Hentai 365"))
         .navigationSubtitle(.init(verbatim: baseURL.host() ?? ""))
+      #elseif os(tvOS)
+        .homeProfileButton(self.profileButton)
       #endif
       .onAppear {
         AnalyticsAppDelegate.reportScreenView(.home, website: .hentai365)
       }
     }
+  }
+
+  private var profileButton: ProfileButton {
+    ProfileButton(
+      anime365BaseURLRepository: self.anime365BaseURLRepository,
+      hentai365BaseURLRepository: self.hentai365BaseURLRepository,
+      shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
+      preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+      authSession: self.authSession,
+      selectedWebsite: self.$selectedWebsite,
+    )
   }
 }
