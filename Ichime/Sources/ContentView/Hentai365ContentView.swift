@@ -29,7 +29,7 @@ struct Hentai365ContentView: View {
 
   var body: some View {
     TabView(selection: self.$selectedTab) {
-      Tab("Главная", systemImage: "house", value: .home) {
+      Tab(Website.hentai365.title, systemImage: "house", value: .home) {
         Hentai365HomeView(
           selectedWebsite: self.$selectedWebsite,
           anime365BaseURLRepository: self.anime365BaseURLRepository,
