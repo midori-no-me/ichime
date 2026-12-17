@@ -42,6 +42,9 @@ struct ArtworkScrollView<Content: View>: View {
   let showsArtwork: Bool
   let content: Content
 
+  private let artworkAspectRatio: CGFloat = 0.7123
+  private let artworkOverlayHeight: CGFloat = 240
+
   // MARK: Computed Properties
 
   private var backgroundColor: Color {
@@ -77,13 +80,12 @@ struct ArtworkScrollView<Content: View>: View {
     GeometryReader { viewport in
       let insets = viewport.safeAreaInsets
       let width = viewport.size.width + insets.leading + insets.trailing
-      let artworkHeight = min(width * 1.2, (viewport.size.height + insets.top) * 0.72)
-      let blurStart = max(artworkHeight - 220, artworkHeight * 0.48, insets.top)
-      let transitionHeight = min(260, artworkHeight * 0.62)
-      let contentPadding = blurStart + transitionHeight / 2 - insets.top
+      let artworkHeight = width / self.artworkAspectRatio
+      let transitionHeight = min(self.artworkOverlayHeight, max(0, artworkHeight - insets.top))
+      let contentPadding = max(0, artworkHeight - transitionHeight - insets.top)
 
       ZStack(alignment: .top) {
-        self.artworkBackground(height: blurStart + transitionHeight, transitionHeight: transitionHeight)
+        self.artworkBackground(transitionHeight: transitionHeight)
 
         ScrollView {
           self.content
@@ -93,21 +95,22 @@ struct ArtworkScrollView<Content: View>: View {
         .scrollBounceBehavior(.always)
         .scrollEdgeEffectStyle(.soft, for: .top)
         .onScrollGeometryChange(for: ScrollGeometry.self, of: { $0 }) { previous, current in
-          // The refresh control temporarily changes the top inset. Measure movement from the resting inset.
-          let restingTopInset = self.restingTopInset ?? previous.contentInsets.top
+          let previousRestingInset = self.restingTopInset ?? current.contentInsets.top
+          let wasOverscrolling = previous.contentOffset.y < -previousRestingInset
+          let isOverscrolling = current.contentOffset.y < -current.contentInsets.top
+
+          // Adopt layout insets at rest and keep the reference fixed through refresh.
+          let restingTopInset = wasOverscrolling || isOverscrolling ? previousRestingInset : current.contentInsets.top
           self.restingTopInset = restingTopInset
           self.scrollDistance = current.contentOffset.y + restingTopInset
         }
-      }
-      .onChange(of: insets.top) {
-        self.restingTopInset = nil
       }
     }
   }
 
   // MARK: Content Methods
 
-  private func artworkBackground(height: CGFloat, transitionHeight: CGFloat) -> some View {
+  private func artworkBackground(transitionHeight: CGFloat) -> some View {
     AsyncImage(url: self.imageURL, transaction: .init(animation: .default)) { phase in
       ZStack(alignment: .top) {
         Color(uiColor: .systemBackground).ignoresSafeArea()
@@ -118,9 +121,9 @@ struct ArtworkScrollView<Content: View>: View {
 
             if self.showsArtwork {
               GeometryReader { geometry in
-                let visibleHeight = height - self.scrollDistance
+                let visibleHeight = geometry.size.width / self.artworkAspectRatio - self.scrollDistance
 
-                if visibleHeight > 0, transitionHeight > 0 {
+                if visibleHeight > 0 {
                   self.poster(
                     artwork.image,
                     width: geometry.size.width,
@@ -144,36 +147,44 @@ struct ArtworkScrollView<Content: View>: View {
     .accessibilityHidden(true)
   }
 
+  @ViewBuilder
   private func poster(_ image: Image, width: CGFloat, height: CGFloat, transitionHeight: CGFloat) -> some View {
+    // Fill the moving viewport with a poster that keeps its proportions during overscroll.
+    let posterWidth = width + max(0, -self.scrollDistance) * self.artworkAspectRatio
     let poster =
       image
       .resizable()
       .scaledToFill()
+      .frame(width: posterWidth, height: posterWidth / self.artworkAspectRatio)
+      .clipped()
       .frame(width: width, height: height)
       .clipped()
 
-    // The start can move past the top edge as the artwork scrolls away.
-    let transitionStart = UnitPoint(x: 0.5, y: 1 - transitionHeight / height)
-
-    return
+    if transitionHeight > 0 {
+      // The start can move past the top edge as the artwork scrolls away.
+      let transitionStart = UnitPoint(x: 0.5, y: 1 - transitionHeight / height)
       poster
-      .blur(radius: 24, opaque: true)
-      .overlay {
-        poster.mask {
+        .blur(radius: 24, opaque: true)
+        .overlay {
+          poster.mask {
+            LinearGradient(
+              gradient: ArtworkFade.detail,
+              startPoint: transitionStart,
+              endPoint: .bottom,
+            )
+          }
+        }
+        .mask {
           LinearGradient(
-            gradient: ArtworkFade.detail,
+            gradient: ArtworkFade.background,
             startPoint: transitionStart,
             endPoint: .bottom,
           )
         }
-      }
-      .mask {
-        LinearGradient(
-          gradient: ArtworkFade.background,
-          startPoint: transitionStart,
-          endPoint: .bottom,
-        )
-      }
+    }
+    else {
+      poster
+    }
   }
 
   // MARK: Functions
