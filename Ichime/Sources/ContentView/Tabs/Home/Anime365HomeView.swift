@@ -117,7 +117,7 @@ struct Anime365HomeView: View {
           .id(shikimoriBaseURL)
           .id(baseURL)
         }
-        .safeAreaPadding(.horizontal)
+        .horizontalSafeAreaPadding()
       }
       #if os(iOS)
         .toolbar {

@@ -116,7 +116,7 @@ struct VideoCardHStack<InputData: Hashable & Equatable, Content: View>: View {
         }
       }
       .scrollIndicators(.hidden)
-      .safeAreaPadding(.horizontal)
+      .horizontalSafeAreaPadding()
     }
   }
 }

@@ -126,7 +126,8 @@ struct ShowDetailView: View {
   private var detailContent: some View {
     if case .loaded(let show) = self.state {
       let usesColumns = self.horizontalSizeClass == .regular
-      let columnLayoutPadding: CGFloat = 16
+      let horizontalPadding: CGFloat? = usesColumns ? 16 : nil
+      let columnLayoutPadding = HorizontalSafeAreaPadding.effectiveLength(horizontalPadding) ?? 0
 
       GeometryReader { viewport in
         ArtworkScrollView(imageURL: show.posterURL, showsArtwork: !usesColumns) {
@@ -149,7 +150,7 @@ struct ShowDetailView: View {
 
             ShowInformationSection(show: show, preferredTitleLanguage: self.preferredTitleLanguage)
           }
-          .safeAreaPadding(.horizontal, usesColumns ? columnLayoutPadding : nil)
+          .horizontalSafeAreaPadding(horizontalPadding)
         }
       }
     }
