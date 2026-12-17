@@ -159,18 +159,17 @@ struct ShowDetailView: View {
 
   private func wideHeader(for show: ShowDetails, maximumHeight: CGFloat) -> some View {
     let aspectRatio: CGFloat = 0.7123
-    let spacing: CGFloat = 24
 
-    return HStack(alignment: .bottom, spacing: spacing) {
-      LazyVStack(alignment: .leading) {
-        self.metadata(for: show)
-      }
-
+    return FoldAwareHStack(
+      alignment: .bottom,
+      spacing: 24,
+      flatTrailingWidth: { width in min(width / 3, maximumHeight * aspectRatio) },
+    ) {
+      self.metadata(for: show)
+    } trailing: {
       Color.clear
         .aspectRatio(aspectRatio, contentMode: .fit)
-        .containerRelativeFrame(.horizontal) { width, _ in
-          min(width / 3, maximumHeight * aspectRatio)
-        }
+        .frame(maxWidth: .infinity, maxHeight: maximumHeight)
         .overlay(alignment: .bottom) {
           AsyncImage(url: show.posterURL, transaction: .init(animation: .default)) { phase in
             phase.image?
