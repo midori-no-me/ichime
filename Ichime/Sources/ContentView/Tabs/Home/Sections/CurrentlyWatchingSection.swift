@@ -62,15 +62,16 @@ struct CurrentlyWatchingSection: View {
                   preferredTitleLanguage: self.preferredTitleLanguage,
                 ),
               )
-              .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
           }
         case .failed:
           self.placeholders.opacity(0)
         }
       }
       .scrollIndicators(.hidden)
+      #if os(tvOS)
+        .scrollClipDisabled()
+      #endif
       .overlay {
         switch self.state {
         case .loaded(let shows, _) where shows.isEmpty:

@@ -7,79 +7,120 @@ struct ShowCard<Label: View>: View {
   let label: Label
   var isPlaceholder = false
 
-  private let cornerRadius: CGFloat = 12
+  #if os(tvOS)
+  private let metadataChipsPadding: CGFloat = 12
+  private let chipSpacing: CGFloat = 6
+  private let textInsideChipPadding: CGFloat = 6
+  private let cornerRadius: CGFloat = 24 // Not used by this view on tvOS, but used in math. It's the same corder radius as .borderless button applies to an image.
+  #else
   private let metadataChipsPadding: CGFloat = 6
   private let chipSpacing: CGFloat = 4
   private let textInsideChipPadding: CGFloat = 4
-  private var imageAspectRatio: CGFloat = 0.7123
+  private let cornerRadius: CGFloat = 12
+  #endif
+
+  private let imageAspectRatio: CGFloat = 0.7123
+
+  var chipCornerRadius: CGFloat {
+    self.cornerRadius - self.metadataChipsPadding
+  }
 
   var body: some View {
+    #if os(tvOS)
+      if !self.isPlaceholder {
+        self.poster
+        self.caption
+      }
+      else {
+        self.stackedContent
+      }
+    #else
+      self.stackedContent
+        .contentShape(Rectangle())
+    #endif
+  }
+
+  private var stackedContent: some View {
     VStack {
-      Color.clear
-        .aspectRatio(self.imageAspectRatio, contentMode: .fit)
-        .fixedSize(horizontal: false, vertical: true)
-        .overlay {
-          AsyncImage(url: self.imageURL, transaction: .init(animation: .default)) { phase in
-            if self.isPlaceholder {
-              EmptyView()
-            }
-            else if let image = phase.image {
-              image.resizable()
-                .scaledToFill()
-            }
-            else if phase.error != nil {
-              Image(systemName: "photo.trianglebadge.exclamationmark")
-            }
-            else if self.imageURL != nil && phase.image == nil {
-              Image(systemName: "photo")
-            }
-            else if self.imageURL != nil {
-              ProgressView()
-            } else {
-              EmptyView()
-            }
+      self.poster
+      self.caption
+    }
+    .accessibilityHidden(self.isPlaceholder)
+  }
+
+  private var poster: some View {
+    Color.clear
+      .aspectRatio(self.imageAspectRatio, contentMode: .fit)
+      .fixedSize(horizontal: false, vertical: true)
+      .overlay {
+        AsyncImage(url: self.imageURL, transaction: .init(animation: .default)) { phase in
+          if self.isPlaceholder {
+            EmptyView()
+          }
+          else if let image = phase.image {
+            image.resizable()
+              .scaledToFill()
+          }
+          else if phase.error != nil {
+            Image(systemName: "photo.trianglebadge.exclamationmark")
+          }
+          else if self.imageURL != nil && phase.image == nil {
+            Image(systemName: "photo")
+          }
+          else if self.imageURL != nil {
+            ProgressView()
+          } else {
+            EmptyView()
           }
         }
-        .background(.quaternary)
-        .overlay(alignment: .center) {
-          VStack(spacing: 0) {
-            HStack(spacing: self.chipSpacing) {
-              ForEach(self.topChips, id: \.self) { chip in
-                self.chipView(text: chip)
+      }
+      .background(.quaternary)
+      .overlay(alignment: .center) {
+        VStack(spacing: 0) {
+          HStack(spacing: self.chipSpacing) {
+            ForEach(self.topChips, id: \.self) { chip in
+              self.chipView(text: chip)
+            }
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .padding(self.metadataChipsPadding)
+
+          Spacer(minLength: 0)
+
+          if !self.bottomChips.isEmpty {
+            VStack(alignment: .trailing) {
+              ForEach(self.bottomChips, id: \.self) { chip in
+                self.metadataView(text: chip)
               }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(self.metadataChipsPadding)
-
-            Spacer(minLength: 0)
-
-            if !self.bottomChips.isEmpty {
-              VStack(alignment: .trailing) {
-                ForEach(self.bottomChips, id: \.self) { chip in
-                  self.metadataView(text: chip)
-                }
-              }
-              .padding(self.metadataChipsPadding)
-              .artworkShadeStart()
-            }
+            .artworkShadeStart()
           }
-          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-          .artworkShadeBackground()
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .artworkShadeBackground()
+      }
+      #if os(tvOS)
+        .clipped()
+        .hoverEffect(.highlight)
+      #else
         .overlay {
           RoundedRectangle(cornerRadius: self.cornerRadius, style: .circular)
             .strokeBorder(.quinary, lineWidth: 1)
         }
         .clipShape(.rect(cornerRadius: self.cornerRadius, style: .circular))
+      #endif
+  }
 
-      self.label
-        .lineLimit(2, reservesSpace: true)
-        .multilineTextAlignment(.center)
-        .font(.caption)
-        .fontWeight(.semibold)
-        .redacted(reason: self.isPlaceholder ? .placeholder : [])
-    }
-    .accessibilityHidden(self.isPlaceholder)
+  private var caption: some View {
+    self.label
+      .lineLimit(2, reservesSpace: true)
+      .multilineTextAlignment(.center)
+      .font(.caption)
+    #if !os(tvOS)
+      .fontWeight(.semibold)
+    #endif
+      .redacted(reason: self.isPlaceholder ? .placeholder : [])
   }
 
   private func chipView(text: String) -> some View {
@@ -87,7 +128,7 @@ struct ShowCard<Label: View>: View {
       .font(.caption2)
       .padding(self.textInsideChipPadding)
       .background(.thinMaterial)
-      .clipShape(.rect(cornerRadius: self.cornerRadius - self.metadataChipsPadding, style: .circular))
+      .clipShape(.rect(cornerRadius: chipCornerRadius, style: .circular))
   }
 
   private func metadataView(text: String) -> some View {
@@ -163,7 +204,9 @@ extension ShowCard where Label == Text {
       ScrollView(.horizontal) {
         ShowCardHStack(cards: Array(cards.indices), loadMore: nil) { index in
           if let card = cards[index] {
-            card
+            Button {} label: {
+              card
+            }
           }
           else {
             ShowCard.placeholder

@@ -74,15 +74,16 @@ struct ShowCatalogSection: View {
                   preferredTitleLanguage: self.preferredTitleLanguage,
                 ),
               )
-              .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
           }
         case .loaded, .failed:
           self.placeholders.hidden()
         }
       }
       .scrollIndicators(.hidden)
+      #if os(tvOS)
+        .scrollClipDisabled()
+      #endif
       .overlay {
         switch self.state {
         case .loaded(let shows, _) where shows.isEmpty:

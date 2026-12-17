@@ -13,12 +13,10 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
   var showsPlaceholders = false
   @ViewBuilder let renderCard: (InputData) -> Content
 
-#if os(isOS)
-  private let spacing: CGFloat = 12
-  #elseif os(tvOS)
+  #if os(tvOS)
   private let spacing: CGFloat = 64
   #else
-  private let spacing: CGFloat = 0
+  private let spacing: CGFloat = 12
   #endif
 
   private var itemsCount: Int {
@@ -73,6 +71,11 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
   private var cardViews: some View {
     ForEach(self.cards, id: \.self) { card in
       self.sizedCard(self.renderCard(card))
+        #if os(tvOS)
+          .buttonStyle(.borderless)
+        #else
+          .buttonStyle(.plain)
+        #endif
         .task {
           if let loadMore, self.cards.last == card {
             await loadMore()
@@ -118,7 +121,9 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
     ScrollView(.vertical) {
       ScrollView(.horizontal) {
         ShowCardHStack(cards: Array(cards.indices), loadMore: nil) { index in
-          cards[index]
+          Button {} label: {
+            cards[index]
+          }
         }
         .padding()
       }
