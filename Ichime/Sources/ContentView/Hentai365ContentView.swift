@@ -29,7 +29,7 @@ struct Hentai365ContentView: View {
 
   var body: some View {
     TabView(selection: self.$selectedTab) {
-      Tab(Website.hentai365.title, systemImage: "house", value: .home) {
+      Tab(value: .home) {
         Hentai365HomeView(
           selectedWebsite: self.$selectedWebsite,
           anime365BaseURLRepository: self.anime365BaseURLRepository,
@@ -40,12 +40,22 @@ struct Hentai365ContentView: View {
           showDetailsService: self.showDetailsService,
           catalogService: self.catalogService,
         )
+      } label: {
+        Label(Website.hentai365.title, systemImage: "house")
+        #if os(tvOS)
+          .labelStyle(.titleOnly)
+        #endif
       }
 
-      Tab("Поиск", systemImage: "magnifyingglass", value: .search, role: .search) {
+      Tab(value: .search, role: .search) {
         NavigationStack {
           Text("Поиск")
         }
+      } label: {
+        Label("Поиск", systemImage: "magnifyingglass")
+        #if os(tvOS)
+          .labelStyle(.iconOnly)
+        #endif
       }
     }
   }

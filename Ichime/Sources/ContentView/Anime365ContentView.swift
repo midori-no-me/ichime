@@ -33,7 +33,7 @@ struct Anime365ContentView: View {
 
   var body: some View {
     TabView(selection: self.$selectedTab) {
-      Tab(Website.anime365.title, systemImage: "house", value: .home) {
+      Tab(value: .home) {
         Anime365HomeView(
           selectedWebsite: self.$selectedWebsite,
           anime365BaseURLRepository: self.anime365BaseURLRepository,
@@ -45,24 +45,44 @@ struct Anime365ContentView: View {
           showDetailsService: self.showDetailsService,
           catalogService: self.catalogService,
         )
+      } label: {
+        Label(Website.anime365.title, systemImage: "house")
+        #if os(tvOS)
+          .labelStyle(.titleOnly)
+        #endif
       }
 
-      Tab("Календарь", systemImage: "calendar", value: .calendar) {
+      Tab(value: .calendar) {
         NavigationStack {
           Text("Календарь")
         }
+      } label: {
+        Label("Календарь", systemImage: "calendar")
+        #if os(tvOS)
+          .labelStyle(.titleOnly)
+        #endif
       }
 
-      Tab("Мой список", systemImage: "rectangle.stack", value: .myLists) {
+      Tab(value: .myLists) {
         NavigationStack {
           Text("Мой список")
         }
+      } label: {
+        Label("Мой список", systemImage: "rectangle.stack")
+        #if os(tvOS)
+          .labelStyle(.titleOnly)
+        #endif
       }
 
-      Tab("Поиск", systemImage: "magnifyingglass", value: .search, role: .search) {
+      Tab(value: .search, role: .search) {
         NavigationStack {
           Text("Поиск")
         }
+      } label: {
+        Label("Поиск", systemImage: "magnifyingglass")
+        #if os(tvOS)
+          .labelStyle(.iconOnly)
+        #endif
       }
     }
   }
