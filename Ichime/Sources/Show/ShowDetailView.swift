@@ -126,18 +126,12 @@ struct ShowDetailView: View {
   private var detailContent: some View {
     if case .loaded(let show) = self.state {
       let usesColumns = self.horizontalSizeClass == .regular
-      let horizontalPadding: CGFloat? = usesColumns ? 16 : nil
-      let columnLayoutPadding = HorizontalSafeAreaPadding.effectiveLength(horizontalPadding) ?? 0
 
       GeometryReader { viewport in
         ArtworkScrollView(imageURL: show.posterURL, showsArtwork: !usesColumns) {
           LazyVStack(spacing: 24) {
             if usesColumns {
-              self.wideHeader(
-                for: show,
-                availableWidth: max(0, viewport.size.width - columnLayoutPadding * 2),
-                maximumHeight: viewport.size.height,
-              )
+              self.wideHeader(for: show, maximumHeight: viewport.size.height)
             }
             else {
               self.metadata(for: show)
@@ -150,7 +144,7 @@ struct ShowDetailView: View {
 
             ShowInformationSection(show: show, preferredTitleLanguage: self.preferredTitleLanguage)
           }
-          .horizontalSafeAreaPadding(horizontalPadding)
+          .horizontalSafeAreaPadding()
         }
       }
     }
@@ -163,10 +157,9 @@ struct ShowDetailView: View {
 
   // MARK: Functions
 
-  private func wideHeader(for show: ShowDetails, availableWidth: CGFloat, maximumHeight: CGFloat) -> some View {
+  private func wideHeader(for show: ShowDetails, maximumHeight: CGFloat) -> some View {
     let aspectRatio: CGFloat = 0.7123
     let spacing: CGFloat = 24
-    let width = min(availableWidth * 0.33, maximumHeight * aspectRatio)
 
     return HStack(alignment: .bottom, spacing: spacing) {
       LazyVStack(alignment: .leading) {
@@ -174,7 +167,10 @@ struct ShowDetailView: View {
       }
 
       Color.clear
-        .frame(width: width, height: width / aspectRatio)
+        .aspectRatio(aspectRatio, contentMode: .fit)
+        .containerRelativeFrame(.horizontal) { width, _ in
+          min(width / 3, maximumHeight * aspectRatio)
+        }
         .overlay(alignment: .bottom) {
           AsyncImage(url: show.posterURL, transaction: .init(animation: .default)) { phase in
             phase.image?
