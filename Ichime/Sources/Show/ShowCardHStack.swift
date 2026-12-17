@@ -13,11 +13,17 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
   var showsPlaceholders = false
   @ViewBuilder let renderCard: (InputData) -> Content
 
+#if os(isOS)
   private let spacing: CGFloat = 12
+  #elseif os(tvOS)
+  private let spacing: CGFloat = 64
+  #else
+  private let spacing: CGFloat = 0
+  #endif
 
   private var itemsCount: Int {
     #if os(tvOS)
-      return 6
+      return 5
     #else
       if horizontalSizeClass == .regular {
         if verticalSizeClass == .compact {

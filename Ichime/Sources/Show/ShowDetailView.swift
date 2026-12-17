@@ -135,7 +135,7 @@ struct ShowDetailView: View {
             }
             else {
               self.metadata(for: show)
-                .padding(.top, 120)
+                .padding(.top, 100)
             }
 
             if !show.episodes.isEmpty {
