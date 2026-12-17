@@ -119,20 +119,22 @@ struct Anime365HomeView: View {
         }
         .safeAreaPadding(.horizontal)
       }
-      .toolbar {
-        ToolbarItem {
-          ProfileButton(
-            anime365BaseURLRepository: self.anime365BaseURLRepository,
-            hentai365BaseURLRepository: self.hentai365BaseURLRepository,
-            shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
-            preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
-            authSession: self.authSession,
-            selectedWebsite: self.$selectedWebsite,
-          )
+      #if os(iOS)
+        .toolbar {
+          ToolbarItem {
+            ProfileButton(
+              anime365BaseURLRepository: self.anime365BaseURLRepository,
+              hentai365BaseURLRepository: self.hentai365BaseURLRepository,
+              shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
+              preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+              authSession: self.authSession,
+              selectedWebsite: self.$selectedWebsite,
+            )
+          }
         }
-      }
-      .navigationTitle(.init(verbatim: "Anime 365"))
-      .navigationSubtitle(.init(verbatim: baseURL.host() ?? ""))
+        .navigationTitle(.init(verbatim: "Anime 365"))
+        .navigationSubtitle(.init(verbatim: baseURL.host() ?? ""))
+      #endif
       .onAppear {
         AnalyticsAppDelegate.reportScreenView(.home, website: .anime365)
       }

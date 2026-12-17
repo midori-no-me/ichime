@@ -30,7 +30,7 @@ struct AdditionalSettingsView: View {
       }
     }
     .navigationTitle("Прочее")
-    #if !os(macOS)
+    #if os(iOS)
       .navigationBarTitleDisplayMode(.inline)
     #endif
   }

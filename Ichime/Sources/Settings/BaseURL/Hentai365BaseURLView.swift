@@ -59,7 +59,7 @@ struct Hentai365BaseURLView: View {
       }
     }
     .navigationTitle("Адрес Hentai 365")
-    #if !os(macOS)
+    #if os(iOS)
       .navigationBarTitleDisplayMode(.inline)
     #endif
     .toolbar {

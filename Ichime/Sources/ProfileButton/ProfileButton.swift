@@ -63,6 +63,9 @@ struct ProfileButton: View {
       }
       else {
         Label("Профиль", systemImage: "person.crop.circle.badge.plus")
+          #if os(tvOS)
+            .labelStyle(.iconOnly)
+          #endif
       }
     }
     .sheet(item: self.$sheet) { sheet in

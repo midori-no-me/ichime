@@ -8,6 +8,7 @@ let buildNumber = Environment.buildNumber.getString(default: "1")
 
 private func ichimeSettings() -> SettingsDictionary {
   var ichimeSettings: SettingsDictionary = [
+    "ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME": "",
     "CURRENT_PROJECT_VERSION": .string(buildNumber),
     "ENABLE_USER_SCRIPT_SANDBOXING": "NO",
     "MARKETING_VERSION": .string(appVersion),
@@ -28,10 +29,10 @@ let project: Project = .init(
   targets: [
     .target(
       name: "Ichime",
-      destinations: [.iPhone, .iPad],
+      destinations: [.iPhone, .iPad, .appleTv],
       product: .app,
       bundleId: "dev.midorinome.ichime",
-      deploymentTargets: .multiplatform(iOS: "27.2"),
+      deploymentTargets: .multiplatform(iOS: "27.2", tvOS: "27.2"),
       infoPlist: .extendingDefault(with: [
         "Anime365AppID": .string(anime365AppID),
         "AppMetricaAPIKey": .string(appMetricaAPIKey),

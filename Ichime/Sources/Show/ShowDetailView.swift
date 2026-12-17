@@ -34,7 +34,11 @@ struct ShowDetailView: View {
 
   // MARK: SwiftUI Properties
 
-  @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+  #if os(tvOS)
+    private let horizontalSizeClass: UserInterfaceSizeClass = .regular
+  #else
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+  #endif
 
   @State private var state: LoadState = .loading
   @State private var isLoading = false
@@ -51,15 +55,21 @@ struct ShowDetailView: View {
   // MARK: Computed Properties
 
   private var navigationShowTitle: ShowTitle? {
-    guard self.horizontalSizeClass == .regular else { return nil }
-    if case .loaded(let show) = self.state { return show.title }
-    return self.title
+    #if os(iOS)
+      guard self.horizontalSizeClass == .regular else { return nil }
+      if case .loaded(let show) = self.state { return show.title }
+      return self.title
+    #else
+      return nil
+    #endif
   }
 
   // MARK: Content Properties
 
   var body: some View {
-    let showTitle = self.navigationShowTitle
+    #if os(iOS)
+      let showTitle = self.navigationShowTitle
+    #endif
 
     self.detailContent.overlay {
       switch self.state {
@@ -88,17 +98,19 @@ struct ShowDetailView: View {
         EmptyView()
       }
     }
-    .navigationTitle(Text(verbatim: showTitle?.preferredTitle(using: self.preferredTitleLanguage) ?? ""))
-    .navigationSubtitle(Text(verbatim: showTitle?.secondaryTitle(using: self.preferredTitleLanguage) ?? ""))
-    .toolbar {
-      ToolbarItemGroup {
-        Button("Добавить в список", systemImage: "rectangle.stack.badge.plus.fill") {
+    #if os(iOS)
+      .navigationTitle(Text(verbatim: showTitle?.preferredTitle(using: self.preferredTitleLanguage) ?? ""))
+      .navigationSubtitle(Text(verbatim: showTitle?.secondaryTitle(using: self.preferredTitleLanguage) ?? ""))
+      .toolbar {
+        ToolbarItemGroup {
+          Button("Добавить в список", systemImage: "rectangle.stack.badge.plus.fill") {
 
+          }
+
+          ShareLink(item: seriesWebsiteURL(baseURL: self.baseURL, showID: self.showID))
         }
-
-        ShareLink(item: seriesWebsiteURL(baseURL: self.baseURL, showID: self.showID))
       }
-    }
+    #endif
     .refreshable { await self.load() }
     .task {
       if case .loading = self.state {

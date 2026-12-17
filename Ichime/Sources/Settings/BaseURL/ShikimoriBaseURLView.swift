@@ -56,7 +56,7 @@ struct ShikimoriBaseURLView: View {
       .disabled(self.baseURLText == defaultAddress)
     }
     .navigationTitle("Адрес Шикимори")
-    #if !os(macOS)
+    #if os(iOS)
       .navigationBarTitleDisplayMode(.inline)
     #endif
     .toolbar {

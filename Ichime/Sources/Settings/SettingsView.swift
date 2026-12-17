@@ -57,7 +57,7 @@ struct SettingsView: View {
       }
     }
     .navigationTitle("Настройки")
-    #if !os(macOS)
+    #if os(iOS)
       .navigationBarTitleDisplayMode(.inline)
     #endif
     .toolbar {

@@ -47,16 +47,24 @@ struct ArtworkScrollView<Content: View>: View {
 
   // MARK: Computed Properties
 
+  private var defaultBackgroundColor: Color {
+    #if os(tvOS)
+      .clear
+    #else
+      Color(uiColor: .systemBackground)
+    #endif
+  }
+
   private var backgroundColor: Color {
     guard let averageColor = self.artwork?.averageColor else {
-      return Color(uiColor: .systemBackground)
+      return self.defaultBackgroundColor
     }
 
     var hue: CGFloat = 0
     var saturation: CGFloat = 0
     var brightness: CGFloat = 0
     guard averageColor.getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: nil) else {
-      return Color(uiColor: .systemBackground)
+      return self.defaultBackgroundColor
     }
 
     if self.colorScheme == .dark {
@@ -113,7 +121,7 @@ struct ArtworkScrollView<Content: View>: View {
   private func artworkBackground(transitionHeight: CGFloat) -> some View {
     AsyncImage(url: self.imageURL, transaction: .init(animation: .default)) { phase in
       ZStack(alignment: .top) {
-        Color(uiColor: .systemBackground).ignoresSafeArea()
+        self.defaultBackgroundColor.ignoresSafeArea()
 
         if let artwork = self.artwork {
           ZStack(alignment: .top) {

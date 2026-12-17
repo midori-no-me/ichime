@@ -53,7 +53,9 @@ struct SignInSheet: View {
       }
     }
     .navigationTitle("Вход")
-    .navigationBarTitleDisplayMode(.inline)
+    #if os(iOS)
+      .navigationBarTitleDisplayMode(.inline)
+    #endif
     .alert(error: self.$signInError) { _ in
       Button(role: .close) {
         self.signInError = nil

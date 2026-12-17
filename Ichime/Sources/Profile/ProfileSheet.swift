@@ -62,8 +62,10 @@ struct ProfileSheet: View {
       }
     }
     .navigationTitle(self.navigationTitle)
-    .toolbarTitleDisplayMode(.large)
-    .navigationBarTitleDisplayMode(.inline)
+    #if os(iOS)
+      .toolbarTitleDisplayMode(.large)
+      .navigationBarTitleDisplayMode(.inline)
+    #endif
     .toolbar {
       ToolbarItem(placement: .cancellationAction) {
         Button(role: .close) {

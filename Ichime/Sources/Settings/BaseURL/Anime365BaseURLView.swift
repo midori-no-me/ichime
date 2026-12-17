@@ -63,7 +63,7 @@ struct Anime365BaseURLView: View {
       }
     }
     .navigationTitle("Адрес Anime 365")
-    #if !os(macOS)
+    #if os(iOS)
       .navigationBarTitleDisplayMode(.inline)
     #endif
     .toolbar {

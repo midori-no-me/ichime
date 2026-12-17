@@ -20,7 +20,7 @@ struct LocalizationSettingsView: View {
       }
     }
     .navigationTitle("Язык")  // swift-format-ignore: RemoveLine
-    #if !os(macOS)
+    #if os(iOS)
       .navigationBarTitleDisplayMode(.inline)
     #endif
   }

@@ -11,9 +11,6 @@ inputs:
   configuration:
     description: Xcode build configuration.
     default: Release
-  sdk:
-    description: SDK to build against.
-    default: appletvos
   destination:
     description: xcodebuild destination.
     default: generic/platform=tvOS
@@ -32,7 +29,6 @@ runs:
         -workspace "${{ inputs.workspace }}"
         -scheme "${{ inputs.scheme }}"
         -configuration "${{ inputs.configuration }}"
-        -sdk "${{ inputs.sdk }}"
         -destination "${{ inputs.destination }}"
         -derivedDataPath "${{ inputs.derived-data-path }}"
         CODE_SIGNING_ALLOWED=NO
