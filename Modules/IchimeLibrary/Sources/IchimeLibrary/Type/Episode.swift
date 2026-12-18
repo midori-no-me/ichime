@@ -12,7 +12,7 @@ public struct Episode: Identifiable, Hashable, Sendable {
 
   // MARK: Static Functions
 
-  public static func == (lhs: Episode, rhs: Episode) -> Bool {
+  public static func == (lhs: Self, rhs: Self) -> Bool {
     lhs.id == rhs.id
   }
 

@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct VideoCardHStack<InputData: Hashable & Equatable, Content: View>: View {
+  // MARK: SwiftUI Properties
+
   #if !os(tvOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) var verticalSizeClass
@@ -15,25 +17,27 @@ struct VideoCardHStack<InputData: Hashable & Equatable, Content: View>: View {
 
   private let spacing: CGFloat = 12
 
+  // MARK: Computed Properties
+
   private var itemsCount: Int {
     #if os(tvOS)
       return 6
     #else
-      if horizontalSizeClass == .regular {
-        if verticalSizeClass == .compact {
+      if self.horizontalSizeClass == .regular {
+        if self.verticalSizeClass == .compact {
           return 3
         }
 
-        if verticalSizeClass == .regular {
+        if self.verticalSizeClass == .regular {
           return 6
         }
       }
-      else if horizontalSizeClass == .compact {
-        if verticalSizeClass == .compact {
+      else if self.horizontalSizeClass == .compact {
+        if self.verticalSizeClass == .compact {
           return 3
         }
 
-        if verticalSizeClass == .regular {
+        if self.verticalSizeClass == .regular {
           return 2
         }
       }
@@ -74,6 +78,8 @@ struct VideoCardHStack<InputData: Hashable & Equatable, Content: View>: View {
         }
     }
   }
+
+  // MARK: Content Methods
 
   private func sizedCard(_ card: some View) -> some View {
     card.containerRelativeFrame(.horizontal, count: self.itemsCount, span: 1, spacing: self.spacing)

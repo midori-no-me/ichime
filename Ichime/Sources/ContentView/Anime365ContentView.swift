@@ -7,12 +7,20 @@ import IchimeShowDetails
 import SwiftUI
 
 struct Anime365ContentView: View {
+  // MARK: Nested Types
+
   enum Tabs: String {
     case home
     case calendar
     case myLists
     case search
   }
+
+  // MARK: SwiftUI Properties
+
+  @AppStorage("lastSelectedTabAnime365") private var selectedTab: Tabs = .home
+
+  // MARK: Properties
 
   let anime365BaseURLRepository: Anime365BaseURLRepository
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
@@ -22,10 +30,6 @@ struct Anime365ContentView: View {
   let currentlyWatchingService: CurrentlyWatchingService
   let showDetailsService: ShowDetailsService
   let catalogService: CatalogService
-
-  // MARK: SwiftUI Properties
-
-  @AppStorage("lastSelectedTabAnime365") private var selectedTab: Tabs = .home
 
   @Binding var selectedWebsite: Website
 
@@ -47,9 +51,9 @@ struct Anime365ContentView: View {
         )
       } label: {
         Label(Website.anime365.title, systemImage: "house")
-        #if os(tvOS)
-          .labelStyle(.titleOnly)
-        #endif
+          #if os(tvOS)
+            .labelStyle(.titleOnly)
+          #endif
       }
 
       Tab(value: .calendar) {
@@ -58,9 +62,9 @@ struct Anime365ContentView: View {
         }
       } label: {
         Label("Календарь", systemImage: "calendar")
-        #if os(tvOS)
-          .labelStyle(.titleOnly)
-        #endif
+          #if os(tvOS)
+            .labelStyle(.titleOnly)
+          #endif
       }
 
       Tab(value: .myLists) {
@@ -69,9 +73,9 @@ struct Anime365ContentView: View {
         }
       } label: {
         Label("Мой список", systemImage: "rectangle.stack")
-        #if os(tvOS)
-          .labelStyle(.titleOnly)
-        #endif
+          #if os(tvOS)
+            .labelStyle(.titleOnly)
+          #endif
       }
 
       Tab(value: .search, role: .search) {
@@ -80,9 +84,9 @@ struct Anime365ContentView: View {
         }
       } label: {
         Label("Поиск", systemImage: "magnifyingglass")
-        #if os(tvOS)
-          .labelStyle(.iconOnly)
-        #endif
+          #if os(tvOS)
+            .labelStyle(.iconOnly)
+          #endif
       }
     }
   }

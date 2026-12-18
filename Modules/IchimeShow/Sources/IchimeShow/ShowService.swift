@@ -40,6 +40,8 @@ public struct ShowService {
   public enum LookupError: LocalizedError {
     case notFound
 
+    // MARK: Computed Properties
+
     public var errorDescription: String? {
       switch self {
       case .notFound: String(localized: "Тайтл не найден.")
@@ -74,6 +76,13 @@ public struct ShowService {
 
   public init() {}
 
+  // MARK: Static Functions
+
+  private static func requestedFields(_ fields: Set<Field>?) -> String? {
+    guard let fields, !fields.isEmpty else { return nil }
+    return Field.allCases.filter(fields.contains).map(\.rawValue).joined(separator: ",")
+  }
+
   // MARK: Functions
 
   public func get(id: Int, baseURL: URL, fields: Set<Field>? = nil) async throws -> Show {
@@ -89,7 +98,8 @@ public struct ShowService {
       case .GetSeriesResponseBody(let body):
         return Show(body.data)
       case .ErrorResponseBody(let body):
-        throw body.error.code == 404 ? LookupError.notFound : UnexpectedAPIErrorCode(code: body.error.code, message: body.error.message)
+        throw body.error.code == 404
+          ? LookupError.notFound : UnexpectedAPIErrorCode(code: body.error.code, message: body.error.message)
       }
     case .undocumented(let statusCode, _):
       throw UnexpectedStatusCode(code: statusCode)
@@ -184,10 +194,5 @@ public struct ShowService {
 
     let nextOffset = order == .popularity && ids.count == limit ? offset + limit : nil
     return Page(shows: ids.compactMap { showsByID.removeValue(forKey: $0) }, nextOffset: nextOffset)
-  }
-
-  private static func requestedFields(_ fields: Set<Field>?) -> String? {
-    guard let fields, !fields.isEmpty else { return nil }
-    return Field.allCases.filter(fields.contains).map(\.rawValue).joined(separator: ",")
   }
 }

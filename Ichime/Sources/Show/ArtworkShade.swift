@@ -20,7 +20,11 @@ extension View {
 }
 
 struct ArtworkShadeStartPreference: PreferenceKey {
+  // MARK: Static Computed Properties
+
   static var defaultValue: Anchor<CGPoint>? { nil }
+
+  // MARK: Static Functions
 
   static func reduce(value: inout Anchor<CGPoint>?, nextValue: () -> Anchor<CGPoint>?) {
     value = value ?? nextValue()
@@ -28,8 +32,12 @@ struct ArtworkShadeStartPreference: PreferenceKey {
 }
 
 struct ArtworkShade: View {
+  // MARK: Properties
+
   let fadeEnd: CGFloat
   let height: CGFloat
+
+  // MARK: Content Properties
 
   var body: some View {
     let shade = Color.black.opacity(0.6)

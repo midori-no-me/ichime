@@ -4,7 +4,11 @@ import OrderedCollections
 import SwiftUI
 
 struct Anime365BaseURLSettingNavigationLink: View {
+  // MARK: Properties
+
   let anime365BaseURLRepository: Anime365BaseURLRepository
+
+  // MARK: Content Properties
 
   var body: some View {
     NavigationLink {

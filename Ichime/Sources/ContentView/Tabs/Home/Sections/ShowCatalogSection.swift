@@ -80,9 +80,9 @@ struct ShowCatalogSection: View {
           }
         }
         .scrollIndicators(.hidden)
-#if os(tvOS)
-        .scrollClipDisabled()
-#endif
+        #if os(tvOS)
+          .scrollClipDisabled()
+        #endif
         .overlay {
           switch self.state {
           case .loaded(let shows, _) where shows.isEmpty:

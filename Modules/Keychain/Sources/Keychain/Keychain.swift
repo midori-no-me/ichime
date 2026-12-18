@@ -12,8 +12,18 @@ public struct Keychain: Sendable {
 
   private let service: String
 
+  // MARK: Lifecycle
+
   public init(service: String) {
     self.service = service
+  }
+
+  // MARK: Static Functions
+
+  private static func check(_ status: OSStatus) throws(Failure) {
+    guard status == errSecSuccess else {
+      throw Failure(status: status)
+    }
   }
 
   // MARK: Functions
@@ -66,11 +76,5 @@ public struct Keychain: Sendable {
       kSecAttrAccount as String: account,
       kSecUseDataProtectionKeychain as String: true,
     ]
-  }
-
-  private static func check(_ status: OSStatus) throws(Failure) {
-    guard status == errSecSuccess else {
-      throw Failure(status: status)
-    }
   }
 }

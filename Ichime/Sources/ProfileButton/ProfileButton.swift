@@ -1,10 +1,11 @@
 import IchimeAuthSession
 import IchimeCore
 import IchimeSettings
+import SwiftUI
+
 #if os(tvOS)
   import UIKit
 #endif
-import SwiftUI
 
 struct ProfileButton: View {
   // MARK: Nested Types
@@ -108,22 +109,14 @@ struct ProfileButton: View {
   }
 
   private struct ProfileTabBarAccessory: UIViewControllerRepresentable {
-    let button: ProfileButton
-
-    func makeUIViewController(context: Context) -> Controller {
-      Controller(button: StyledButton(button: self.button))
-    }
-
-    func updateUIViewController(_ controller: Controller, context: Context) {
-      controller.host.rootView = StyledButton(button: self.button)
-    }
-
-    static func dismantleUIViewController(_ controller: Controller, coordinator: ()) {
-      controller.removeButton()
-    }
+    // MARK: Nested Types
 
     struct StyledButton: View {
+      // MARK: Properties
+
       let button: ProfileButton
+
+      // MARK: Content Properties
 
       var body: some View {
         self.button
@@ -134,7 +127,11 @@ struct ProfileButton: View {
     }
 
     final class Controller: UIViewController {
+      // MARK: Properties
+
       let host: UIHostingController<ProfileTabBarAccessory.StyledButton>
+
+      // MARK: Lifecycle
 
       init(button: ProfileTabBarAccessory.StyledButton) {
         self.host = UIHostingController(rootView: button)
@@ -146,6 +143,8 @@ struct ProfileButton: View {
       required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
       }
+
+      // MARK: Overridden Functions
 
       override func viewIsAppearing(_ animated: Bool) {
         super.viewIsAppearing(animated)
@@ -170,12 +169,34 @@ struct ProfileButton: View {
         self.removeButton()
       }
 
+      // MARK: Functions
+
       func removeButton() {
         guard self.host.parent != nil else { return }
         self.host.willMove(toParent: nil)
         self.host.view.removeFromSuperview()
         self.host.removeFromParent()
       }
+    }
+
+    // MARK: Properties
+
+    let button: ProfileButton
+
+    // MARK: Static Functions
+
+    static func dismantleUIViewController(_ controller: Controller, coordinator: ()) {
+      controller.removeButton()
+    }
+
+    // MARK: Functions
+
+    func makeUIViewController(context: Context) -> Controller {
+      Controller(button: StyledButton(button: self.button))
+    }
+
+    func updateUIViewController(_ controller: Controller, context: Context) {
+      controller.host.rootView = StyledButton(button: self.button)
     }
   }
 #endif

@@ -72,7 +72,8 @@ public struct ShikimoriClient: Sendable {
   // MARK: Lifecycle
 
   public init(baseURL: URL, session: URLSession = .shared) {
-    self.endpoint = baseURL
+    self.endpoint =
+      baseURL
       .appendingPathComponent("api", isDirectory: true)
       .appendingPathComponent("graphql", isDirectory: false)
     self.session = session

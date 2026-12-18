@@ -2,10 +2,18 @@ import SwiftUI
 
 /// A two-column row that places its content on opposite sides of an active vertical fold.
 struct FoldAwareHStack<Leading: View, Trailing: View>: View {
+  // MARK: Nested Types
+
   private struct ColumnLayout: Equatable {
     let trailingWidth: CGFloat
     let spacing: CGFloat
   }
+
+  // MARK: SwiftUI Properties
+
+  @State private var layout: ColumnLayout?
+
+  // MARK: Properties
 
   private let alignment: VerticalAlignment
   private let spacing: CGFloat
@@ -13,7 +21,7 @@ struct FoldAwareHStack<Leading: View, Trailing: View>: View {
   private let leading: Leading
   private let trailing: Trailing
 
-  @State private var layout: ColumnLayout?
+  // MARK: Lifecycle
 
   /// `flatTrailingWidth` receives the full row width and defaults to an even split.
   init(
@@ -29,6 +37,8 @@ struct FoldAwareHStack<Leading: View, Trailing: View>: View {
     self.leading = leading()
     self.trailing = trailing()
   }
+
+  // MARK: Content Properties
 
   var body: some View {
     HStack(alignment: self.alignment, spacing: self.layout?.spacing ?? self.spacing) {
@@ -47,6 +57,8 @@ struct FoldAwareHStack<Leading: View, Trailing: View>: View {
       }
     }
   }
+
+  // MARK: Functions
 
   private func columnLayout(in geometry: GeometryProxy) -> ColumnLayout {
     let width = geometry.size.width

@@ -14,8 +14,12 @@ public struct CatalogService {
   }
 
   public struct Page: Sendable {
+    // MARK: Properties
+
     public let shows: [ShowPreview]
     public let nextOffset: Int?
+
+    // MARK: Lifecycle
 
     fileprivate init(_ page: ShowService.Page) {
       self.shows = page.shows.compactMap(ShowPreview.init(show:))

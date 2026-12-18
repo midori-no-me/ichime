@@ -34,12 +34,6 @@ struct ShowDetailView: View {
 
   // MARK: SwiftUI Properties
 
-  #if os(tvOS)
-    private let horizontalSizeClass: UserInterfaceSizeClass = .regular
-  #else
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-  #endif
-
   @State private var state: LoadState = .loading
   @State private var isLoading = false
 
@@ -53,9 +47,15 @@ struct ShowDetailView: View {
   let preferredTitleLanguage: PreferredTitleLanguage
 
   #if os(tvOS)
-  private let spacing: CGFloat = 32
+    private let horizontalSizeClass: UserInterfaceSizeClass = .regular
   #else
-  private let spacing: CGFloat = 24
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+  #endif
+
+  #if os(tvOS)
+    private let spacing: CGFloat = 32
+  #else
+    private let spacing: CGFloat = 24
   #endif
 
   // MARK: Computed Properties
@@ -110,7 +110,6 @@ struct ShowDetailView: View {
       .toolbar {
         ToolbarItemGroup {
           Button("Добавить в список", systemImage: "rectangle.stack.badge.plus.fill") {
-
           }
 
           ShareLink(item: seriesWebsiteURL(baseURL: self.baseURL, showID: self.showID))
@@ -161,7 +160,7 @@ struct ShowDetailView: View {
     }
   }
 
-  // MARK: Functions
+  // MARK: Content Methods
 
   private func wideHeader(for show: ShowDetails, maximumHeight: CGFloat) -> some View {
     let aspectRatio: CGFloat = 0.7123
@@ -261,56 +260,6 @@ struct ShowDetailView: View {
       .frame(maxWidth: .infinity, alignment: .leading)
   }
 
-  private func facts(for show: ShowDetails) -> [Fact] {
-    var facts: [Fact] = []
-
-    if let score = show.myAnimeListScore {
-      facts.append(.score(score))
-    }
-
-    if let rating = show.rating {
-      facts.append(.rating(rating))
-    }
-
-    if let airingSeason = show.airingSeason {
-      facts.append(.airingSeason(airingSeason))
-    } else if let year = show.year {
-      facts.append(.year(year))
-    }
-
-    if let kind = show.kind {
-      facts.append(.kind(kind))
-    }
-
-    if let episodesTotal = show.episodesTotal {
-      facts.append(.episodeCount(episodesTotal))
-    }
-
-    if let studio = show.studios.first {
-      facts.append(.studio(name: studio.name, additionalCount: show.studios.count - 1))
-    }
-
-    return facts
-  }
-
-  private func ongoingFacts(for show: ShowDetails) -> [OngoingFact] {
-    var facts: [OngoingFact] = []
-
-    if show.isAiring {
-      facts.append(.ongoing)
-    }
-
-    if let episodesReleased = show.episodesReleased {
-      facts.append(.minimumEpisodeCount(episodesReleased))
-    }
-
-    if let nextEpisodeAt = show.nextEpisodeAt {
-      facts.append(.nextEpisodeAt(nextEpisodeAt))
-    }
-
-    return facts
-  }
-
   private func factChipsView(facts: [Fact]) -> some View {
     ScrollView(.horizontal) {
       HStack(alignment: .center) {
@@ -397,9 +346,9 @@ struct ShowDetailView: View {
       .font(.caption2)
       .padding(.horizontal, 8)
       .padding(.vertical, 4)
-//      .background(.thinMaterial)
+      //      .background(.thinMaterial)
       .glassEffect()
-//      .clipShape(.rect(cornerRadius: 6))
+    //      .clipShape(.rect(cornerRadius: 6))
   }
 
   private func episodeList(_ episodes: [Show.Episode]) -> some View {
@@ -419,6 +368,59 @@ struct ShowDetailView: View {
       }
       .scrollIndicators(.hidden)
     }
+  }
+
+  // MARK: Functions
+
+  private func facts(for show: ShowDetails) -> [Fact] {
+    var facts: [Fact] = []
+
+    if let score = show.myAnimeListScore {
+      facts.append(.score(score))
+    }
+
+    if let rating = show.rating {
+      facts.append(.rating(rating))
+    }
+
+    if let airingSeason = show.airingSeason {
+      facts.append(.airingSeason(airingSeason))
+    }
+    else if let year = show.year {
+      facts.append(.year(year))
+    }
+
+    if let kind = show.kind {
+      facts.append(.kind(kind))
+    }
+
+    if let episodesTotal = show.episodesTotal {
+      facts.append(.episodeCount(episodesTotal))
+    }
+
+    if let studio = show.studios.first {
+      facts.append(.studio(name: studio.name, additionalCount: show.studios.count - 1))
+    }
+
+    return facts
+  }
+
+  private func ongoingFacts(for show: ShowDetails) -> [OngoingFact] {
+    var facts: [OngoingFact] = []
+
+    if show.isAiring {
+      facts.append(.ongoing)
+    }
+
+    if let episodesReleased = show.episodesReleased {
+      facts.append(.minimumEpisodeCount(episodesReleased))
+    }
+
+    if let nextEpisodeAt = show.nextEpisodeAt {
+      facts.append(.nextEpisodeAt(nextEpisodeAt))
+    }
+
+    return facts
   }
 
   private func load() async {

@@ -6,10 +6,18 @@ import IchimeShowDetails
 import SwiftUI
 
 struct Hentai365ContentView: View {
+  // MARK: Nested Types
+
   enum Tabs: String {
     case home
     case search
   }
+
+  // MARK: SwiftUI Properties
+
+  @AppStorage("lastSelectedTabHentai365") private var selectedTab: Tabs = .home
+
+  // MARK: Properties
 
   let anime365BaseURLRepository: Anime365BaseURLRepository
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
@@ -18,10 +26,6 @@ struct Hentai365ContentView: View {
   let authSession: AuthSession
   let showDetailsService: ShowDetailsService
   let catalogService: CatalogService
-
-  // MARK: SwiftUI Properties
-
-  @AppStorage("lastSelectedTabHentai365") private var selectedTab: Tabs = .home
 
   @Binding var selectedWebsite: Website
 
@@ -42,9 +46,9 @@ struct Hentai365ContentView: View {
         )
       } label: {
         Label(Website.hentai365.title, systemImage: "house")
-        #if os(tvOS)
-          .labelStyle(.titleOnly)
-        #endif
+          #if os(tvOS)
+            .labelStyle(.titleOnly)
+          #endif
       }
 
       Tab(value: .search, role: .search) {
@@ -53,9 +57,9 @@ struct Hentai365ContentView: View {
         }
       } label: {
         Label("Поиск", systemImage: "magnifyingglass")
-        #if os(tvOS)
-          .labelStyle(.iconOnly)
-        #endif
+          #if os(tvOS)
+            .labelStyle(.iconOnly)
+          #endif
       }
     }
   }

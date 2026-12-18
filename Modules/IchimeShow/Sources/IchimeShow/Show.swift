@@ -60,14 +60,15 @@ public struct Show: Sendable {
     self.isAiring = item.isAiring.map { $0 == ._1 }
     self.links = item.links?.map { Link(title: $0.title, url: $0.url) } ?? []
     self.genres = item.genres?.map(\.title) ?? []
-    self.episodes = item.episodes?.map { episode in
-      Episode(
-        id: episode.id,
-        number: episode.episodeInt,
-        label: episode.episodeFull,
-        uploadedAt: ApiDateDecoder.decode(episode.firstUploadedDateTime),
-        type: episode.episodeType,
-      )
-    } ?? []
+    self.episodes =
+      item.episodes?.map { episode in
+        Episode(
+          id: episode.id,
+          number: episode.episodeInt,
+          label: episode.episodeFull,
+          uploadedAt: ApiDateDecoder.decode(episode.firstUploadedDateTime),
+          type: episode.episodeType,
+        )
+      } ?? []
   }
 }

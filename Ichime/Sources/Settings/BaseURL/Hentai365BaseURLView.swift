@@ -2,19 +2,27 @@ import IchimeSettings
 import SwiftUI
 
 struct Hentai365BaseURLView: View {
+  // MARK: SwiftUI Properties
+
   @Environment(\.dismiss) private var dismiss
   @State private var baseURLText: String
+
+  // MARK: Properties
 
   let repository: Hentai365BaseURLRepository
 
   private let knownMirrors: [String] = [
-    "https://hentai365.org",
+    "https://hentai365.org"
   ]
+
+  // MARK: Lifecycle
 
   init(repository: Hentai365BaseURLRepository) {
     self.repository = repository
     self._baseURLText = State(initialValue: repository.baseURL.absoluteString)
   }
+
+  // MARK: Content Properties
 
   var body: some View {
     let parsing = Result { try BaseURL.parse(self.baseURLText) }

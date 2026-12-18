@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
+  // MARK: SwiftUI Properties
+
   #if !os(tvOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) var verticalSizeClass
@@ -14,30 +16,32 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
   @ViewBuilder let renderCard: (InputData) -> Content
 
   #if os(tvOS)
-  private let spacing: CGFloat = 64
+    private let spacing: CGFloat = 64
   #else
-  private let spacing: CGFloat = 12
+    private let spacing: CGFloat = 12
   #endif
+
+  // MARK: Computed Properties
 
   private var itemsCount: Int {
     #if os(tvOS)
       return 5
     #else
-      if horizontalSizeClass == .regular {
-        if verticalSizeClass == .compact {
+      if self.horizontalSizeClass == .regular {
+        if self.verticalSizeClass == .compact {
           return 4
         }
 
-        if verticalSizeClass == .regular {
+        if self.verticalSizeClass == .regular {
           return 7
         }
       }
-      else if horizontalSizeClass == .compact {
-        if verticalSizeClass == .compact {
+      else if self.horizontalSizeClass == .compact {
+        if self.verticalSizeClass == .compact {
           return 4
         }
 
-        if verticalSizeClass == .regular {
+        if self.verticalSizeClass == .regular {
           return 3
         }
       }
@@ -84,6 +88,8 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
     }
   }
 
+  // MARK: Content Methods
+
   private func sizedCard(_ card: some View) -> some View {
     card.containerRelativeFrame(.horizontal, count: self.itemsCount, span: 1, spacing: self.spacing)
   }
@@ -121,7 +127,8 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
     ScrollView(.vertical) {
       ScrollView(.horizontal) {
         ShowCardHStack(cards: Array(cards.indices), loadMore: nil) { index in
-          Button {} label: {
+          Button {
+          } label: {
             cards[index]
           }
         }

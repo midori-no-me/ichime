@@ -2,7 +2,11 @@ import IchimeSettings
 import SwiftUI
 
 struct LocalizationSettingsView: View {
+  // MARK: Properties
+
   let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
+
+  // MARK: Content Properties
 
   var body: some View {
     Form {
@@ -12,7 +16,7 @@ struct LocalizationSettingsView: View {
       Section {
         Button("Открыть настройки") {
           if let url = URL(string: UIApplication.openSettingsURLString) {
-              UIApplication.shared.open(url)
+            UIApplication.shared.open(url)
           }
         }
       } footer: {

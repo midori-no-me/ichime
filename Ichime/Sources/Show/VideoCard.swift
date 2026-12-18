@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct VideoCard<Label: View>: View {
+  // MARK: Properties
+
   let imageURL: URL?
   let topChips: [String]
   let bottomChips: [String]
@@ -12,6 +14,8 @@ struct VideoCard<Label: View>: View {
   private let chipSpacing: CGFloat = 4
   private let textInsideChipPadding: CGFloat = 4
   private var imageAspectRatio: CGFloat = 16 / 9
+
+  // MARK: Content Properties
 
   var body: some View {
     VStack {
@@ -35,7 +39,8 @@ struct VideoCard<Label: View>: View {
             }
             else if self.imageURL != nil {
               ProgressView()
-            } else {
+            }
+            else {
               EmptyView()
             }
           }
@@ -82,6 +87,8 @@ struct VideoCard<Label: View>: View {
     .accessibilityHidden(self.isPlaceholder)
   }
 
+  // MARK: Content Methods
+
   private func chipView(text: String) -> some View {
     Text(text)
       .font(.caption2)
@@ -115,7 +122,11 @@ extension VideoCard where Label == Text {
   }
 
   private struct Placeholder: View {
+    // MARK: SwiftUI Properties
+
     @State private var labelLength = Int.random(in: 8...36)
+
+    // MARK: Content Properties
 
     var body: some View {
       VideoCard(

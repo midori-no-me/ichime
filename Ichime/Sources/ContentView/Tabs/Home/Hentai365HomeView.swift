@@ -22,10 +22,23 @@ struct Hentai365HomeView: View {
   let catalogService: CatalogService
 
   #if os(tvOS)
-  private let spacing: CGFloat = 32
+    private let spacing: CGFloat = 32
   #else
-  private let spacing: CGFloat = 24
+    private let spacing: CGFloat = 24
   #endif
+
+  // MARK: Computed Properties
+
+  private var profileButton: ProfileButton {
+    ProfileButton(
+      anime365BaseURLRepository: self.anime365BaseURLRepository,
+      hentai365BaseURLRepository: self.hentai365BaseURLRepository,
+      shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
+      preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+      authSession: self.authSession,
+      selectedWebsite: self.$selectedWebsite,
+    )
+  }
 
   // MARK: Content Properties
 
@@ -112,16 +125,5 @@ struct Hentai365HomeView: View {
         AnalyticsAppDelegate.reportScreenView(.home, website: .hentai365)
       }
     }
-  }
-
-  private var profileButton: ProfileButton {
-    ProfileButton(
-      anime365BaseURLRepository: self.anime365BaseURLRepository,
-      hentai365BaseURLRepository: self.hentai365BaseURLRepository,
-      shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
-      preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
-      authSession: self.authSession,
-      selectedWebsite: self.$selectedWebsite,
-    )
   }
 }

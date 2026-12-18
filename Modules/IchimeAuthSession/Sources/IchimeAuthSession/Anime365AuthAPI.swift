@@ -48,7 +48,8 @@ enum GetCurrentUserError: LocalizedError {
 
   var failureReason: String? {
     switch self {
-    case .identifiedAsGuest: String(localized: "Несмотря на успешную аутентификацию, сайт идентифицирует пользователя как гостя.")
+    case .identifiedAsGuest:
+      String(localized: "Несмотря на успешную аутентификацию, сайт идентифицирует пользователя как гостя.")
     case .unexpectedSiteError(let code, let message): String(localized: "Ошибка API \(code): \(message)")
     case .unexpectedSiteStatusCode(let statusCode): String(localized: "Статус-код \(statusCode).")
     case .unexpected(let underlyingError): underlyingError?.localizedDescription

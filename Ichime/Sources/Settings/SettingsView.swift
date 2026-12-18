@@ -4,12 +4,18 @@ import OrderedCollections
 import SwiftUI
 
 struct SettingsView: View {
+  // MARK: SwiftUI Properties
+
   @Environment(\.dismiss) private var dismiss
+
+  // MARK: Properties
 
   let anime365BaseURLRepository: Anime365BaseURLRepository
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
   let shikimoriBaseURLRepository: ShikimoriBaseURLRepository
   let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
+
+  // MARK: Computed Properties
 
   private var appName: String {
     Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? Bundle.main.object(
@@ -30,6 +36,8 @@ struct SettingsView: View {
       false
     #endif
   }
+
+  // MARK: Content Properties
 
   var body: some View {
     Form {

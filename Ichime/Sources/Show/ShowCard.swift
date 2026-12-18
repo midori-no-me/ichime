@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct ShowCard<Label: View>: View {
+  // MARK: Properties
+
   let imageURL: URL?
   let topChips: [String]
   let bottomChips: [String]
@@ -8,22 +10,26 @@ struct ShowCard<Label: View>: View {
   var isPlaceholder = false
 
   #if os(tvOS)
-  private let metadataChipsPadding: CGFloat = 12
-  private let chipSpacing: CGFloat = 6
-  private let textInsideChipPadding: CGFloat = 6
-  private let cornerRadius: CGFloat = 24 // Not used by this view on tvOS, but used in math. It's the same corder radius as .borderless button applies to an image.
+    private let metadataChipsPadding: CGFloat = 12
+    private let chipSpacing: CGFloat = 6
+    private let textInsideChipPadding: CGFloat = 6
+    private let cornerRadius: CGFloat = 24  // Not used by this view on tvOS, but used in math. It's the same corder radius as .borderless button applies to an image.
   #else
-  private let metadataChipsPadding: CGFloat = 6
-  private let chipSpacing: CGFloat = 4
-  private let textInsideChipPadding: CGFloat = 4
-  private let cornerRadius: CGFloat = 12
+    private let metadataChipsPadding: CGFloat = 6
+    private let chipSpacing: CGFloat = 4
+    private let textInsideChipPadding: CGFloat = 4
+    private let cornerRadius: CGFloat = 12
   #endif
 
   private let imageAspectRatio: CGFloat = 0.7123
 
+  // MARK: Computed Properties
+
   var chipCornerRadius: CGFloat {
     self.cornerRadius - self.metadataChipsPadding
   }
+
+  // MARK: Content Properties
 
   var body: some View {
     #if os(tvOS)
@@ -69,7 +75,8 @@ struct ShowCard<Label: View>: View {
           }
           else if self.imageURL != nil {
             ProgressView()
-          } else {
+          }
+          else {
             EmptyView()
           }
         }
@@ -106,7 +113,7 @@ struct ShowCard<Label: View>: View {
       #else
         .overlay {
           RoundedRectangle(cornerRadius: self.cornerRadius, style: .circular)
-            .strokeBorder(.quinary, lineWidth: 1)
+          .strokeBorder(.quinary, lineWidth: 1)
         }
         .clipShape(.rect(cornerRadius: self.cornerRadius, style: .circular))
       #endif
@@ -117,18 +124,20 @@ struct ShowCard<Label: View>: View {
       .lineLimit(2, reservesSpace: true)
       .multilineTextAlignment(.center)
       .font(.caption)
-    #if !os(tvOS)
-      .fontWeight(.semibold)
-    #endif
+      #if !os(tvOS)
+        .fontWeight(.semibold)
+      #endif
       .redacted(reason: self.isPlaceholder ? .placeholder : [])
   }
+
+  // MARK: Content Methods
 
   private func chipView(text: String) -> some View {
     Text(text)
       .font(.caption2)
       .padding(self.textInsideChipPadding)
       .background(.thinMaterial)
-      .clipShape(.rect(cornerRadius: chipCornerRadius, style: .circular))
+      .clipShape(.rect(cornerRadius: self.chipCornerRadius, style: .circular))
   }
 
   private func metadataView(text: String) -> some View {
@@ -156,7 +165,11 @@ extension ShowCard where Label == Text {
   }
 
   private struct Placeholder: View {
+    // MARK: SwiftUI Properties
+
     @State private var labelLength = Int.random(in: 8...36)
+
+    // MARK: Content Properties
 
     var body: some View {
       ShowCard(
@@ -204,7 +217,8 @@ extension ShowCard where Label == Text {
       ScrollView(.horizontal) {
         ShowCardHStack(cards: Array(cards.indices), loadMore: nil) { index in
           if let card = cards[index] {
-            Button {} label: {
+            Button {
+            } label: {
               card
             }
           }

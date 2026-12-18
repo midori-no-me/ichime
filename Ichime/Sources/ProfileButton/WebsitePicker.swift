@@ -2,6 +2,8 @@ import IchimeCore
 import SwiftUI
 
 struct WebsitePicker: View {
+  // MARK: SwiftUI Properties
+
   @Binding var selectedWebsite: Website
 
   // MARK: Content Properties

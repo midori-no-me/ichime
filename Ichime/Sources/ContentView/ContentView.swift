@@ -1,10 +1,10 @@
-import SwiftUI
 import IchimeAuthSession
 import IchimeCore
 import IchimeLibrary
 import IchimeSettings
 import IchimeShowCatalog
 import IchimeShowDetails
+import SwiftUI
 
 struct ContentView: View {
   // MARK: SwiftUI Properties

@@ -11,11 +11,11 @@ public struct CompactContentUnavailableView<Actions: View>: View {
   private let actions: Actions
 
   #if os(tvOS)
-  private let cornerRadius: CGFloat = 24
-  private let maxWidth: CGFloat = 800
+    private let cornerRadius: CGFloat = 24
+    private let maxWidth: CGFloat = 800
   #else
-  private let cornerRadius: CGFloat = 12
-  private let maxWidth: CGFloat = 400
+    private let cornerRadius: CGFloat = 12
+    private let maxWidth: CGFloat = 400
   #endif
 
   // MARK: Lifecycle

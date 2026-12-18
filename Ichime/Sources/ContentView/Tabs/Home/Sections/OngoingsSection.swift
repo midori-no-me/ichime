@@ -1,8 +1,8 @@
+import IchimeCore
 import IchimeSettings
 import IchimeShow
 import IchimeShowCatalog
 import IchimeShowDetails
-import IchimeCore
 import OrderedCollections
 import SwiftUI
 

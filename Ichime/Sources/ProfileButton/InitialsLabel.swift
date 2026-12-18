@@ -3,10 +3,24 @@ import SwiftUI
 import UIKit
 
 struct InitialsLabel: View {
+  // MARK: SwiftUI Properties
+
   @Environment(\.displayScale) private var displayScale
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
+  // MARK: Properties
+
   let name: String
+
+  // MARK: Computed Properties
+
+  var body: Label<Text, Image> {
+    Label {
+      Text(verbatim: self.name)
+    } icon: {
+      self.icon
+    }
+  }
 
   private var iconSide: CGFloat {
     let traits = UITraitCollection(
@@ -41,13 +55,5 @@ struct InitialsLabel: View {
     let square = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format)
       .image { _ in image.draw(in: bounds) }
     return Image(uiImage: square.withRenderingMode(.alwaysTemplate))
-  }
-
-  var body: Label<Text, Image> {
-    Label {
-      Text(verbatim: self.name)
-    } icon: {
-      self.icon
-    }
   }
 }

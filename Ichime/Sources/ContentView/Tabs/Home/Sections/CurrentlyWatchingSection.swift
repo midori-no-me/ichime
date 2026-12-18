@@ -74,7 +74,11 @@ struct CurrentlyWatchingSection: View {
         .overlay {
           switch self.state {
           case .loaded(let shows, _) where shows.isEmpty:
-            CompactContentUnavailableView("Пусто", systemImage: "rectangle.portrait.on.rectangle.portrait.angled", description: Text("Похоже, вы всё посмотрели."))
+            CompactContentUnavailableView(
+              "Пусто",
+              systemImage: "rectangle.portrait.on.rectangle.portrait.angled",
+              description: Text("Похоже, вы всё посмотрели.")
+            )
           case .failed(let error):
             CompactContentUnavailableView(error) {
               Button("Обновить") {

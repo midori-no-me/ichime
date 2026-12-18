@@ -8,7 +8,7 @@ let package = Package(
     .library(name: "IchimeCore", targets: ["IchimeCore"])
   ],
   dependencies: [
-    .package(path: "../IchimeSettings"),
+    .package(path: "../IchimeSettings")
   ],
   targets: [
     .target(

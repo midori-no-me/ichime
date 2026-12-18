@@ -4,7 +4,11 @@ import OrderedCollections
 import SwiftUI
 
 struct Hentai365BaseURLSettingNavigationLink: View {
+  // MARK: Properties
+
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
+
+  // MARK: Content Properties
 
   var body: some View {
     NavigationLink {

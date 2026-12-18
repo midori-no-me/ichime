@@ -1,34 +1,38 @@
 import SwiftUI
 
 struct SectionHeader: View {
+  // MARK: Properties
+
   let title: LocalizedStringKey
 
-#if !os(tvOS)
-  var showsChevron = false
-#endif
+  #if !os(tvOS)
+    var showsChevron = false
+  #endif
+
+  // MARK: Content Properties
 
   var body: some View {
-#if os(tvOS)
-    Text(self.title)
-      .font(.headline)
-      .fontWeight(.bold)
-      .foregroundStyle(.secondary)
-      .accessibilityLabel(title)
-      .accessibilityAddTraits(.isHeader)
-#else
-    let chevron = Text(Image(systemName: "chevron.forward"))
-      .font(.subheadline.weight(.semibold))
-      .foregroundStyle(.secondary)
+    #if os(tvOS)
+      Text(self.title)
+        .font(.headline)
+        .fontWeight(.bold)
+        .foregroundStyle(.secondary)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(.isHeader)
+    #else
+      let chevron = Text(Image(systemName: "chevron.forward"))
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(.secondary)
 
-    let title = Text(self.title)
-    let label = self.showsChevron ? Text("\(title)\u{00A0}\(chevron)") : title
+      let title = Text(self.title)
+      let label = self.showsChevron ? Text("\(title)\u{00A0}\(chevron)") : title
 
-    label
-      .font(.title3.weight(.semibold))
-      .multilineTextAlignment(.leading)
-      .accessibilityLabel(title)
-      .accessibilityAddTraits(.isHeader)
-#endif
+      label
+        .font(.title3.weight(.semibold))
+        .multilineTextAlignment(.leading)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(.isHeader)
+    #endif
   }
 }
 

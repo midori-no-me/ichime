@@ -2,7 +2,11 @@ import IchimeSettings
 import SwiftUI
 
 struct PreferredTitleLanguagePicker: View {
+  // MARK: Properties
+
   let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
+
+  // MARK: Content Properties
 
   var body: some View {
     Picker(

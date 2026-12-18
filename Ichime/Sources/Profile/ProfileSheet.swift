@@ -15,7 +15,7 @@ struct ProfileSheet: View {
   let authSession: AuthSession
   let website: Website
 
-  // MARK: Content Properties
+  // MARK: Computed Properties
 
   private var navigationTitle: Text {
     if let name = authSession.currentUser?.name {
@@ -25,13 +25,7 @@ struct ProfileSheet: View {
     return .init("Профиль")
   }
 
-  private func premiumDescription(currentUser: CurrentUser) -> String {
-    if currentUser.isPremium, let premiumUntil = currentUser.premiumUntil {
-      .init(localized: "до \(premiumUntil.formatted())")
-    } else {
-      .init(localized: "не активен")
-    }
-  }
+  // MARK: Content Properties
 
   var body: some View {
     ZStack {
@@ -43,7 +37,7 @@ struct ProfileSheet: View {
 
               Spacer()
 
-              Text(verbatim: premiumDescription(currentUser: currentUser))
+              Text(verbatim: self.premiumDescription(currentUser: currentUser))
                 .foregroundStyle(.secondary)
             }
           }
@@ -57,7 +51,12 @@ struct ProfileSheet: View {
           }
         }
         .refreshable {
-          try? await self.authSession.refresh(baseURL: self.website.baseURL(anime365: self.anime365BaseURLRepository, hentai365: self.hentai365BaseURLRepository))
+          try? await self.authSession.refresh(
+            baseURL: self.website.baseURL(
+              anime365: self.anime365BaseURLRepository,
+              hentai365: self.hentai365BaseURLRepository
+            )
+          )
         }
       }
     }
@@ -72,6 +71,17 @@ struct ProfileSheet: View {
           self.dismiss()
         }
       }
+    }
+  }
+
+  // MARK: Functions
+
+  private func premiumDescription(currentUser: CurrentUser) -> String {
+    if currentUser.isPremium, let premiumUntil = currentUser.premiumUntil {
+      .init(localized: "до \(premiumUntil.formatted())")
+    }
+    else {
+      .init(localized: "не активен")
     }
   }
 }
