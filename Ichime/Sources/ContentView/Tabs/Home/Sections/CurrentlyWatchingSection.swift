@@ -32,8 +32,6 @@ struct CurrentlyWatchingSection: View {
           label: ShowTitleView(title: episode.showTitle),
         )
       }
-    } headerDestination: {
-      Text("Здесь будет список серий к просмотру")
     }
     .id(self.websiteBaseURLs.anime365)
   }

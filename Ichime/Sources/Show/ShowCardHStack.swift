@@ -1,13 +1,6 @@
 import SwiftUI
 
 struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
-  // MARK: SwiftUI Properties
-
-  #if !os(tvOS)
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @Environment(\.verticalSizeClass) var verticalSizeClass
-  #endif
-
   // MARK: Properties
 
   let cards: [InputData]
@@ -15,58 +8,25 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
   var showsPlaceholders = false
   @ViewBuilder let renderCard: (InputData) -> Content
 
-  #if os(tvOS)
-    private let spacing: CGFloat = 64
-  #else
-    private let spacing: CGFloat = 12
-  #endif
-
-  // MARK: Computed Properties
-
-  private var itemsCount: Int {
-    #if os(tvOS)
-      return 5
-    #else
-      if self.horizontalSizeClass == .regular {
-        if self.verticalSizeClass == .compact {
-          return 4
-        }
-
-        if self.verticalSizeClass == .regular {
-          return 7
-        }
-      }
-      else if self.horizontalSizeClass == .compact {
-        if self.verticalSizeClass == .compact {
-          return 4
-        }
-
-        if self.verticalSizeClass == .regular {
-          return 3
-        }
-      }
-
-      return 2
-    #endif
-  }
+  private var layout = ShowCardLayout()
 
   // MARK: Content Properties
 
   var body: some View {
     if self.showsPlaceholders {
-      HStack(alignment: .top, spacing: self.spacing) {
-        ForEach(0..<self.itemsCount, id: \.self) { _ in
+      HStack(alignment: .top, spacing: self.layout.spacing) {
+        ForEach(0..<self.layout.columnCount, id: \.self) { _ in
           self.sizedCard(ShowCard.placeholder)
         }
       }
     }
     else if self.loadMore == nil {
-      HStack(alignment: .top, spacing: self.spacing) {
+      HStack(alignment: .top, spacing: self.layout.spacing) {
         self.cardViews
       }
     }
     else {
-      LazyHStack(alignment: .top, spacing: self.spacing) {
+      LazyHStack(alignment: .top, spacing: self.layout.spacing) {
         self.cardViews
       }
     }
@@ -91,7 +51,7 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
   // MARK: Content Methods
 
   private func sizedCard(_ card: some View) -> some View {
-    card.containerRelativeFrame(.horizontal, count: self.itemsCount, span: 1, spacing: self.spacing)
+    card.containerRelativeFrame(.horizontal, count: self.layout.columnCount, span: 1, spacing: self.layout.spacing)
   }
 }
 

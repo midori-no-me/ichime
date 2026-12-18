@@ -44,8 +44,6 @@ struct SeasonalSection: View {
         showDetailsService: self.showDetailsService,
         showsSeason: self.website == .hentai365,
       )
-    } headerDestination: {
-      Text("Тут будет сетка из карточек")
     }
     .id(self.period)
     .id(baseURL)

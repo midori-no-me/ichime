@@ -36,8 +36,6 @@ struct OngoingsSection: View {
         showDetailsService: self.showDetailsService,
         showsSeason: show.airingSeason != currentSeason,
       )
-    } headerDestination: {
-      Text("Тут будет сетка из карточек")
     }
     .id(baseURL)
   }

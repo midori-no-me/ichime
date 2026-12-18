@@ -35,8 +35,6 @@ struct UpcomingSeasonSection: View {
         showDetailsService: self.showDetailsService,
         showsSeason: false,
       )
-    } headerDestination: {
-      Text("Тут будет сетка из карточек")
     }
     .id(self.season)
     .id(self.shikimoriBaseURL)

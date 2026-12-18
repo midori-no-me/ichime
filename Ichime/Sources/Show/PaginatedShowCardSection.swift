@@ -1,37 +1,23 @@
-import OrderedCollections
 import SwiftUI
 
-struct PaginatedShowCardSection<Item: Hashable, Cursor, Card: View, HeaderDestination: View>: View {
-  // MARK: Nested Types
-
-  private enum LoadState {
-    case loading
-    case loaded(items: OrderedSet<Item>, nextCursor: Cursor?)
-    case failed(any Error)
-  }
-
+struct PaginatedShowCardSection<Item: Hashable & Sendable, Cursor, Card: View>: View {
   // MARK: SwiftUI Properties
 
-  @State private var state: LoadState = .loading
-  @State private var loadAttempt = 0
-  #if os(tvOS)
-    @State private var isLoadingMore = false
-  #endif
+  @State private var pages = ShowCardPages<Item, Cursor>()
 
   // MARK: Properties
 
   let title: LocalizedStringKey
   let emptyDescription: LocalizedStringKey
   let initialCursor: Cursor
-  let loadPage: @MainActor (Cursor) async throws -> (items: [Item], nextCursor: Cursor?)
+  let loadPage: ShowCardPages<Item, Cursor>.LoadPage
   @ViewBuilder let renderCard: (Item) -> Card
-  @ViewBuilder let headerDestination: () -> HeaderDestination
 
   // MARK: Computed Properties
 
   private var loadMoreAction: (() async -> Void)? {
     #if os(tvOS)
-      return { await self.loadMore() }
+      return { await self.pages.loadMore(using: self.loadPage) }
     #else
       return nil
     #endif
@@ -43,7 +29,7 @@ struct PaginatedShowCardSection<Item: Hashable, Cursor, Card: View, HeaderDestin
     VStack(alignment: .leading) {
       Section(header: self.header) {
         ScrollView(.horizontal) {
-          switch self.state {
+          switch self.pages.state {
           case .loading:
             self.placeholders
           case .loaded(let items, _) where !items.isEmpty:
@@ -57,7 +43,7 @@ struct PaginatedShowCardSection<Item: Hashable, Cursor, Card: View, HeaderDestin
           .scrollClipDisabled()
         #endif
         .overlay {
-          switch self.state {
+          switch self.pages.state {
           case .loaded(let items, _) where items.isEmpty:
             CompactContentUnavailableView(
               "Пусто",
@@ -73,19 +59,26 @@ struct PaginatedShowCardSection<Item: Hashable, Cursor, Card: View, HeaderDestin
         }
       }
     }
-    .task(id: self.loadAttempt) {
-      await self.loadFirstPage()
+    .task {
+      if case .loading = self.pages.state {
+        await self.reload()
+      }
     }
   }
 
   private var header: some View {
-    #if os(tvOS)
-      SectionHeader(self.title)
-    #else
+    #if os(iOS)
       SectionHeader.Link(self.title) {
-        self.headerDestination()
-          .navigationTitle(self.title)
+        PaginatedShowCardGrid(
+          title: self.title,
+          emptyDescription: self.emptyDescription,
+          initialCursor: self.initialCursor,
+          loadPage: self.loadPage,
+          renderCard: self.renderCard,
+        )
       }
+    #else
+      SectionHeader(self.title)
     #endif
   }
 
@@ -98,55 +91,12 @@ struct PaginatedShowCardSection<Item: Hashable, Cursor, Card: View, HeaderDestin
   // MARK: Functions
 
   private func retry() {
-    self.state = .loading
-    self.loadAttempt += 1
-  }
-
-  private func loadFirstPage() async {
-    guard case .loading = self.state else { return }
-
-    do {
-      let page = try await self.loadPage(self.initialCursor)
-      try Task.checkCancellation()
-      withAnimation {
-        self.state = .loaded(items: OrderedSet(page.items), nextCursor: page.nextCursor)
-      }
-    }
-    catch {
-      guard !Task.isCancelled else { return }
-      withAnimation {
-        self.state = .failed(error)
-      }
+    Task {
+      await self.reload()
     }
   }
 
-  #if os(tvOS)
-    private func loadMore() async {
-      guard case .loaded(let items, .some(let cursor)) = self.state,
-        !self.isLoadingMore
-      else { return }
-
-      self.isLoadingMore = true
-      defer { self.isLoadingMore = false }
-
-      var nextCursor: Cursor? = cursor
-      var updatedItems = items
-
-      while let cursor = nextCursor {
-        guard let page = try? await self.loadPage(cursor),
-          !Task.isCancelled
-        else { return }
-
-        updatedItems.formUnion(page.items)
-        nextCursor = page.nextCursor
-
-        if updatedItems.count > items.count || nextCursor == nil {
-          withAnimation {
-            self.state = .loaded(items: updatedItems, nextCursor: nextCursor)
-          }
-          return
-        }
-      }
-    }
-  #endif
+  private func reload() async {
+    await self.pages.reload(from: self.initialCursor, using: self.loadPage)
+  }
 }

@@ -32,8 +32,6 @@ struct RandomShowsSection: View {
         website: .hentai365,
         showDetailsService: self.showDetailsService,
       )
-    } headerDestination: {
-      Text("Тут будет сетка из карточек")
     }
     .id(self.shikimoriBaseURL)
     .id(baseURL)

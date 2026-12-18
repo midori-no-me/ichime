@@ -33,8 +33,6 @@ struct TopScoredSection: View {
         website: self.website,
         showDetailsService: self.showDetailsService,
       )
-    } headerDestination: {
-      Text("Тут будет сетка из карточек")
     }
     .id(baseURL)
   }

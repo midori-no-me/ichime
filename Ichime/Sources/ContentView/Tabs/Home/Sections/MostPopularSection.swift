@@ -34,8 +34,6 @@ struct MostPopularSection: View {
         website: self.website,
         showDetailsService: self.showDetailsService,
       )
-    } headerDestination: {
-      Text("Тут будет сетка из карточек")
     }
     .id(self.shikimoriBaseURL)
     .id(baseURL)
