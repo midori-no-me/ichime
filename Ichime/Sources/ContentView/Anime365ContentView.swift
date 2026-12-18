@@ -51,9 +51,7 @@ struct Anime365ContentView: View {
         )
       } label: {
         Label(Website.anime365.title, systemImage: "house")
-          #if os(tvOS)
-            .labelStyle(.titleOnly)
-          #endif
+          .tabLabelStyle()
       }
 
       Tab(value: .calendar) {
@@ -62,9 +60,7 @@ struct Anime365ContentView: View {
         }
       } label: {
         Label("Календарь", systemImage: "calendar")
-          #if os(tvOS)
-            .labelStyle(.titleOnly)
-          #endif
+          .tabLabelStyle()
       }
 
       Tab(value: .myLists) {
@@ -73,9 +69,7 @@ struct Anime365ContentView: View {
         }
       } label: {
         Label("Мой список", systemImage: "rectangle.stack")
-          #if os(tvOS)
-            .labelStyle(.titleOnly)
-          #endif
+          .tabLabelStyle()
       }
 
       Tab(value: .search, role: .search) {
@@ -84,9 +78,7 @@ struct Anime365ContentView: View {
         }
       } label: {
         Label("Поиск", systemImage: "magnifyingglass")
-          #if os(tvOS)
-            .labelStyle(.iconOnly)
-          #endif
+          .tabLabelStyle(tvOS: .iconOnly)
       }
     }
   }

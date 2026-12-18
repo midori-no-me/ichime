@@ -46,9 +46,7 @@ struct Hentai365ContentView: View {
         )
       } label: {
         Label(Website.hentai365.title, systemImage: "house")
-          #if os(tvOS)
-            .labelStyle(.titleOnly)
-          #endif
+          .tabLabelStyle()
       }
 
       Tab(value: .search, role: .search) {
@@ -57,9 +55,7 @@ struct Hentai365ContentView: View {
         }
       } label: {
         Label("Поиск", systemImage: "magnifyingglass")
-          #if os(tvOS)
-            .labelStyle(.iconOnly)
-          #endif
+          .tabLabelStyle(tvOS: .iconOnly)
       }
     }
   }
