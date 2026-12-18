@@ -23,6 +23,12 @@ struct Anime365HomeView: View {
   let showDetailsService: ShowDetailsService
   let catalogService: CatalogService
 
+  #if os(tvOS)
+  private let spacing: CGFloat = 32
+  #else
+  private let spacing: CGFloat = 24
+  #endif
+
   // MARK: Content Properties
 
   var body: some View {
@@ -40,7 +46,7 @@ struct Anime365HomeView: View {
 
     NavigationStack {
       ScrollView(.vertical) {
-        VStack(spacing: 24) {
+        VStack(spacing: self.spacing) {
           if self.authSession.currentUser != nil {
             CurrentlyWatchingSection(
               service: self.currentlyWatchingService,
@@ -50,6 +56,7 @@ struct Anime365HomeView: View {
           }
 
           OngoingsSection(
+            website: .anime365,
             baseURL: baseURL,
             service: self.catalogService,
             showDetailsService: self.showDetailsService,

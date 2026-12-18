@@ -52,6 +52,12 @@ struct ShowDetailView: View {
   let baseURL: URL
   let preferredTitleLanguage: PreferredTitleLanguage
 
+  #if os(tvOS)
+  private let spacing: CGFloat = 32
+  #else
+  private let spacing: CGFloat = 24
+  #endif
+
   // MARK: Computed Properties
 
   private var navigationShowTitle: ShowTitle? {
@@ -129,7 +135,7 @@ struct ShowDetailView: View {
 
       GeometryReader { viewport in
         ArtworkScrollView(imageURL: show.posterURL, showsArtwork: !usesColumns) {
-          LazyVStack(spacing: 24) {
+          LazyVStack(spacing: self.spacing) {
             if usesColumns {
               self.wideHeader(for: show, maximumHeight: viewport.size.height)
             }
@@ -162,7 +168,7 @@ struct ShowDetailView: View {
 
     return FoldAwareHStack(
       alignment: .bottom,
-      spacing: 24,
+      spacing: self.spacing,
       flatTrailingWidth: { width in min(width / 3, maximumHeight * aspectRatio) },
     ) {
       self.metadata(for: show)
@@ -398,7 +404,7 @@ struct ShowDetailView: View {
 
   private func episodeList(_ episodes: [Show.Episode]) -> some View {
     VStack {
-      SectionHeader(title: "Эпизоды", showsChevron: true)
+      SectionHeader(title: "Эпизоды")
 
       ScrollView(.horizontal) {
         VideoCardHStack(cards: episodes, loadMore: nil) { episode in

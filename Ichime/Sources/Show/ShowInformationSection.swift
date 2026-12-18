@@ -88,7 +88,7 @@ struct ShowInformationSection: View {
     let columns = [self.generalRows, self.episodeRows, self.catalogRows]
 
     VStack(alignment: .leading, spacing: 16) {
-      SectionHeader(title: "Информация", showsChevron: false)
+      SectionHeader(title: "Информация")
 
       if self.horizontalSizeClass == .regular {
         let gridColumn = GridItem(.flexible(minimum: 0), spacing: 24, alignment: .topLeading)

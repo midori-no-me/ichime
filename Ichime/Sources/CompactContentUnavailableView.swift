@@ -10,6 +10,14 @@ public struct CompactContentUnavailableView<Actions: View>: View {
   private let description: Text?
   private let actions: Actions
 
+  #if os(tvOS)
+  private let cornerRadius: CGFloat = 24
+  private let maxWidth: CGFloat = 800
+  #else
+  private let cornerRadius: CGFloat = 12
+  private let maxWidth: CGFloat = 400
+  #endif
+
   // MARK: Lifecycle
 
   public init(
@@ -89,10 +97,10 @@ public struct CompactContentUnavailableView<Actions: View>: View {
         self.actions
       }
     }
-    .frame(maxWidth: 400, alignment: .leading)
+    .frame(maxWidth: self.maxWidth, alignment: .leading)
     .padding()
     .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(RoundedRectangle(cornerRadius: 12, style: .circular).foregroundStyle(.quinary))
+    .background(RoundedRectangle(cornerRadius: self.cornerRadius, style: .circular).foregroundStyle(.quinary))
   }
 }
 

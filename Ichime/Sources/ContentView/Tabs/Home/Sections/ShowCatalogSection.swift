@@ -46,66 +46,81 @@ struct ShowCatalogSection: View {
   // MARK: Content Properties
 
   var body: some View {
-    VStack {
-      SectionHeader(title: self.title, showsChevron: false)
-
-      ScrollView(.horizontal) {
-        switch self.state {
-        case .loading:
-          self.placeholders
-        case .loaded(let shows, _) where !shows.isEmpty:
-          ShowCardHStack(cards: shows.elements, loadMore: self.loadMoreAction) { show in
-            NavigationLink {
-              ShowDetailView(
-                service: self.showDetailsService,
-                showID: show.id,
-                title: show.title,
-                website: self.website,
-                baseURL: self.baseURL,
-                preferredTitleLanguage: self.preferredTitleLanguage,
-              )
-            } label: {
-              ShowCard(
-                imageURL: show.posterURL,
-                topChips: show.myAnimeListScore.map { [ShowScoreFormatter.string(for: $0)] } ?? [],
-                bottomChips: self.bottomChips(for: show),
-                label: ShowTitleView(
+    VStack(alignment: .leading) {
+      Section(header: self.header) {
+        ScrollView(.horizontal) {
+          switch self.state {
+          case .loading:
+            self.placeholders
+          case .loaded(let shows, _) where !shows.isEmpty:
+            ShowCardHStack(cards: shows.elements, loadMore: self.loadMoreAction) { show in
+              NavigationLink {
+                ShowDetailView(
+                  service: self.showDetailsService,
+                  showID: show.id,
                   title: show.title,
+                  website: self.website,
+                  baseURL: self.baseURL,
                   preferredTitleLanguage: self.preferredTitleLanguage,
-                ),
-              )
+                )
+              } label: {
+                ShowCard(
+                  imageURL: show.posterURL,
+                  topChips: show.myAnimeListScore.map { [ShowScoreFormatter.string(for: $0)] } ?? [],
+                  bottomChips: self.bottomChips(for: show),
+                  label: ShowTitleView(
+                    title: show.title,
+                    preferredTitleLanguage: self.preferredTitleLanguage,
+                  ),
+                )
+              }
             }
+          case .loaded, .failed:
+            self.placeholders.hidden()
           }
-        case .loaded, .failed:
-          self.placeholders.hidden()
         }
-      }
-      .scrollIndicators(.hidden)
-      #if os(tvOS)
+        .scrollIndicators(.hidden)
+#if os(tvOS)
         .scrollClipDisabled()
-      #endif
-      .overlay {
-        switch self.state {
-        case .loaded(let shows, _) where shows.isEmpty:
-          CompactContentUnavailableView(
-            "Пусто",
-            systemImage: "rectangle.portrait.on.rectangle.portrait.angled",
-            description: Text("Ничего не нашлось.")
-          )
-        case .failed(let error):
-          CompactContentUnavailableView(error) {
-            Button("Обновить") {
-              self.state = .loading
-              self.loadAttempt += 1
+#endif
+        .overlay {
+          switch self.state {
+          case .loaded(let shows, _) where shows.isEmpty:
+            CompactContentUnavailableView(
+              "Пусто",
+              systemImage: "rectangle.portrait.on.rectangle.portrait.angled",
+              description: Text("Ничего не нашлось.")
+            )
+          case .failed(let error):
+            CompactContentUnavailableView(error) {
+              Button("Обновить") {
+                self.state = .loading
+                self.loadAttempt += 1
+              }
             }
+          default: EmptyView()
           }
-        default: EmptyView()
         }
       }
     }
     .task(id: self.loadAttempt) {
       await self.loadFirstPage()
     }
+  }
+
+  private var header: some View {
+    #if os(tvOS)
+      SectionHeader(title: self.title)
+    #else
+      NavigationLink {
+        Text("Тут будет сетка из карточек")
+          .navigationTitle(self.title)
+      } label: {
+        SectionHeader(title: self.title)
+          .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+    #endif
   }
 
   private var placeholders: some View {

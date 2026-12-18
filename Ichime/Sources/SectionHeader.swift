@@ -2,9 +2,20 @@ import SwiftUI
 
 struct SectionHeader: View {
   let title: LocalizedStringKey
-  var showsChevron = true
+
+#if !os(tvOS)
+  var showsChevron = false
+#endif
 
   var body: some View {
+#if os(tvOS)
+    Text(self.title)
+      .font(.headline)
+      .fontWeight(.bold)
+      .foregroundStyle(.secondary)
+      .accessibilityLabel(title)
+      .accessibilityAddTraits(.isHeader)
+#else
     let chevron = Text(Image(systemName: "chevron.forward"))
       .font(.subheadline.weight(.semibold))
       .foregroundStyle(.secondary)
@@ -15,9 +26,9 @@ struct SectionHeader: View {
     label
       .font(.title3.weight(.semibold))
       .multilineTextAlignment(.leading)
-      .frame(maxWidth: .infinity, alignment: .leading)
       .accessibilityLabel(title)
       .accessibilityAddTraits(.isHeader)
+#endif
   }
 }
 

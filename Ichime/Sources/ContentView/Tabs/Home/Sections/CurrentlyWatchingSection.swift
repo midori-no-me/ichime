@@ -41,49 +41,49 @@ struct CurrentlyWatchingSection: View {
   // MARK: Content Properties
 
   var body: some View {
-    VStack {
-      self.header
-
-      ScrollView(.horizontal) {
-        switch self.state {
-        case .loading:
-          self.placeholders
-        case .loaded(let episodes, _):
-          ShowCardHStack(cards: episodes.elements, loadMore: self.loadMoreAction) { episode in
-            NavigationLink {
-              Text("\(episode.id)")
-            } label: {
-              ShowCard(
-                imageURL: episode.posterURL,
-                topChips: [],
-                bottomChips: [episode.label],
-                label: ShowTitleView(
-                  title: episode.showTitle,
-                  preferredTitleLanguage: self.preferredTitleLanguage,
-                ),
-              )
+    VStack(alignment: .leading) {
+      Section(header: self.header) {
+        ScrollView(.horizontal) {
+          switch self.state {
+          case .loading:
+            self.placeholders
+          case .loaded(let episodes, _):
+            ShowCardHStack(cards: episodes.elements, loadMore: self.loadMoreAction) { episode in
+              NavigationLink {
+                Text("\(episode.id)")
+              } label: {
+                ShowCard(
+                  imageURL: episode.posterURL,
+                  topChips: [],
+                  bottomChips: [episode.label],
+                  label: ShowTitleView(
+                    title: episode.showTitle,
+                    preferredTitleLanguage: self.preferredTitleLanguage,
+                  ),
+                )
+              }
             }
+          case .failed:
+            self.placeholders.opacity(0)
           }
-        case .failed:
-          self.placeholders.opacity(0)
         }
-      }
-      .scrollIndicators(.hidden)
-      #if os(tvOS)
-        .scrollClipDisabled()
-      #endif
-      .overlay {
-        switch self.state {
-        case .loaded(let shows, _) where shows.isEmpty:
-          CompactContentUnavailableView("Пусто", systemImage: "rectangle.portrait.on.rectangle.portrait.angled", description: Text("Похоже, вы всё посмотрели."))
-        case .failed(let error):
-          CompactContentUnavailableView(error) {
-            Button("Обновить") {
-              self.state = .loading
-              self.loadAttempt += 1
+        .scrollIndicators(.hidden)
+        #if os(tvOS)
+          .scrollClipDisabled()
+        #endif
+        .overlay {
+          switch self.state {
+          case .loaded(let shows, _) where shows.isEmpty:
+            CompactContentUnavailableView("Пусто", systemImage: "rectangle.portrait.on.rectangle.portrait.angled", description: Text("Похоже, вы всё посмотрели."))
+          case .failed(let error):
+            CompactContentUnavailableView(error) {
+              Button("Обновить") {
+                self.state = .loading
+                self.loadAttempt += 1
+              }
             }
+          default: EmptyView()
           }
-        default: EmptyView()
         }
       }
     }
@@ -94,7 +94,7 @@ struct CurrentlyWatchingSection: View {
 
   private var header: some View {
     #if os(tvOS)
-      SectionHeader(title: self.title, showsChevron: false)
+      SectionHeader(title: self.title)
     #else
       NavigationLink {
         Text("Здесь будет список серий к просмотру")

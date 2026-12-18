@@ -21,6 +21,12 @@ struct Hentai365HomeView: View {
   let showDetailsService: ShowDetailsService
   let catalogService: CatalogService
 
+  #if os(tvOS)
+  private let spacing: CGFloat = 32
+  #else
+  private let spacing: CGFloat = 24
+  #endif
+
   // MARK: Content Properties
 
   var body: some View {
@@ -34,7 +40,7 @@ struct Hentai365HomeView: View {
 
     NavigationStack {
       ScrollView(.vertical) {
-        VStack(spacing: 24) {
+        VStack(spacing: self.spacing) {
           ShowCatalogSection(
             title: "Случайные",
             website: .hentai365,
