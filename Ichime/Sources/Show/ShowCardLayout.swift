@@ -10,7 +10,7 @@ struct ShowCardLayout: DynamicProperty {
 
   // MARK: Computed Properties
 
-  var spacing: CGFloat {
+  @MainActor var spacing: CGFloat {
     #if os(tvOS)
       64
     #else
