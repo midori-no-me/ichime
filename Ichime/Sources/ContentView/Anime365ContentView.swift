@@ -50,7 +50,7 @@ struct Anime365ContentView: View {
           catalogService: self.catalogService,
         )
       } label: {
-        Label(Website.anime365.title, systemImage: "house")
+        Label("Anime 365", systemImage: "house")
           .tabLabelStyle()
       }
 

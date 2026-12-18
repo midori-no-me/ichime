@@ -45,7 +45,7 @@ struct Hentai365ContentView: View {
           catalogService: self.catalogService,
         )
       } label: {
-        Label(Website.hentai365.title, systemImage: "house")
+        Label("Hentai 365", systemImage: "house")
           .tabLabelStyle()
       }
 
