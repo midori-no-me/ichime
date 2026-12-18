@@ -12,6 +12,9 @@ struct Anime365HomeView: View {
 
   @Binding var selectedWebsite: Website
 
+  @Environment(\.websiteBaseURLs) private var websiteBaseURLs
+  @Environment(\.shikimoriBaseURL) private var shikimoriBaseURL
+
   // MARK: Properties
 
   let anime365BaseURLRepository: Anime365BaseURLRepository
@@ -39,10 +42,7 @@ struct Anime365HomeView: View {
   // MARK: Content Properties
 
   var body: some View {
-    let baseURL = self.anime365BaseURLRepository.baseURL
-    let shikimoriBaseURL = self.shikimoriBaseURLRepository.baseURL
-
-    let preferredTitleLanguage = self.preferredTitleLanguageRepository.get()
+    let baseURL = self.websiteBaseURLs.anime365
 
     let currentSeason = AiringSeason.current()
     let nextSeason = currentSeason.shifted(by: 1)
@@ -55,19 +55,14 @@ struct Anime365HomeView: View {
       ScrollView(.vertical) {
         VStack(spacing: LayoutSpacing.section) {
           if self.authSession.currentUser != nil {
-            CurrentlyWatchingSection(
-              service: self.currentlyWatchingService,
-              preferredTitleLanguage: preferredTitleLanguage,
-            )
-            .id(baseURL)
+            CurrentlyWatchingSection(service: self.currentlyWatchingService)
+              .id(baseURL)
           }
 
           OngoingsSection(
             website: .anime365,
-            baseURL: baseURL,
             service: self.catalogService,
             showDetailsService: self.showDetailsService,
-            preferredTitleLanguage: preferredTitleLanguage,
           )
           .id(baseURL)
 
@@ -75,39 +70,31 @@ struct Anime365HomeView: View {
             SeasonalSection(
               period: period,
               website: .anime365,
-              baseURL: baseURL,
               service: self.catalogService,
               showDetailsService: self.showDetailsService,
-              preferredTitleLanguage: preferredTitleLanguage,
             )
             .id(baseURL)
           }
 
           TopScoredSection(
             website: .anime365,
-            baseURL: baseURL,
             service: self.catalogService,
             showDetailsService: self.showDetailsService,
-            preferredTitleLanguage: preferredTitleLanguage,
           )
           .id(baseURL)
 
           MostPopularSection(
             website: .anime365,
-            baseURL: baseURL,
             service: self.catalogService,
             showDetailsService: self.showDetailsService,
-            preferredTitleLanguage: preferredTitleLanguage,
           )
-          .id(shikimoriBaseURL)
+          .id(self.shikimoriBaseURL)
           .id(baseURL)
 
           ShowCatalogSection(
             title: LocalizedStringKey(nextSeason.cardLabel),
             website: .anime365,
-            baseURL: baseURL,
             showDetailsService: self.showDetailsService,
-            preferredTitleLanguage: preferredTitleLanguage,
             showsSeasonOnCards: false,
           ) { offset in
             let page = try await self.catalogService.loadUpcomingSeason(
@@ -118,17 +105,15 @@ struct Anime365HomeView: View {
             return (page.shows, page.nextOffset)
           }
           .id(nextSeason)
-          .id(shikimoriBaseURL)
+          .id(self.shikimoriBaseURL)
           .id(baseURL)
 
           MostAnticipatedSection(
             website: .anime365,
-            baseURL: baseURL,
             service: self.catalogService,
             showDetailsService: self.showDetailsService,
-            preferredTitleLanguage: preferredTitleLanguage,
           )
-          .id(shikimoriBaseURL)
+          .id(self.shikimoriBaseURL)
           .id(baseURL)
         }
         .horizontalSafeAreaPadding()

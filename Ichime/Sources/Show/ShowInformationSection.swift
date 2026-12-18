@@ -1,4 +1,3 @@
-import IchimeSettings
 import IchimeShow
 import IchimeShowDetails
 import IchimeUtils
@@ -14,12 +13,12 @@ struct ShowInformationSection: View {
 
   // MARK: SwiftUI Properties
 
+  @Environment(\.preferredTitleLanguage) private var preferredTitleLanguage
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
   // MARK: Properties
 
   let show: ShowDetails
-  let preferredTitleLanguage: PreferredTitleLanguage
 
   // MARK: Computed Properties
 

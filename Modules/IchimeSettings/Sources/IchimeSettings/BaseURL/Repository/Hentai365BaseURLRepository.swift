@@ -4,7 +4,7 @@ import ObservableDefaults
 @ObservableDefaults @MainActor public final class Hentai365BaseURLRepository {
   // MARK: Static Properties
 
-  static let defaultValue: URL = .init(string: "https://hentai365.org")!
+  nonisolated public static let defaultValue: URL = .init(string: "https://hentai365.org")!
 
   // MARK: Properties
 

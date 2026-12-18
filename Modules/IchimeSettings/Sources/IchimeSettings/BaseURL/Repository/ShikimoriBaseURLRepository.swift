@@ -4,7 +4,7 @@ import ObservableDefaults
 @ObservableDefaults @MainActor public final class ShikimoriBaseURLRepository {
   // MARK: Static Properties
 
-  public static let defaultValue: URL = .init(string: "https://shikimori.io")!
+  nonisolated public static let defaultValue: URL = .init(string: "https://shikimori.io")!
 
   // MARK: Properties
 

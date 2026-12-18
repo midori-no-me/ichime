@@ -7,13 +7,7 @@ let package = Package(
   products: [
     .library(name: "IchimeCore", targets: ["IchimeCore"])
   ],
-  dependencies: [
-    .package(path: "../IchimeSettings")
-  ],
   targets: [
-    .target(
-      name: "IchimeCore",
-      dependencies: ["IchimeSettings"],
-    )
+    .target(name: "IchimeCore")
   ],
 )

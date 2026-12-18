@@ -4,10 +4,13 @@ import IchimeShow
 import SwiftUI
 
 struct ShowTitleView: View {
+  // MARK: SwiftUI Properties
+
+  @Environment(\.preferredTitleLanguage) private var preferredTitleLanguage
+
   // MARK: Properties
 
   let title: ShowTitle
-  let preferredTitleLanguage: PreferredTitleLanguage
 
   // MARK: Content Properties
 
@@ -20,7 +23,7 @@ struct ShowTitleView: View {
 }
 
 #Preview {
-  let repository: PreferredTitleLanguageRepository = .init()
+  @Previewable @State var repository = PreferredTitleLanguageRepository()
 
   NavigationStack {
     List {
@@ -28,18 +31,13 @@ struct ShowTitleView: View {
         .pickerStyle(.inline)
 
       Section("Чёрный клевер / Burakku Kurōbā") {
-        ShowTitleView(
-          title: ShowTitle(.init(romaji: "Burakku Kurōbā", ru: "Чёрный клевер", en: "Black Clover")),
-          preferredTitleLanguage: repository.get(),
-        )
+        ShowTitleView(title: ShowTitle(.init(romaji: "Burakku Kurōbā", ru: "Чёрный клевер", en: "Black Clover")))
       }
 
       Section("Foo / Bar / Baz") {
-        ShowTitleView(
-          title: ShowTitle(.init("Foo / Bar / Baz")),
-          preferredTitleLanguage: repository.get(),
-        )
+        ShowTitleView(title: ShowTitle(.init("Foo / Bar / Baz")))
       }
     }
   }
+  .environment(\.preferredTitleLanguage, repository.get())
 }

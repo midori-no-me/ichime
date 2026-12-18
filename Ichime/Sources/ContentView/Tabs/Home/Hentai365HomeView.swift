@@ -11,6 +11,9 @@ struct Hentai365HomeView: View {
 
   @Binding var selectedWebsite: Website
 
+  @Environment(\.websiteBaseURLs) private var websiteBaseURLs
+  @Environment(\.shikimoriBaseURL) private var shikimoriBaseURL
+
   // MARK: Properties
 
   let anime365BaseURLRepository: Anime365BaseURLRepository
@@ -37,10 +40,7 @@ struct Hentai365HomeView: View {
   // MARK: Content Properties
 
   var body: some View {
-    let baseURL = self.hentai365BaseURLRepository.baseURL
-    let shikimoriBaseURL = self.shikimoriBaseURLRepository.baseURL
-
-    let preferredTitleLanguage = self.preferredTitleLanguageRepository.get()
+    let baseURL = self.websiteBaseURLs.hentai365
 
     let currentYear = AiringSeason.current().year
     let periods: [CatalogService.Period] = [.year(currentYear), .year(currentYear - 1)]
@@ -51,55 +51,45 @@ struct Hentai365HomeView: View {
           ShowCatalogSection(
             title: "Случайные",
             website: .hentai365,
-            baseURL: baseURL,
             showDetailsService: self.showDetailsService,
-            preferredTitleLanguage: preferredTitleLanguage,
           ) { _ in
             let page = try await self.catalogService.loadRandom(baseURL: baseURL)
             return (page.shows, page.nextOffset)
           }
-          .id(shikimoriBaseURL)
+          .id(self.shikimoriBaseURL)
           .id(baseURL)
 
           ForEach(periods, id: \.self) { period in
             SeasonalSection(
               period: period,
               website: .hentai365,
-              baseURL: baseURL,
               service: self.catalogService,
               showDetailsService: self.showDetailsService,
-              preferredTitleLanguage: preferredTitleLanguage,
             )
             .id(baseURL)
           }
 
           TopScoredSection(
             website: .hentai365,
-            baseURL: baseURL,
             service: self.catalogService,
             showDetailsService: self.showDetailsService,
-            preferredTitleLanguage: preferredTitleLanguage,
           )
           .id(baseURL)
 
           MostPopularSection(
             website: .hentai365,
-            baseURL: baseURL,
             service: self.catalogService,
             showDetailsService: self.showDetailsService,
-            preferredTitleLanguage: preferredTitleLanguage,
           )
-          .id(shikimoriBaseURL)
+          .id(self.shikimoriBaseURL)
           .id(baseURL)
 
           MostAnticipatedSection(
             website: .hentai365,
-            baseURL: baseURL,
             service: self.catalogService,
             showDetailsService: self.showDetailsService,
-            preferredTitleLanguage: preferredTitleLanguage,
           )
-          .id(shikimoriBaseURL)
+          .id(self.shikimoriBaseURL)
           .id(baseURL)
         }
         .horizontalSafeAreaPadding()

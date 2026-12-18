@@ -12,13 +12,13 @@ struct IchimeApp: App {
 
   @UIApplicationDelegateAdaptor(AnalyticsAppDelegate.self) private var analyticsAppDelegate
   @State private var authSession = AuthSession.animated()
+  @State private var anime365BaseURLRepository = Anime365BaseURLRepository()
+  @State private var hentai365BaseURLRepository = Hentai365BaseURLRepository()
+  @State private var shikimoriBaseURLRepository = ShikimoriBaseURLRepository()
+  @State private var preferredTitleLanguageRepository = PreferredTitleLanguageRepository()
 
   // MARK: Properties
 
-  private let anime365BaseURLRepository: Anime365BaseURLRepository = .init()
-  private let hentai365BaseURLRepository: Hentai365BaseURLRepository = .init()
-  private let shikimoriBaseURLRepository: ShikimoriBaseURLRepository = .init()
-  private let preferredTitleLanguageRepository: PreferredTitleLanguageRepository = .init()
   private let showService = ShowService()
 
   // MARK: Computed Properties

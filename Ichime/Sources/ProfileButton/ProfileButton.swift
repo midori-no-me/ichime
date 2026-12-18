@@ -80,12 +80,7 @@ struct ProfileButton: View {
             website: self.selectedWebsite,
           )
         case .profile:
-          ProfileSheet(
-            anime365BaseURLRepository: self.anime365BaseURLRepository,
-            hentai365BaseURLRepository: self.hentai365BaseURLRepository,
-            authSession: self.authSession,
-            website: self.selectedWebsite,
-          )
+          ProfileSheet(authSession: self.authSession, website: self.selectedWebsite)
         case .settings:
           SettingsView(
             anime365BaseURLRepository: self.anime365BaseURLRepository,
@@ -115,11 +110,13 @@ struct ProfileButton: View {
       // MARK: Properties
 
       let button: ProfileButton
+      let websiteBaseURLs: WebsiteBaseURLs
 
       // MARK: Content Properties
 
       var body: some View {
         self.button
+          .environment(\.websiteBaseURLs, self.websiteBaseURLs)
           .labelStyle(.iconOnly)
           .controlSize(.extraLarge)
           .buttonBorderShape(.circle)
@@ -179,6 +176,10 @@ struct ProfileButton: View {
       }
     }
 
+    // MARK: SwiftUI Properties
+
+    @Environment(\.websiteBaseURLs) private var websiteBaseURLs
+
     // MARK: Properties
 
     let button: ProfileButton
@@ -192,11 +193,11 @@ struct ProfileButton: View {
     // MARK: Functions
 
     func makeUIViewController(context: Context) -> Controller {
-      Controller(button: StyledButton(button: self.button))
+      Controller(button: StyledButton(button: self.button, websiteBaseURLs: self.websiteBaseURLs))
     }
 
     func updateUIViewController(_ controller: Controller, context: Context) {
-      controller.host.rootView = StyledButton(button: self.button)
+      controller.host.rootView = StyledButton(button: self.button, websiteBaseURLs: self.websiteBaseURLs)
     }
   }
 #endif

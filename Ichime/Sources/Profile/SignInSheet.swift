@@ -7,6 +7,7 @@ struct SignInSheet: View {
   // MARK: SwiftUI Properties
 
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   @State private var email = ""
   @State private var password = ""
   @State private var signInError: Error?
@@ -76,10 +77,7 @@ struct SignInSheet: View {
         Button("Войти") {
           let email = self.trimmedEmail
           let password = self.password
-          let baseURL = self.website.baseURL(
-            anime365: self.anime365BaseURLRepository,
-            hentai365: self.hentai365BaseURLRepository,
-          )
+          let baseURL = self.websiteBaseURLs[self.website]
 
           Task {
             do {

@@ -1,5 +1,4 @@
 import IchimeCore
-import IchimeSettings
 import IchimeShow
 import IchimeShowCatalog
 import IchimeShowDetails
@@ -27,9 +26,7 @@ struct ShowCatalogSection: View {
 
   let title: LocalizedStringKey
   let website: Website
-  let baseURL: URL
   let showDetailsService: ShowDetailsService
-  let preferredTitleLanguage: PreferredTitleLanguage
   var showsSeasonOnCards = true
   let loadPage: @MainActor (Int) async throws -> (shows: [ShowPreview], nextOffset: Int?)
 
@@ -60,18 +57,13 @@ struct ShowCatalogSection: View {
                   showID: show.id,
                   title: show.title,
                   website: self.website,
-                  baseURL: self.baseURL,
-                  preferredTitleLanguage: self.preferredTitleLanguage,
                 )
               } label: {
                 ShowCard(
                   imageURL: show.posterURL,
                   topChips: show.myAnimeListScore.map { [ShowScoreFormatter.string(for: $0)] } ?? [],
                   bottomChips: self.bottomChips(for: show),
-                  label: ShowTitleView(
-                    title: show.title,
-                    preferredTitleLanguage: self.preferredTitleLanguage,
-                  ),
+                  label: ShowTitleView(title: show.title),
                 )
               }
             }

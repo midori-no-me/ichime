@@ -1,17 +1,15 @@
 import IchimeAuthSession
 import IchimeCore
-import IchimeSettings
 import SwiftUI
 
 struct ProfileSheet: View {
   // MARK: SwiftUI Properties
 
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.websiteBaseURLs) private var websiteBaseURLs
 
   // MARK: Properties
 
-  let anime365BaseURLRepository: Anime365BaseURLRepository
-  let hentai365BaseURLRepository: Hentai365BaseURLRepository
   let authSession: AuthSession
   let website: Website
 
@@ -51,12 +49,7 @@ struct ProfileSheet: View {
           }
         }
         .refreshable {
-          try? await self.authSession.refresh(
-            baseURL: self.website.baseURL(
-              anime365: self.anime365BaseURLRepository,
-              hentai365: self.hentai365BaseURLRepository
-            )
-          )
+          try? await self.authSession.refresh(baseURL: self.websiteBaseURLs[self.website])
         }
       }
     }

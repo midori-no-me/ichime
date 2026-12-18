@@ -1,6 +1,5 @@
 import Anime365Kit
 import IchimeCore
-import IchimeSettings
 import IchimeShow
 import IchimeShowDetails
 import IchimeUtils
@@ -34,6 +33,8 @@ struct ShowDetailView: View {
 
   // MARK: SwiftUI Properties
 
+  @Environment(\.websiteBaseURLs) private var websiteBaseURLs
+  @Environment(\.preferredTitleLanguage) private var preferredTitleLanguage
   @State private var state: LoadState = .loading
   @State private var isLoading = false
 
@@ -43,8 +44,6 @@ struct ShowDetailView: View {
   let showID: Int
   var title: ShowTitle? = nil
   let website: Website
-  let baseURL: URL
-  let preferredTitleLanguage: PreferredTitleLanguage
 
   #if os(tvOS)
     private let horizontalSizeClass: UserInterfaceSizeClass = .regular
@@ -106,7 +105,7 @@ struct ShowDetailView: View {
           Button("Добавить в список", systemImage: "rectangle.stack.badge.plus.fill") {
           }
 
-          ShareLink(item: seriesWebsiteURL(baseURL: self.baseURL, showID: self.showID))
+          ShareLink(item: seriesWebsiteURL(baseURL: self.websiteBaseURLs[self.website], showID: self.showID))
         }
       }
     #endif
@@ -141,7 +140,7 @@ struct ShowDetailView: View {
               self.episodeList(show.episodes)
             }
 
-            ShowInformationSection(show: show, preferredTitleLanguage: self.preferredTitleLanguage)
+            ShowInformationSection(show: show)
           }
           .horizontalSafeAreaPadding()
         }
@@ -423,7 +422,7 @@ struct ShowDetailView: View {
     defer { self.isLoading = false }
 
     do {
-      let details = try await self.service.load(id: self.showID, baseURL: self.baseURL)
+      let details = try await self.service.load(id: self.showID, baseURL: self.websiteBaseURLs[self.website])
 
       withAnimation {
         self.state = .loaded(details)

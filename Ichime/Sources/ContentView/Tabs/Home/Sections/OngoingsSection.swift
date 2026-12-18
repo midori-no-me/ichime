@@ -1,5 +1,4 @@
 import IchimeCore
-import IchimeSettings
 import IchimeShow
 import IchimeShowCatalog
 import IchimeShowDetails
@@ -7,25 +6,27 @@ import OrderedCollections
 import SwiftUI
 
 struct OngoingsSection: View {
+  // MARK: SwiftUI Properties
+
+  @Environment(\.websiteBaseURLs) private var websiteBaseURLs
+
   // MARK: Properties
 
   let website: Website
-  let baseURL: URL
   let service: CatalogService
   let showDetailsService: ShowDetailsService
-  let preferredTitleLanguage: PreferredTitleLanguage
 
   // MARK: Content Properties
 
   var body: some View {
+    let baseURL = self.websiteBaseURLs[self.website]
+
     ShowCatalogSection(
       title: "Онгоинги",
       website: self.website,
-      baseURL: self.baseURL,
       showDetailsService: self.showDetailsService,
-      preferredTitleLanguage: self.preferredTitleLanguage,
     ) { offset in
-      let page = try await self.service.loadOngoings(baseURL: self.baseURL, offset: offset)
+      let page = try await self.service.loadOngoings(baseURL: baseURL, offset: offset)
       return (page.shows, page.nextOffset)
     }
   }

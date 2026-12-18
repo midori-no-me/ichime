@@ -4,7 +4,7 @@ import ObservableDefaults
 @ObservableDefaults @MainActor public final class Anime365BaseURLRepository {
   // MARK: Static Properties
 
-  static let defaultValue: URL = .init(string: "https://smotret-anime.app")!
+  nonisolated public static let defaultValue: URL = .init(string: "https://smotret-anime.app")!
 
   // MARK: Properties
 

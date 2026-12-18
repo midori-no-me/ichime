@@ -25,10 +25,11 @@ struct ContentView: View {
   // MARK: Content Properties
 
   var body: some View {
-    let baseURL = self.selectedWebsite.baseURL(
-      anime365: self.anime365BaseURLRepository,
-      hentai365: self.hentai365BaseURLRepository,
+    let websiteBaseURLs = WebsiteBaseURLs(
+      anime365: self.anime365BaseURLRepository.baseURL,
+      hentai365: self.hentai365BaseURLRepository.baseURL,
     )
+    let baseURL = websiteBaseURLs[self.selectedWebsite]
 
     Group {
       switch self.selectedWebsite {
@@ -57,8 +58,36 @@ struct ContentView: View {
         )
       }
     }
+    .environment(\.websiteBaseURLs, websiteBaseURLs)
+    .environment(\.shikimoriBaseURL, self.shikimoriBaseURLRepository.baseURL)
+    .environment(\.preferredTitleLanguage, self.preferredTitleLanguageRepository.get())
     .task(id: baseURL) {
       try? await self.authSession.refresh(baseURL: baseURL)
     }
   }
+}
+
+struct WebsiteBaseURLs {
+  // MARK: Properties
+
+  let anime365: URL
+  let hentai365: URL
+
+  // MARK: Functions
+
+  subscript(website: Website) -> URL {
+    switch website {
+    case .anime365: self.anime365
+    case .hentai365: self.hentai365
+    }
+  }
+}
+
+extension EnvironmentValues {
+  @Entry var websiteBaseURLs = WebsiteBaseURLs(
+    anime365: Anime365BaseURLRepository.defaultValue,
+    hentai365: Hentai365BaseURLRepository.defaultValue,
+  )
+  @Entry var shikimoriBaseURL: URL = ShikimoriBaseURLRepository.defaultValue
+  @Entry var preferredTitleLanguage: PreferredTitleLanguage = PreferredTitleLanguageRepository.defaultValue
 }
