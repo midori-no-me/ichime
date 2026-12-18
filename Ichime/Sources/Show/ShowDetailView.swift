@@ -52,12 +52,6 @@ struct ShowDetailView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   #endif
 
-  #if os(tvOS)
-    private let spacing: CGFloat = 32
-  #else
-    private let spacing: CGFloat = 24
-  #endif
-
   // MARK: Computed Properties
 
   private var navigationShowTitle: ShowTitle? {
@@ -134,7 +128,7 @@ struct ShowDetailView: View {
 
       GeometryReader { viewport in
         ArtworkScrollView(imageURL: show.posterURL, showsArtwork: !usesColumns) {
-          LazyVStack(spacing: self.spacing) {
+          LazyVStack(spacing: LayoutSpacing.section) {
             if usesColumns {
               self.wideHeader(for: show, maximumHeight: viewport.size.height)
             }
@@ -167,7 +161,7 @@ struct ShowDetailView: View {
 
     return FoldAwareHStack(
       alignment: .bottom,
-      spacing: self.spacing,
+      spacing: LayoutSpacing.section,
       flatTrailingWidth: { width in min(width / 3, maximumHeight * aspectRatio) },
     ) {
       self.metadata(for: show)

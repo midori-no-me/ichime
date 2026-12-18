@@ -23,12 +23,6 @@ struct Anime365HomeView: View {
   let showDetailsService: ShowDetailsService
   let catalogService: CatalogService
 
-  #if os(tvOS)
-    private let spacing: CGFloat = 32
-  #else
-    private let spacing: CGFloat = 24
-  #endif
-
   // MARK: Computed Properties
 
   private var profileButton: ProfileButton {
@@ -59,7 +53,7 @@ struct Anime365HomeView: View {
 
     NavigationStack {
       ScrollView(.vertical) {
-        VStack(spacing: self.spacing) {
+        VStack(spacing: LayoutSpacing.section) {
           if self.authSession.currentUser != nil {
             CurrentlyWatchingSection(
               service: self.currentlyWatchingService,

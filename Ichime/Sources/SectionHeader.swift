@@ -85,7 +85,7 @@ struct SectionHeader: View {
 #Preview {
   NavigationStack {
     ScrollView(.vertical) {
-      VStack(spacing: 24) {
+      VStack(spacing: LayoutSpacing.section) {
         VStack(alignment: .leading) {
           Section(header: SectionHeader("Популярное")) {
             ScrollView(.horizontal) {
