@@ -1,5 +1,6 @@
 --swiftversion 6
 --indent 2
+--exclude **/.build,**/build,**/Derived,**/DerivedData
 --disable all
 --enable blankLinesAtEndOfScope
 --enable blankLinesAtStartOfScope

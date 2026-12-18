@@ -1,13 +1,16 @@
+# swift-format has no directory exclusions in its configuration.
+FIND_SWIFT_FILES := find . -type d ! -name . \( -name '.*' -o -name build -o -name Derived -o -name DerivedData \) -prune -o -type f -name '*.swift'
+
 .PHONY: fix
 fix: ## Fixes code style and applies automatic fixes to linters
 	swiftformat .
-	swift format . --recursive --in-place
+	$(FIND_SWIFT_FILES) -exec swift format --in-place -- {} +
 	swiftlint --fix --quiet
 
 .PHONY: lint
 lint: ## Runs code style checks and linters
 	swiftformat --lint .
-	swift format lint . --recursive --strict
+	$(FIND_SWIFT_FILES) -exec swift format lint --strict -- {} +
 	swiftlint --strict
 	periphery scan
 

@@ -1,4 +1,9 @@
 strict: true
+excluded:
+  - "**/.build"
+  - "**/build"
+  - "**/Derived"
+  - "**/DerivedData"
 only_rules:
   - modifier_order
   - prefer_self_in_static_references
