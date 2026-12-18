@@ -29,5 +29,6 @@ struct OngoingsSection: View {
       let page = try await self.service.loadOngoings(baseURL: baseURL, offset: offset)
       return (page.shows, page.nextOffset)
     }
+    .id(baseURL)
   }
 }

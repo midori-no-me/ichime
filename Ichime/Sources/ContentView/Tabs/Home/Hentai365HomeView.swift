@@ -11,8 +11,9 @@ struct Hentai365HomeView: View {
 
   @Binding var selectedWebsite: Website
 
-  @Environment(\.websiteBaseURLs) private var websiteBaseURLs
-  @Environment(\.shikimoriBaseURL) private var shikimoriBaseURL
+  #if os(iOS)
+    @Environment(\.websiteBaseURLs) private var websiteBaseURLs
+  #endif
 
   // MARK: Properties
 
@@ -40,24 +41,16 @@ struct Hentai365HomeView: View {
   // MARK: Content Properties
 
   var body: some View {
-    let baseURL = self.websiteBaseURLs.hentai365
-
     let currentYear = AiringSeason.current().year
     let periods: [CatalogService.Period] = [.year(currentYear), .year(currentYear - 1)]
 
     NavigationStack {
       ScrollView(.vertical) {
         VStack(spacing: LayoutSpacing.section) {
-          ShowCatalogSection(
-            title: "Случайные",
-            website: .hentai365,
+          RandomShowsSection(
+            service: self.catalogService,
             showDetailsService: self.showDetailsService,
-          ) { _ in
-            let page = try await self.catalogService.loadRandom(baseURL: baseURL)
-            return (page.shows, page.nextOffset)
-          }
-          .id(self.shikimoriBaseURL)
-          .id(baseURL)
+          )
 
           ForEach(periods, id: \.self) { period in
             SeasonalSection(
@@ -66,7 +59,6 @@ struct Hentai365HomeView: View {
               service: self.catalogService,
               showDetailsService: self.showDetailsService,
             )
-            .id(baseURL)
           }
 
           TopScoredSection(
@@ -74,23 +66,18 @@ struct Hentai365HomeView: View {
             service: self.catalogService,
             showDetailsService: self.showDetailsService,
           )
-          .id(baseURL)
 
           MostPopularSection(
             website: .hentai365,
             service: self.catalogService,
             showDetailsService: self.showDetailsService,
           )
-          .id(self.shikimoriBaseURL)
-          .id(baseURL)
 
           MostAnticipatedSection(
             website: .hentai365,
             service: self.catalogService,
             showDetailsService: self.showDetailsService,
           )
-          .id(self.shikimoriBaseURL)
-          .id(baseURL)
         }
         .horizontalSafeAreaPadding()
       }
@@ -101,7 +88,7 @@ struct Hentai365HomeView: View {
           }
         }
         .navigationTitle(.init(verbatim: "Hentai 365"))
-        .navigationSubtitle(.init(verbatim: baseURL.host() ?? ""))
+        .navigationSubtitle(.init(verbatim: self.websiteBaseURLs.hentai365.host() ?? ""))
       #elseif os(tvOS)
         .homeProfileButton(self.profileButton)
       #endif

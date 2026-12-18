@@ -7,6 +7,7 @@ struct MostPopularSection: View {
   // MARK: SwiftUI Properties
 
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
+  @Environment(\.shikimoriBaseURL) private var shikimoriBaseURL
 
   // MARK: Properties
 
@@ -27,5 +28,7 @@ struct MostPopularSection: View {
       let page = try await self.service.loadMostPopular(website: self.website, baseURL: baseURL, offset: offset)
       return (page.shows, page.nextOffset)
     }
+    .id(self.shikimoriBaseURL)
+    .id(baseURL)
   }
 }

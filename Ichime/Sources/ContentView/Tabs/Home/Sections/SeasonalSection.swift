@@ -38,5 +38,7 @@ struct SeasonalSection: View {
       let page = try await self.service.loadSeasonal(baseURL: baseURL, period: self.period, offset: offset)
       return (page.shows, page.nextOffset)
     }
+    .id(self.period)
+    .id(baseURL)
   }
 }

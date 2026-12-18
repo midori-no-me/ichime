@@ -4,6 +4,23 @@ import OrderedCollections
 import SwiftUI
 
 struct CurrentlyWatchingSection: View {
+  // MARK: SwiftUI Properties
+
+  @Environment(\.websiteBaseURLs) private var websiteBaseURLs
+
+  // MARK: Properties
+
+  let service: CurrentlyWatchingService
+
+  // MARK: Content Properties
+
+  var body: some View {
+    CurrentlyWatchingContent(service: self.service)
+      .id(self.websiteBaseURLs.anime365)
+  }
+}
+
+private struct CurrentlyWatchingContent: View {
   // MARK: Nested Types
 
   private enum LoadState {

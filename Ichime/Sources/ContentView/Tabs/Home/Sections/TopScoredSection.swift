@@ -27,5 +27,6 @@ struct TopScoredSection: View {
       let page = try await self.service.loadTopScored(baseURL: baseURL, offset: offset)
       return (page.shows, page.nextOffset)
     }
+    .id(baseURL)
   }
 }

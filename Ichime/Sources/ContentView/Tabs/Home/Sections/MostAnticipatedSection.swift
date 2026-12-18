@@ -7,6 +7,7 @@ struct MostAnticipatedSection: View {
   // MARK: SwiftUI Properties
 
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
+  @Environment(\.shikimoriBaseURL) private var shikimoriBaseURL
 
   // MARK: Properties
 
@@ -31,5 +32,7 @@ struct MostAnticipatedSection: View {
       )
       return (page.shows, page.nextOffset)
     }
+    .id(self.shikimoriBaseURL)
+    .id(baseURL)
   }
 }
