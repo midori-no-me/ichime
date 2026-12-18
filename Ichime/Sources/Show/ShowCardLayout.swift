@@ -8,15 +8,20 @@ struct ShowCardLayout: DynamicProperty {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
   #endif
 
-  // MARK: Properties
-
-  #if os(tvOS)
-    let spacing: CGFloat = 64
-  #else
-    let spacing: CGFloat = 12
-  #endif
-
   // MARK: Computed Properties
+
+  var spacing: CGFloat {
+    #if os(tvOS)
+      64
+    #else
+      if UIDevice.current.userInterfaceIdiom == .phone || self.horizontalSizeClass == .compact {
+        return 12
+      }
+      else {
+        return 18
+      }
+    #endif
+  }
 
   var columnCount: Int {
     #if os(tvOS)
@@ -24,9 +29,7 @@ struct ShowCardLayout: DynamicProperty {
     #else
       return switch (self.horizontalSizeClass, self.verticalSizeClass) {
       case (.regular, .regular): 7
-      case (.compact, .regular): 3
-      case (.regular, .compact), (.compact, .compact): 4
-      default: 2
+      default: 3
       }
     #endif
   }
