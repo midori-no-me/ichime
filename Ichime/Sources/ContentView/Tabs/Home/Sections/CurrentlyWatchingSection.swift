@@ -98,16 +98,12 @@ struct CurrentlyWatchingSection: View {
 
   private var header: some View {
     #if os(tvOS)
-      SectionHeader(title: self.title)
+      SectionHeader(self.title)
     #else
-      NavigationLink {
+      SectionHeader.Link(self.title) {
         Text("Здесь будет список серий к просмотру")
           .navigationTitle(self.title)
-      } label: {
-        SectionHeader(title: self.title)
-          .contentShape(Rectangle())
       }
-      .buttonStyle(.plain)
     #endif
   }
 

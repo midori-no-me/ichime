@@ -353,7 +353,7 @@ struct ShowDetailView: View {
 
   private func episodeList(_ episodes: [Show.Episode]) -> some View {
     VStack {
-      SectionHeader(title: "Эпизоды")
+      SectionHeader("Эпизоды")
 
       ScrollView(.horizontal) {
         VideoCardHStack(cards: episodes, loadMore: nil) { episode in

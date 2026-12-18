@@ -1,12 +1,56 @@
 import SwiftUI
 
 struct SectionHeader: View {
+  // MARK: Nested Types
+
+  #if !os(tvOS)
+    struct Link<Destination: View>: View {
+      // MARK: Properties
+
+      let title: LocalizedStringKey
+      let destination: () -> Destination
+
+      // MARK: Lifecycle
+
+      init(_ title: LocalizedStringKey, @ViewBuilder destination: @escaping () -> Destination) {
+        self.title = title
+        self.destination = destination
+      }
+
+      // MARK: Content Properties
+
+      var body: some View {
+        NavigationLink(destination: self.destination) {
+          SectionHeader(self.title, showsChevron: true)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+      }
+    }
+  #endif
+
   // MARK: Properties
 
   let title: LocalizedStringKey
 
   #if !os(tvOS)
-    var showsChevron = false
+    private let showsChevron: Bool
+  #endif
+
+  // MARK: Lifecycle
+
+  init(_ title: LocalizedStringKey) {
+    self.title = title
+    #if !os(tvOS)
+      self.showsChevron = false
+    #endif
+  }
+
+  #if !os(tvOS)
+    private init(_ title: LocalizedStringKey, showsChevron: Bool) {
+      self.title = title
+      self.showsChevron = showsChevron
+    }
   #endif
 
   // MARK: Content Properties
@@ -43,7 +87,7 @@ struct SectionHeader: View {
     ScrollView(.vertical) {
       VStack(spacing: 24) {
         VStack(alignment: .leading) {
-          Section(header: SectionHeader(title: "Популярное")) {
+          Section(header: SectionHeader("Популярное")) {
             ScrollView(.horizontal) {
               HStack {
                 ForEach(0..<5) { i in
@@ -59,7 +103,7 @@ struct SectionHeader: View {
         }
 
         VStack(alignment: .leading) {
-          Section(header: SectionHeader(title: "Самые популярные аниме за последний месяц")) {
+          Section(header: SectionHeader("Самые популярные аниме за последний месяц")) {
             ScrollView(.horizontal) {
               HStack {
                 ForEach(0..<5) { i in

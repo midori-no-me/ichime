@@ -110,16 +110,12 @@ struct ShowCatalogSection: View {
 
   private var header: some View {
     #if os(tvOS)
-      SectionHeader(title: self.title)
+      SectionHeader(self.title)
     #else
-      NavigationLink {
+      SectionHeader.Link(self.title) {
         Text("Тут будет сетка из карточек")
           .navigationTitle(self.title)
-      } label: {
-        SectionHeader(title: self.title)
-          .contentShape(Rectangle())
       }
-      .buttonStyle(.plain)
     #endif
   }
 
