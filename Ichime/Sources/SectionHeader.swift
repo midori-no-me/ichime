@@ -16,6 +16,7 @@ struct SectionHeader: View {
       Text(self.title)
         .font(.headline)
         .fontWeight(.bold)
+        .multilineTextAlignment(.leading)
         .foregroundStyle(.secondary)
         .accessibilityLabel(title)
         .accessibilityAddTraits(.isHeader)
@@ -28,7 +29,8 @@ struct SectionHeader: View {
       let label = self.showsChevron ? Text("\(title)\u{00A0}\(chevron)") : title
 
       label
-        .font(.title3.weight(.semibold))
+        .font(.title3)
+        .fontWeight(.semibold)
         .multilineTextAlignment(.leading)
         .accessibilityLabel(title)
         .accessibilityAddTraits(.isHeader)
@@ -40,39 +42,39 @@ struct SectionHeader: View {
   NavigationStack {
     ScrollView(.vertical) {
       VStack(spacing: 24) {
-        VStack {
-          SectionHeader(title: "Популярное")
-
-          ScrollView(.horizontal) {
-            HStack {
-              ForEach(0..<5) { i in
-                RoundedRectangle(cornerRadius: 12, style: .circular)
-                  .fill(.secondary)
-                  .frame(width: 100, height: 100)
+        VStack(alignment: .leading) {
+          Section(header: SectionHeader(title: "Популярное")) {
+            ScrollView(.horizontal) {
+              HStack {
+                ForEach(0..<5) { i in
+                  RoundedRectangle(cornerRadius: 12, style: .circular)
+                    .fill(.secondary)
+                    .frame(width: 100, height: 100)
+                }
               }
             }
+            .scrollClipDisabled()
+            .scrollIndicators(.hidden)
           }
-          .scrollClipDisabled()
-          .scrollIndicators(.hidden)
         }
 
-        VStack {
-          SectionHeader(title: "Самые популярные аниме за последний месяц")
-
-          ScrollView(.horizontal) {
-            HStack {
-              ForEach(0..<5) { i in
-                RoundedRectangle(cornerRadius: 12, style: .circular)
-                  .fill(.secondary)
-                  .frame(width: 100, height: 100)
+        VStack(alignment: .leading) {
+          Section(header: SectionHeader(title: "Самые популярные аниме за последний месяц")) {
+            ScrollView(.horizontal) {
+              HStack {
+                ForEach(0..<5) { i in
+                  RoundedRectangle(cornerRadius: 12, style: .circular)
+                    .fill(.secondary)
+                    .frame(width: 100, height: 100)
+                }
               }
             }
+            .scrollClipDisabled()
+            .scrollIndicators(.hidden)
           }
-          .scrollClipDisabled()
-          .scrollIndicators(.hidden)
         }
       }
-      .padding()
+      .horizontalSafeAreaPadding()
     }
   }
 }
