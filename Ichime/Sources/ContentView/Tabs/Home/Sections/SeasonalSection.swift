@@ -29,14 +29,23 @@ struct SeasonalSection: View {
   var body: some View {
     let baseURL = self.websiteBaseURLs[self.website]
 
-    ShowCatalogSection(
+    PaginatedShowCardSection(
       title: self.title,
-      website: self.website,
-      showDetailsService: self.showDetailsService,
-      showsSeasonOnCards: self.website == .hentai365,
-    ) { offset in
-      let page = try await self.service.loadSeasonal(baseURL: baseURL, period: self.period, offset: offset)
-      return (page.shows, page.nextOffset)
+      emptyDescription: "Ничего не нашлось.",
+      initialCursor: 0,
+      loadPage: { offset in
+        let page = try await self.service.loadSeasonal(baseURL: baseURL, period: self.period, offset: offset)
+        return (page.shows, page.nextOffset)
+      },
+    ) { show in
+      ShowPreviewCard(
+        show: show,
+        website: self.website,
+        showDetailsService: self.showDetailsService,
+        showsSeason: self.website == .hentai365,
+      )
+    } headerDestination: {
+      Text("Тут будет сетка из карточек")
     }
     .id(self.period)
     .id(baseURL)

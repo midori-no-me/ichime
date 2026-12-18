@@ -20,14 +20,23 @@ struct UpcomingSeasonSection: View {
   var body: some View {
     let baseURL = self.websiteBaseURLs.anime365
 
-    ShowCatalogSection(
+    PaginatedShowCardSection(
       title: LocalizedStringKey(self.season.cardLabel),
-      website: .anime365,
-      showDetailsService: self.showDetailsService,
-      showsSeasonOnCards: false,
-    ) { offset in
-      let page = try await self.service.loadUpcomingSeason(baseURL: baseURL, season: self.season, offset: offset)
-      return (page.shows, page.nextOffset)
+      emptyDescription: "Ничего не нашлось.",
+      initialCursor: 0,
+      loadPage: { offset in
+        let page = try await self.service.loadUpcomingSeason(baseURL: baseURL, season: self.season, offset: offset)
+        return (page.shows, page.nextOffset)
+      },
+    ) { show in
+      ShowPreviewCard(
+        show: show,
+        website: .anime365,
+        showDetailsService: self.showDetailsService,
+        showsSeason: false,
+      )
+    } headerDestination: {
+      Text("Тут будет сетка из карточек")
     }
     .id(self.season)
     .id(self.shikimoriBaseURL)

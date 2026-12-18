@@ -20,17 +20,26 @@ struct MostAnticipatedSection: View {
   var body: some View {
     let baseURL = self.websiteBaseURLs[self.website]
 
-    ShowCatalogSection(
+    PaginatedShowCardSection(
       title: "Самые ожидаемые",
-      website: self.website,
-      showDetailsService: self.showDetailsService,
-    ) { offset in
-      let page = try await self.service.loadMostAnticipated(
+      emptyDescription: "Ничего не нашлось.",
+      initialCursor: 0,
+      loadPage: { offset in
+        let page = try await self.service.loadMostAnticipated(
+          website: self.website,
+          baseURL: baseURL,
+          offset: offset,
+        )
+        return (page.shows, page.nextOffset)
+      },
+    ) { show in
+      ShowPreviewCard(
+        show: show,
         website: self.website,
-        baseURL: baseURL,
-        offset: offset,
+        showDetailsService: self.showDetailsService,
       )
-      return (page.shows, page.nextOffset)
+    } headerDestination: {
+      Text("Тут будет сетка из карточек")
     }
     .id(self.shikimoriBaseURL)
     .id(baseURL)

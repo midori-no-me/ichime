@@ -2,7 +2,6 @@ import IchimeCore
 import IchimeShow
 import IchimeShowCatalog
 import IchimeShowDetails
-import OrderedCollections
 import SwiftUI
 
 struct OngoingsSection: View {
@@ -20,14 +19,25 @@ struct OngoingsSection: View {
 
   var body: some View {
     let baseURL = self.websiteBaseURLs[self.website]
+    let currentSeason = AiringSeason.current()
 
-    ShowCatalogSection(
+    PaginatedShowCardSection(
       title: "Онгоинги",
-      website: self.website,
-      showDetailsService: self.showDetailsService,
-    ) { offset in
-      let page = try await self.service.loadOngoings(baseURL: baseURL, offset: offset)
-      return (page.shows, page.nextOffset)
+      emptyDescription: "Ничего не нашлось.",
+      initialCursor: 0,
+      loadPage: { offset in
+        let page = try await self.service.loadOngoings(baseURL: baseURL, offset: offset)
+        return (page.shows, page.nextOffset)
+      },
+    ) { show in
+      ShowPreviewCard(
+        show: show,
+        website: self.website,
+        showDetailsService: self.showDetailsService,
+        showsSeason: show.airingSeason != currentSeason,
+      )
+    } headerDestination: {
+      Text("Тут будет сетка из карточек")
     }
     .id(baseURL)
   }
