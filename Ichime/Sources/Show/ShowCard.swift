@@ -13,7 +13,8 @@ struct ShowCard<Label: View>: View {
     private let metadataChipsPadding: CGFloat = 12
     private let chipSpacing: CGFloat = 6
     private let textInsideChipPadding: CGFloat = 6
-    private let cornerRadius: CGFloat = 24  // Not used by this view on tvOS, but used in math. It's the same corder radius as .borderless button applies to an image.
+    // Match the borderless button's image corner radius when calculating the chip corner radius.
+    private let cornerRadius: CGFloat = 24
   #else
     private let metadataChipsPadding: CGFloat = 6
     private let chipSpacing: CGFloat = 4
