@@ -1,6 +1,12 @@
 import SwiftUI
 
 struct ShowCard<Label: View>: View {
+  // MARK: SwiftUI Properties
+
+  #if os(tvOS)
+    @Environment(\.isFocused) private var isFocused
+  #endif
+
   // MARK: Properties
 
   let imageURL: URL?
@@ -135,6 +141,8 @@ struct ShowCard<Label: View>: View {
       .font(.caption)
       #if !os(tvOS)
         .fontWeight(.semibold)
+      #else
+        .foregroundStyle(self.isFocused ? .primary : .secondary)
       #endif
       .redacted(reason: self.isPlaceholder ? .placeholder : [])
   }
