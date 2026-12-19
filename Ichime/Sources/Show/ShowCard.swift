@@ -61,52 +61,60 @@ struct ShowCard<Label: View>: View {
       .fixedSize(horizontal: false, vertical: true)
       .overlay {
         AsyncImage(url: self.imageURL, transaction: .init(animation: .default)) { phase in
-          if self.isPlaceholder {
-            EmptyView()
-          }
-          else if let image = phase.image {
-            image.resizable()
-              .scaledToFill()
-          }
-          else if phase.error != nil {
-            Image(systemName: "photo.trianglebadge.exclamationmark")
-          }
-          else if self.imageURL != nil && phase.image == nil {
-            Image(systemName: "photo")
-          }
-          else if self.imageURL != nil {
-            ProgressView()
-          }
-          else {
-            EmptyView()
-          }
-        }
-      }
-      .background(.quaternary)
-      .overlay(alignment: .center) {
-        VStack(spacing: 0) {
-          HStack(spacing: self.chipSpacing) {
-            ForEach(self.topChips, id: \.self) { chip in
-              self.chipView(text: chip)
-            }
-          }
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .padding(self.metadataChipsPadding)
-
-          Spacer(minLength: 0)
-
-          if !self.bottomChips.isEmpty {
-            VStack(alignment: .trailing) {
-              ForEach(self.bottomChips, id: \.self) { chip in
-                self.metadataView(text: chip)
+          Color.clear
+            .background(.quaternary)
+            .overlay {
+              if self.isPlaceholder {
+                EmptyView()
+              }
+              else if let image = phase.image {
+                image.resizable()
+                  .scaledToFill()
+              }
+              else if phase.error != nil {
+                Image(systemName: "photo.trianglebadge.exclamationmark")
+              }
+              else if self.imageURL != nil && phase.image == nil {
+                Image(systemName: "photo")
+              }
+              else if self.imageURL != nil {
+                ProgressView()
+              }
+              else {
+                EmptyView()
               }
             }
-            .padding(self.metadataChipsPadding)
-            .artworkShadeStart()
-          }
+            .overlay {
+              VStack(spacing: 0) {
+                HStack(spacing: self.chipSpacing) {
+                  ForEach(self.topChips, id: \.self) { chip in
+                    self.chipView(text: chip)
+                  }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(self.metadataChipsPadding)
+
+                Spacer(minLength: 0)
+
+                if !self.bottomChips.isEmpty {
+                  VStack(alignment: .trailing) {
+                    ForEach(self.bottomChips, id: \.self) { chip in
+                      self.metadataView(text: chip)
+                    }
+                  }
+                  .foregroundStyle(.primary)
+                  .colorScheme(.dark)
+                  .padding(self.metadataChipsPadding)
+                }
+              }
+              .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+              .background {
+                if !self.bottomChips.isEmpty {
+                  ArtworkShade()
+                }
+              }
+            }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .artworkShadeBackground()
       }
       #if os(tvOS)
         .clipped()
@@ -146,7 +154,6 @@ struct ShowCard<Label: View>: View {
       .font(.caption2)
       .frame(maxWidth: .infinity, alignment: .trailing)
       .lineLimit(1)
-      .colorScheme(.dark)
   }
 }
 
