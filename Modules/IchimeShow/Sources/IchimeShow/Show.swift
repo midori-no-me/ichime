@@ -4,11 +4,6 @@ import Foundation
 public struct Show: Sendable {
   // MARK: Nested Types
 
-  public struct Description: Sendable {
-    public let source: String
-    public let value: String
-  }
-
   public struct Episode: Identifiable, Sendable, Hashable {
     public let id: Int
     public let number: Double
@@ -26,7 +21,7 @@ public struct Show: Sendable {
 
   public let id: Int?
   public let title: ShowTitle
-  public let descriptions: [Description]
+  public let descriptions: [ShowDescription]
   public let posterURL: URL?
   public let smallPosterURL: URL?
   public let kind: ShowKind?
@@ -50,7 +45,7 @@ public struct Show: Sendable {
     else {
       self.title = ShowTitle(.init())
     }
-    self.descriptions = item.descriptions?.map { Description(source: $0.source, value: $0.value) } ?? []
+    self.descriptions = item.descriptions?.map(ShowDescription.init) ?? []
     self.posterURL = item.posterUrl
     self.smallPosterURL = item.posterUrlSmall
     self.kind = item._type.map(ShowKind.init(anime365Type:))

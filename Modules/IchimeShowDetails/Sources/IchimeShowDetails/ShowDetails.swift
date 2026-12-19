@@ -96,7 +96,7 @@ public struct ShowDetails: Sendable {
   public let title: ShowTitle
   public let posterURL: URL?
   public let smallPosterURL: URL?
-  public let descriptions: [Show.Description]
+  public let descriptions: [ShowDescription]
   public let kind: ShowKind?
   public let myAnimeListScore: Double?
   public let airingSeason: AiringSeason?

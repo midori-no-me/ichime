@@ -148,14 +148,14 @@ struct ShowDetailSections: View {
     .background(.quaternary, in: .rect(cornerRadius: 12))
   }
 
-  private func descriptionCard(_ description: Show.Description) -> some View {
+  private func descriptionCard(_ description: ShowDescription) -> some View {
     VStack(alignment: .leading, spacing: 8) {
       if !description.source.isEmpty {
         Text(verbatim: description.source)
           .font(.caption.weight(.semibold))
       }
 
-      Text(verbatim: description.value)
+      Text(verbatim: description.continuousText)
         .font(.caption)
         .foregroundStyle(.secondary)
     }

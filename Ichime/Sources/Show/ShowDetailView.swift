@@ -247,7 +247,7 @@ struct ShowDetailView: View {
         self.genresView(genres: show.genres)
       }
 
-      if let description = show.descriptions.first?.value {
+      if let description = show.descriptions.first?.continuousText {
         self.compactDescriptionView(description: description)
       }
 
