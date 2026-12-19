@@ -141,7 +141,7 @@ struct ShowDetailView: View {
       let usesColumns = self.horizontalSizeClass == .regular
 
       GeometryReader { viewport in
-        ArtworkScrollView(imageURL: show.posterURL, showsArtwork: !usesColumns) {
+        ArtworkScrollView(posterURL: show.posterURL, backgroundURL: show.smallPosterURL, showsArtwork: !usesColumns) {
           VStack(spacing: LayoutSpacing.section) {
             if usesColumns {
               self.wideHeader(for: show, maximumHeight: viewport.size.height)

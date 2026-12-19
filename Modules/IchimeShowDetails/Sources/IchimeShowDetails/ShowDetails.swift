@@ -95,6 +95,7 @@ public struct ShowDetails: Sendable {
 
   public let title: ShowTitle
   public let posterURL: URL?
+  public let smallPosterURL: URL?
   public let descriptions: [Show.Description]
   public let kind: ShowKind?
   public let myAnimeListScore: Double?
@@ -121,6 +122,7 @@ public struct ShowDetails: Sendable {
   init(show: Show, metadata: ShikimoriClient.AnimeMetadata?) {
     self.title = show.title
     self.posterURL = show.posterURL
+    self.smallPosterURL = show.smallPosterURL
     self.descriptions = show.descriptions
     self.kind = show.kind
     self.myAnimeListScore = show.myAnimeListScore

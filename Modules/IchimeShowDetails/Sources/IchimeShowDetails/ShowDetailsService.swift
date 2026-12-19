@@ -24,7 +24,7 @@ public struct ShowDetailsService {
       id: id,
       baseURL: baseURL,
       fields: [
-        .titles, .posterURL, .descriptions, .kind, .myAnimeListScore, .airingSeason, .year,
+        .titles, .posterURL, .smallPosterURL, .descriptions, .kind, .myAnimeListScore, .airingSeason, .year,
         .episodesTotal, .isAiring, .links, .genres, .episodes, .myAnimeListID,
       ],
     )

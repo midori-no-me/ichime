@@ -304,6 +304,7 @@ components:
         myAnimeListScore: { type: number }
         numberOfEpisodes: { type: integer }
         posterUrl: { $ref: '#/components/schemas/URL' }
+        posterUrlSmall: { $ref: '#/components/schemas/URL' }
         season: { type: string }
         titles:
           description: 'Названия тайтла. При отсутствии данных API может вернуть пустой массив.'

@@ -355,6 +355,8 @@ extension Components {
             public var numberOfEpisodes: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/posterUrl`.
             public var posterUrl: Components.Schemas.Url?
+            /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/posterUrlSmall`.
+            public var posterUrlSmall: Components.Schemas.Url?
             /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/season`.
             public var season: Swift.String?
             /// Названия тайтла. При отсутствии данных API может вернуть пустой массив.
@@ -419,6 +421,7 @@ extension Components {
             ///   - myAnimeListScore:
             ///   - numberOfEpisodes:
             ///   - posterUrl:
+            ///   - posterUrlSmall:
             ///   - season:
             ///   - titles: Названия тайтла. При отсутствии данных API может вернуть пустой массив.
             ///   - _type:
@@ -436,6 +439,7 @@ extension Components {
                 myAnimeListScore: Swift.Double? = nil,
                 numberOfEpisodes: Swift.Int? = nil,
                 posterUrl: Components.Schemas.Url? = nil,
+                posterUrlSmall: Components.Schemas.Url? = nil,
                 season: Swift.String? = nil,
                 titles: Components.Schemas.SeriesWithOptionalFields.TitlesPayload? = nil,
                 _type: Components.Schemas.SeriesType? = nil,
@@ -453,6 +457,7 @@ extension Components {
                 self.myAnimeListScore = myAnimeListScore
                 self.numberOfEpisodes = numberOfEpisodes
                 self.posterUrl = posterUrl
+                self.posterUrlSmall = posterUrlSmall
                 self.season = season
                 self.titles = titles
                 self._type = _type
@@ -471,6 +476,7 @@ extension Components {
                 case myAnimeListScore
                 case numberOfEpisodes
                 case posterUrl
+                case posterUrlSmall
                 case season
                 case titles
                 case _type = "type"

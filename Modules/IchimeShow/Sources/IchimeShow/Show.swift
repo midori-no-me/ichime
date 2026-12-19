@@ -28,6 +28,7 @@ public struct Show: Sendable {
   public let title: ShowTitle
   public let descriptions: [Description]
   public let posterURL: URL?
+  public let smallPosterURL: URL?
   public let kind: ShowKind?
   public let myAnimeListID: Int?
   public let myAnimeListScore: Double?
@@ -51,6 +52,7 @@ public struct Show: Sendable {
     }
     self.descriptions = item.descriptions?.map { Description(source: $0.source, value: $0.value) } ?? []
     self.posterURL = item.posterUrl
+    self.smallPosterURL = item.posterUrlSmall
     self.kind = item._type.map(ShowKind.init(anime365Type:))
     self.myAnimeListID = item.myAnimeListId
     self.myAnimeListScore = item.myAnimeListScore.flatMap { $0 > 0 ? $0 : nil }

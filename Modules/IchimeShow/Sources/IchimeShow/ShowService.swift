@@ -11,6 +11,7 @@ public struct ShowService {
     case descriptions
     case titles
     case posterURL = "posterUrl"
+    case smallPosterURL = "posterUrlSmall"
     case kind = "type"
     case myAnimeListID = "myAnimeListId"
     case myAnimeListScore

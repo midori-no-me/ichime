@@ -98,7 +98,8 @@ struct ArtworkScrollView<Content: View>: View {
 
   // MARK: Properties
 
-  let imageURL: URL?
+  let posterURL: URL?
+  let backgroundURL: URL?
   let showsArtwork: Bool
   let content: Content
 
@@ -107,8 +108,9 @@ struct ArtworkScrollView<Content: View>: View {
 
   // MARK: Lifecycle
 
-  init(imageURL: URL?, showsArtwork: Bool = true, @ViewBuilder content: () -> Content) {
-    self.imageURL = imageURL
+  init(posterURL: URL?, backgroundURL: URL?, showsArtwork: Bool = true, @ViewBuilder content: () -> Content) {
+    self.posterURL = posterURL
+    self.backgroundURL = backgroundURL ?? posterURL
     self.showsArtwork = showsArtwork
     self.content = content()
   }
@@ -126,7 +128,7 @@ struct ArtworkScrollView<Content: View>: View {
       ScrollView {
         self.content
           .frame(maxWidth: .infinity)
-          .padding(.top, self.showsArtwork && self.imageURL != nil ? contentPadding : 0)
+          .padding(.top, self.showsArtwork && self.posterURL != nil ? contentPadding : 0)
           .frame(minHeight: viewport.size.height, alignment: .top)
           .background {
             self.artworkBackground(
@@ -156,34 +158,42 @@ struct ArtworkScrollView<Content: View>: View {
   // MARK: Content Methods
 
   private func artworkBackground(viewportHeight: CGFloat, insets: EdgeInsets, transitionHeight: CGFloat) -> some View {
-    AsyncImage(url: self.imageURL, transaction: .init(animation: .default)) { phase in
+    AsyncImage(url: self.backgroundURL, transaction: .init(animation: .default)) { backgroundPhase in
       GeometryReader { geometry in
-        if let image = phase.image {
-          let safeAreaHeight = insets.top + insets.bottom
-          let height = geometry.size.height + safeAreaHeight
-          let blurHeight = max(1, min(height, viewportHeight + safeAreaHeight))
-          let visiblePosterHeight = geometry.size.width / self.artworkAspectRatio - self.scrollDistance
+        let safeAreaHeight = insets.top + insets.bottom
+        let height = geometry.size.height + safeAreaHeight
+        let blurHeight = max(1, min(height, viewportHeight + safeAreaHeight))
+        let visiblePosterHeight = geometry.size.width / self.artworkAspectRatio - self.scrollDistance
+        let sharesImage = self.posterURL == self.backgroundURL
 
-          ZStack(alignment: .topLeading) {
+        ZStack(alignment: .topLeading) {
+          if let image = backgroundPhase.image {
             ArtworkBackdrop(
               image: image,
               frameSize: CGSize(width: geometry.size.width, height: blurHeight),
               height: height
             )
+            .transition(.opacity)
+          }
 
-            if self.showsArtwork, visiblePosterHeight > 0 {
-              self.poster(
-                image,
-                width: geometry.size.width,
-                height: visiblePosterHeight,
-                transitionHeight: transitionHeight,
-              )
-              .offset(y: self.scrollDistance)
+          if self.showsArtwork, self.posterURL != nil {
+            AsyncImage(url: sharesImage ? nil : self.posterURL, transaction: .init(animation: .default)) {
+              posterPhase in
+              let image = sharesImage ? backgroundPhase.image : posterPhase.image
+              if let image, visiblePosterHeight > 0 {
+                self.poster(
+                  image,
+                  width: geometry.size.width,
+                  height: visiblePosterHeight,
+                  transitionHeight: transitionHeight,
+                )
+                .offset(y: self.scrollDistance)
+                .transition(.opacity)
+              }
             }
           }
-          .offset(y: -insets.top)
-          .transition(.opacity)
         }
+        .offset(y: -insets.top)
       }
       .ignoresSafeArea(.container, edges: .horizontal)
     }
