@@ -266,6 +266,7 @@ struct ShowDetailView: View {
         self.secondaryTitleView(title: secondaryTitle)
       }
     }
+    .fixedSize(horizontal: false, vertical: true)
     .frame(maxWidth: .infinity, alignment: .leading)
   }
 
