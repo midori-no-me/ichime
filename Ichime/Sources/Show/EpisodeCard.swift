@@ -52,10 +52,12 @@ struct EpisodeCard: View {
           else {
             Text(self.episode.number, format: .number.grouping(.never))
               .lineLimit(1)
+              .minimumScaleFactor(0.25)
           }
         }
         .font(.largeTitle.weight(.semibold))
         .foregroundStyle(.secondary)
+        .padding()
       }
       .overlay(alignment: .bottomTrailing) {
         if let uploadedAt = self.episode.uploadedAt {
