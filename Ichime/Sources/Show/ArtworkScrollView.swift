@@ -20,19 +20,79 @@ private enum ArtworkFade {
   }
 }
 
-struct ArtworkScrollView<Content: View>: View {
+private struct ArtworkBackdrop: View {
   // MARK: Nested Types
 
-  private struct Artwork {
+  private struct RenderRequest: Equatable {
     let image: Image
-    let averageColor: UIColor?
+    let size: CGSize
   }
+
+  // MARK: Static Properties
+
+  private static let imageContext = CIContext()
 
   // MARK: SwiftUI Properties
 
-  @Environment(\.colorScheme) private var colorScheme
+  @State private var blurredImage: Image?
 
-  @State private var artwork: Artwork?
+  // MARK: Properties
+
+  let image: Image
+  let frameSize: CGSize
+  let height: CGFloat
+
+  // MARK: Content Properties
+
+  var body: some View {
+    let request = RenderRequest(image: self.image, size: self.frameSize)
+
+    GeometryReader { _ in
+      if let blurredImage = self.blurredImage {
+        let backdrop = blurredImage.resizable().frame(width: self.frameSize.width, height: self.frameSize.height)
+
+        // Mirror each edge into its bounce area without changing the main image's scale.
+        VStack(spacing: 0) {
+          backdrop.scaleEffect(x: 1, y: -1)
+          backdrop
+          backdrop.scaleEffect(x: 1, y: -1)
+        }
+        .scaleEffect(x: 1, y: self.height / self.frameSize.height, anchor: .top)
+        .offset(y: -self.height)
+        .opacity(0.5)
+      }
+    }
+    .task(id: request) {
+      self.blurredImage = self.renderBlurredImage(request)
+    }
+  }
+
+  // MARK: Functions
+
+  private func renderBlurredImage(_ request: RenderRequest) -> Image? {
+    guard request.size.width > 0 else { return nil }
+
+    let renderer = ImageRenderer(
+      content: request.image.resizable().frame(width: request.size.width, height: request.size.height)
+    )
+    renderer.scale = 0.25
+    guard let pixels = renderer.cgImage else { return nil }
+
+    let source = CIImage(cgImage: pixels)
+    let filter = CIFilter.gaussianBlur()
+    filter.inputImage = source.clampedToExtent()
+    filter.radius = 100 * Float(renderer.scale)
+    guard let output = filter.outputImage,
+      let blurred = Self.imageContext.createCGImage(output, from: source.extent)
+    else { return nil }
+
+    return Image(decorative: blurred, scale: renderer.scale)
+  }
+}
+
+struct ArtworkScrollView<Content: View>: View {
+  // MARK: SwiftUI Properties
+
   @State private var restingTopInset: CGFloat?
   @State private var scrollDistance: CGFloat = 0
 
@@ -44,35 +104,6 @@ struct ArtworkScrollView<Content: View>: View {
 
   private let artworkAspectRatio: CGFloat = 0.7123
   private let artworkOverlayHeight: CGFloat = 240
-
-  // MARK: Computed Properties
-
-  private var defaultBackgroundColor: Color {
-    #if os(tvOS)
-      .clear
-    #else
-      Color(uiColor: .systemBackground)
-    #endif
-  }
-
-  private var backgroundColor: Color {
-    guard let averageColor = self.artwork?.averageColor else {
-      return self.defaultBackgroundColor
-    }
-
-    var hue: CGFloat = 0
-    var saturation: CGFloat = 0
-    var brightness: CGFloat = 0
-    guard averageColor.getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: nil) else {
-      return self.defaultBackgroundColor
-    }
-
-    if self.colorScheme == .dark {
-      return Color(hue: hue, saturation: min(saturation * 1.35, 1), brightness: min(max(brightness * 0.55, 0.19), 0.40))
-    }
-
-    return Color(hue: hue, saturation: min(saturation * 0.36, 0.28), brightness: 0.96)
-  }
 
   // MARK: Lifecycle
 
@@ -92,64 +123,69 @@ struct ArtworkScrollView<Content: View>: View {
       let transitionHeight = min(self.artworkOverlayHeight, max(0, artworkHeight - insets.top))
       let contentPadding = max(0, artworkHeight - transitionHeight - insets.top)
 
-      ZStack(alignment: .top) {
-        self.artworkBackground(transitionHeight: transitionHeight)
+      ScrollView {
+        self.content
+          .frame(maxWidth: .infinity)
+          .padding(.top, self.showsArtwork && self.imageURL != nil ? contentPadding : 0)
+          .frame(minHeight: viewport.size.height, alignment: .top)
+          .background {
+            self.artworkBackground(
+              viewportHeight: viewport.size.height,
+              insets: insets,
+              transitionHeight: transitionHeight
+            )
+          }
+      }
+      .scrollBounceBehavior(.always)
+      .scrollEdgeEffectStyle(.soft, for: .top)
+      .onScrollGeometryChange(for: ScrollGeometry.self, of: { $0 }) { previous, current in
+        guard self.showsArtwork else { return }
 
-        ScrollView {
-          self.content
-            .frame(maxWidth: .infinity)
-            .padding(.top, self.showsArtwork && self.imageURL != nil ? contentPadding : 0)
-        }
-        .scrollBounceBehavior(.always)
-        .scrollEdgeEffectStyle(.soft, for: .top)
-        .onScrollGeometryChange(for: ScrollGeometry.self, of: { $0 }) { previous, current in
-          let previousRestingInset = self.restingTopInset ?? current.contentInsets.top
-          let wasOverscrolling = previous.contentOffset.y < -previousRestingInset
-          let isOverscrolling = current.contentOffset.y < -current.contentInsets.top
+        let previousRestingInset = self.restingTopInset ?? current.contentInsets.top
+        let wasOverscrolling = previous.contentOffset.y < -previousRestingInset
+        let isOverscrolling = current.contentOffset.y < -current.contentInsets.top
 
-          // Adopt layout insets at rest and keep the reference fixed through refresh.
-          let restingTopInset = wasOverscrolling || isOverscrolling ? previousRestingInset : current.contentInsets.top
-          self.restingTopInset = restingTopInset
-          self.scrollDistance = current.contentOffset.y + restingTopInset
-        }
+        // Adopt layout insets at rest and keep the reference fixed through refresh.
+        let restingTopInset = wasOverscrolling || isOverscrolling ? previousRestingInset : current.contentInsets.top
+        self.restingTopInset = restingTopInset
+        self.scrollDistance = min(current.contentOffset.y + restingTopInset, artworkHeight)
       }
     }
   }
 
   // MARK: Content Methods
 
-  private func artworkBackground(transitionHeight: CGFloat) -> some View {
+  private func artworkBackground(viewportHeight: CGFloat, insets: EdgeInsets, transitionHeight: CGFloat) -> some View {
     AsyncImage(url: self.imageURL, transaction: .init(animation: .default)) { phase in
-      ZStack(alignment: .top) {
-        self.defaultBackgroundColor.ignoresSafeArea()
+      GeometryReader { geometry in
+        if let image = phase.image {
+          let safeAreaHeight = insets.top + insets.bottom
+          let height = geometry.size.height + safeAreaHeight
+          let blurHeight = max(1, min(height, viewportHeight + safeAreaHeight))
+          let visiblePosterHeight = geometry.size.width / self.artworkAspectRatio - self.scrollDistance
 
-        if let artwork = self.artwork {
-          ZStack(alignment: .top) {
-            self.backgroundColor.ignoresSafeArea()
+          ZStack(alignment: .topLeading) {
+            ArtworkBackdrop(
+              image: image,
+              frameSize: CGSize(width: geometry.size.width, height: blurHeight),
+              height: height
+            )
 
-            if self.showsArtwork {
-              GeometryReader { geometry in
-                let visibleHeight = geometry.size.width / self.artworkAspectRatio - self.scrollDistance
-
-                if visibleHeight > 0 {
-                  self.poster(
-                    artwork.image,
-                    width: geometry.size.width,
-                    height: visibleHeight,
-                    transitionHeight: transitionHeight,
-                  )
-                }
-              }
-              .ignoresSafeArea(.container, edges: [.top, .horizontal])
+            if self.showsArtwork, visiblePosterHeight > 0 {
+              self.poster(
+                image,
+                width: geometry.size.width,
+                height: visiblePosterHeight,
+                transitionHeight: transitionHeight,
+              )
+              .offset(y: self.scrollDistance)
             }
           }
+          .offset(y: -insets.top)
           .transition(.opacity)
         }
       }
-      .animation(.default, value: self.artwork?.image)
-      .onChange(of: phase.image, initial: true) { _, image in
-        self.artwork = image.map { Artwork(image: $0, averageColor: self.averageColor(of: $0)) }
-      }
+      .ignoresSafeArea(.container, edges: .horizontal)
     }
     .allowsHitTesting(false)
     .accessibilityHidden(true)
@@ -193,37 +229,5 @@ struct ArtworkScrollView<Content: View>: View {
     else {
       poster
     }
-  }
-
-  // MARK: Functions
-
-  private func averageColor(of image: Image) -> UIColor? {
-    let thumbnail = ImageRenderer(content: image.resizable().interpolation(.high).frame(width: 32, height: 32))
-    guard let pixels = thumbnail.cgImage else { return nil }
-
-    let image = CIImage(cgImage: pixels)
-    let average = CIFilter.areaAverage()
-    average.inputImage = image
-    average.extent = image.extent
-    guard let output = average.outputImage else { return nil }
-
-    var pixel = [UInt8](repeating: 0, count: 4)
-    CIContext().render(
-      output,
-      toBitmap: &pixel,
-      rowBytes: pixel.count,
-      bounds: output.extent,
-      format: .RGBA8,
-      colorSpace: CGColorSpace(name: CGColorSpace.sRGB),
-    )
-
-    guard pixel[3] != 0 else { return nil }
-    let alpha = CGFloat(pixel[3])
-    return UIColor(
-      red: CGFloat(pixel[0]) / alpha,
-      green: CGFloat(pixel[1]) / alpha,
-      blue: CGFloat(pixel[2]) / alpha,
-      alpha: 1
-    )
   }
 }

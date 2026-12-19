@@ -142,7 +142,7 @@ struct ShowDetailView: View {
 
       GeometryReader { viewport in
         ArtworkScrollView(imageURL: show.posterURL, showsArtwork: !usesColumns) {
-          LazyVStack(spacing: LayoutSpacing.section) {
+          VStack(spacing: LayoutSpacing.section) {
             if usesColumns {
               self.wideHeader(for: show, maximumHeight: viewport.size.height)
             }
@@ -165,6 +165,8 @@ struct ShowDetailView: View {
 
             ShowInformationSection(show: show)
           }
+          // Keep horizontal carousels at their ideal height so they don't inflate the gaps between sections.
+          .fixedSize(horizontal: false, vertical: true)
           .horizontalSafeAreaPadding()
         }
       }
