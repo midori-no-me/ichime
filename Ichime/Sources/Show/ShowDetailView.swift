@@ -37,6 +37,7 @@ struct ShowDetailView: View {
   @Environment(\.preferredTitleLanguage) private var preferredTitleLanguage
   @State private var state: LoadState = .loading
   @State private var isLoading = false
+  @State private var screenshotGallery: ShowScreenshotGallery.Presentation?
 
   // MARK: Properties
 
@@ -110,6 +111,9 @@ struct ShowDetailView: View {
       }
     #endif
     .refreshable { await self.load() }
+    .fullScreenCover(item: self.$screenshotGallery) { gallery in
+      ShowScreenshotGallery(screenshots: gallery.screenshots, selectedIndex: gallery.selectedIndex)
+    }
     .task {
       if case .loading = self.state {
         await self.load()
@@ -139,6 +143,14 @@ struct ShowDetailView: View {
             if !show.episodes.isEmpty {
               self.episodeList(show.episodes)
             }
+
+            if !show.screenshotURLs.isEmpty {
+              ShowScreenshotsSection(screenshots: show.screenshotURLs) { index in
+                self.screenshotGallery = .init(screenshots: show.screenshotURLs, selectedIndex: index)
+              }
+            }
+
+            ShowDetailSections(show: show)
 
             ShowInformationSection(show: show)
           }
