@@ -12,7 +12,7 @@ struct ShowCardLayout: DynamicProperty {
 
   @MainActor var spacing: CGFloat {
     #if os(tvOS)
-      64
+      48
     #else
       if UIDevice.current.userInterfaceIdiom == .phone || self.horizontalSizeClass == .compact {
         return 12
