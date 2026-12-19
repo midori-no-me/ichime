@@ -35,6 +35,7 @@ struct ShowScreenshotCard: View {
         }
         .colorScheme(.dark)
       }
+      .hoverEffect(.highlight)
       .accessibilityElement(children: .ignore)
       #if !os(tvOS)
         .overlay {

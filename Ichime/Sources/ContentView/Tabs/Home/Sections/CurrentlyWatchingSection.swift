@@ -32,6 +32,11 @@ struct CurrentlyWatchingSection: View {
           label: ShowTitleView(title: episode.showTitle),
         )
       }
+      #if os(tvOS)
+        .buttonStyle(.borderless)
+      #else
+        .buttonStyle(.plain)
+      #endif
     }
     .id(self.websiteBaseURLs.anime365)
   }

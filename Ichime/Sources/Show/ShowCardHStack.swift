@@ -35,11 +35,6 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
   private var cardViews: some View {
     ForEach(self.cards, id: \.self) { card in
       self.sizedCard(self.renderCard(card))
-        #if os(tvOS)
-          .buttonStyle(.borderless)
-        #else
-          .buttonStyle(.plain)
-        #endif
         .task {
           if let loadMore, self.cards.last == card {
             await loadMore()

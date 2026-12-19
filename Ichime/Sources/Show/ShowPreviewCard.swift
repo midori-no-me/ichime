@@ -52,5 +52,10 @@ struct ShowPreviewCard: View {
         label: ShowTitleView(title: self.show.title),
       )
     }
+    #if os(tvOS)
+      .buttonStyle(.borderless)
+    #else
+      .buttonStyle(.plain)
+    #endif
   }
 }

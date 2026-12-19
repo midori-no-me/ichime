@@ -141,7 +141,7 @@ struct ShowDetailView: View {
             }
 
             if !show.episodes.isEmpty {
-              self.episodeList(show.episodes)
+              EpisodeCardsSection(episodes: show.episodes)
             }
 
             if !show.screenshotURLs.isEmpty {
@@ -201,6 +201,12 @@ struct ShowDetailView: View {
       if show.isAiring && !ongoingFacts.isEmpty {
         self.ongoingFactChipsView(facts: ongoingFacts)
       }
+
+      #if os(tvOS)
+        NavigationLink(destination: Text("episodes")) {
+          Label("Смотреть", systemImage: "play")
+        }
+      #endif
 
       if self.navigationShowTitle == nil {
         self.primaryAndSecondaryTitlesView(showTitle: show.title)
@@ -354,25 +360,6 @@ struct ShowDetailView: View {
       //      .background(.thinMaterial)
       .glassEffect()
     //      .clipShape(.rect(cornerRadius: 6))
-  }
-
-  private func episodeList(_ episodes: [Show.Episode]) -> some View {
-    VStack {
-      SectionHeader("Эпизоды")
-
-      ScrollView(.horizontal) {
-        VideoCardHStack(cards: episodes, loadMore: nil) { episode in
-          var bottomChips: [String] = []
-
-          if let uploadedAt = episode.uploadedAt {
-            bottomChips.append(EpisodeUploadDateFormatter.string(for: uploadedAt))
-          }
-
-          return VideoCard(imageURL: nil, topChips: [], bottomChips: bottomChips, label: episode.label)
-        }
-      }
-      .scrollIndicators(.hidden)
-    }
   }
 
   // MARK: Functions
