@@ -73,13 +73,39 @@ struct ShowInformationSection: View {
     }
     let genres = self.show.genres
 
-    return [
+    var rows = [
       Row(title: "Жанры", value: genres.isEmpty ? nil : Text(verbatim: genres.joined(separator: ", "))),
       Row(
         title: "Названия",
         value: titles.isEmpty ? nil : Text(verbatim: titles.joined(separator: ", ")),
       ),
     ]
+
+    if let linksText = self.linksText {
+      rows.append(Row(title: "Ссылки", value: linksText))
+    }
+
+    return rows
+  }
+
+  private var linksText: Text? {
+    #if os(tvOS)
+      return nil
+    #else
+      guard !self.show.links.isEmpty else { return nil }
+
+      var text = AttributedString()
+      for (index, link) in self.show.links.enumerated() {
+        if index > 0 {
+          text += AttributedString(", ")
+        }
+
+        var label = AttributedString(link.title)
+        label.link = link.url
+        text += label
+      }
+      return Text(text)
+    #endif
   }
 
   // MARK: Content Properties

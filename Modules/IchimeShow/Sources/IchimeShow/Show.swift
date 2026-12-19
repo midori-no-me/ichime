@@ -13,8 +13,27 @@ public struct Show: Sendable {
   }
 
   public struct Link: Sendable {
+    // MARK: Properties
+
     public let title: String
     public let url: URL
+
+    // MARK: Lifecycle
+
+    init(_ link: Components.Schemas.SeriesLink) {
+      let title = link.title.trimmingCharacters(in: .whitespacesAndNewlines)
+      self.title =
+        if !title.isEmpty {
+          title
+        }
+        else if let host = link.url.host(percentEncoded: false), !host.isEmpty {
+          host
+        }
+        else {
+          link.url.absoluteString
+        }
+      self.url = link.url
+    }
   }
 
   // MARK: Properties
@@ -55,7 +74,7 @@ public struct Show: Sendable {
     self.year = item.year.flatMap { $0 > 0 ? $0 : nil }
     self.episodesTotal = item.numberOfEpisodes.flatMap { $0 > 0 ? $0 : nil }
     self.isAiring = item.isAiring.map { $0 == ._1 }
-    self.links = item.links?.map { Link(title: $0.title, url: $0.url) } ?? []
+    self.links = item.links?.map(Link.init) ?? []
     self.genres = item.genres?.map(\.title) ?? []
     self.episodes =
       item.episodes?.map { episode in
