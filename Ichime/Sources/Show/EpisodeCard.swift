@@ -56,7 +56,11 @@ struct EpisodeCard: View {
           }
         }
         .font(.largeTitle.weight(.semibold))
-        .foregroundStyle(.secondary)
+        #if os(tvOS)
+          .foregroundStyle(self.isFocused ? .primary : .secondary)
+        #else
+          .foregroundStyle(.secondary)
+        #endif
         .padding()
       }
       .overlay(alignment: .bottomTrailing) {
