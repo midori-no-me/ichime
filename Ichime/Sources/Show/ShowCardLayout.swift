@@ -25,7 +25,7 @@ struct ShowCardLayout: DynamicProperty {
 
   var columnCount: Int {
     #if os(tvOS)
-      return 5
+      return 6
     #else
       return switch (self.horizontalSizeClass, self.verticalSizeClass) {
       case (.regular, .regular): 7
