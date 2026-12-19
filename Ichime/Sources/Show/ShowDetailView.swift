@@ -56,11 +56,11 @@ struct ShowDetailView: View {
   #if os(tvOS)
     private let metadataSectionsSpacing: CGFloat = 24
     private let factChipsSpacing: CGFloat = 12
-    private let labelToIconSpacing: CGFloat = 8
+    private let factChipsLabelToIconSpacing: CGFloat = 8
   #else
     private let metadataSectionsSpacing: CGFloat = 12
     private let factChipsSpacing: CGFloat = 8
-    private let labelToIconSpacing: CGFloat = 4
+    private let factChipsLabelToIconSpacing: CGFloat = 4
   #endif
 
   // MARK: Computed Properties
@@ -312,7 +312,7 @@ struct ShowDetailView: View {
               let formattedScore = ShowScoreFormatter.string(for: score)
 
               Label(formattedScore, image: "MyAnimeList")
-                .labelIconToTitleSpacing(self.labelToIconSpacing)
+                .labelIconToTitleSpacing(self.factChipsLabelToIconSpacing)
                 .accessibilityLabel(Text("Оценка MyAnimeList \(formattedScore)"))
             case .rating(let rating):
               Text(verbatim: rating.label)
@@ -326,7 +326,7 @@ struct ShowDetailView: View {
             case .episodeCount(let count):
               Text("\(count, format: .number) эп.")
             case .studio(let name, let additionalCount):
-              HStack(spacing: 4) {
+              HStack(spacing: self.factChipsLabelToIconSpacing) {
                 Text(verbatim: name)
 
                 if additionalCount > 0 {
@@ -361,7 +361,7 @@ struct ShowDetailView: View {
               } icon: {
                 Image(systemName: "calendar")
               }
-              .labelIconToTitleSpacing(self.labelToIconSpacing)
+              .labelIconToTitleSpacing(self.factChipsLabelToIconSpacing)
               .accessibilityLabel(Text("Следующий эпизод \(release)"))
             }
           }
