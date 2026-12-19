@@ -1,5 +1,6 @@
 import Anime365Kit
 import IchimeCore
+import IchimeSettings
 import IchimeShow
 import IchimeShowDetails
 import IchimeUtils

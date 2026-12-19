@@ -1,3 +1,4 @@
+import IchimeSettings
 import IchimeShow
 import IchimeShowDetails
 import IchimeUtils
