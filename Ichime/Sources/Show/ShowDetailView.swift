@@ -53,6 +53,16 @@ struct ShowDetailView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   #endif
 
+  #if os(tvOS)
+    private let metadataSectionsSpacing: CGFloat = 24
+    private let factChipsSpacing: CGFloat = 12
+    private let labelToIconSpacing: CGFloat = 8
+  #else
+    private let metadataSectionsSpacing: CGFloat = 12
+    private let factChipsSpacing: CGFloat = 8
+    private let labelToIconSpacing: CGFloat = 4
+  #endif
+
   // MARK: Computed Properties
 
   private var navigationShowTitle: ShowTitle? {
@@ -198,20 +208,38 @@ struct ShowDetailView: View {
     let facts = self.facts(for: show)
     let ongoingFacts = self.ongoingFacts(for: show)
 
-    return VStack(alignment: .leading, spacing: 12) {
-      if show.isAiring && !ongoingFacts.isEmpty {
-        self.ongoingFactChipsView(facts: ongoingFacts)
-      }
-
+    return VStack(alignment: .leading, spacing: self.metadataSectionsSpacing) {
       #if os(tvOS)
-        NavigationLink(destination: Text("episodes")) {
-          Label("Смотреть", systemImage: "play")
+        self.primaryAndSecondaryTitlesView(showTitle: show.title)
+
+        HStack(spacing: 24) {
+          NavigationLink(destination: Text("episodes")) {
+            Label("Смотреть", systemImage: "play.fill")
+          }
+          .buttonStyle(.glass)
+          .controlSize(.large)
+
+          Button("Добавить в список", systemImage: "rectangle.stack.badge.plus.fill") {
+          }
+          .labelStyle(.iconOnly)
+          .buttonStyle(.glass)
+          .controlSize(.large)
+        }
+
+        if show.isAiring && !ongoingFacts.isEmpty {
+          self.ongoingFactChipsView(facts: ongoingFacts)
+        }
+
+        Spacer(minLength: 0)
+      #else
+        if show.isAiring && !ongoingFacts.isEmpty {
+          self.ongoingFactChipsView(facts: ongoingFacts)
+        }
+
+        if self.navigationShowTitle == nil {
+          self.primaryAndSecondaryTitlesView(showTitle: show.title)
         }
       #endif
-
-      if self.navigationShowTitle == nil {
-        self.primaryAndSecondaryTitlesView(showTitle: show.title)
-      }
 
       if self.horizontalSizeClass != .compact && !show.genres.isEmpty {
         self.genresView(genres: show.genres)
@@ -268,13 +296,13 @@ struct ShowDetailView: View {
     Text(description)
       .foregroundStyle(.secondary)
       .font(.subheadline)
-      .lineLimit(5)
+      .lineLimit(self.horizontalSizeClass == .compact ? 5 : 7)
       .frame(maxWidth: .infinity, alignment: .leading)
   }
 
   private func factChipsView(facts: [Fact]) -> some View {
     ScrollView(.horizontal) {
-      HStack(alignment: .center) {
+      HStack(alignment: .center, spacing: self.factChipsSpacing) {
         ForEach(facts, id: \.self) { fact in
           self.factChip {
             switch fact {
@@ -282,7 +310,7 @@ struct ShowDetailView: View {
               let formattedScore = ShowScoreFormatter.string(for: score)
 
               Label(formattedScore, image: "MyAnimeList")
-                .labelIconToTitleSpacing(4)
+                .labelIconToTitleSpacing(self.labelToIconSpacing)
                 .accessibilityLabel(Text("Оценка MyAnimeList \(formattedScore)"))
             case .rating(let rating):
               Text(verbatim: rating.label)
@@ -315,7 +343,7 @@ struct ShowDetailView: View {
 
   private func ongoingFactChipsView(facts: [OngoingFact]) -> some View {
     ScrollView(.horizontal) {
-      HStack(alignment: .center) {
+      HStack(alignment: .center, spacing: self.factChipsSpacing) {
         ForEach(facts, id: \.self) { fact in
           self.ongoingFactChip {
             switch fact {
@@ -331,7 +359,7 @@ struct ShowDetailView: View {
               } icon: {
                 Image(systemName: "calendar")
               }
-              .labelIconToTitleSpacing(4)
+              .labelIconToTitleSpacing(self.labelToIconSpacing)
               .accessibilityLabel(Text("Следующий эпизод \(release)"))
             }
           }
@@ -349,18 +377,22 @@ struct ShowDetailView: View {
       .clipShape(.rect(cornerRadius: 6))
       .overlay {
         RoundedRectangle(cornerRadius: 6)
-          .strokeBorder(.secondary, lineWidth: 1)
+          .strokeBorder(.quaternary, lineWidth: 1)
       }
   }
 
   private func ongoingFactChip(@ViewBuilder content: () -> some View) -> some View {
     content()
       .font(.caption2)
-      .padding(.horizontal, 8)
-      .padding(.vertical, 4)
-      //      .background(.thinMaterial)
+      #if os(tvOS)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+      #else
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+      #endif
+
       .glassEffect()
-    //      .clipShape(.rect(cornerRadius: 6))
   }
 
   // MARK: Functions
