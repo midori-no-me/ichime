@@ -1,3 +1,4 @@
+import IchimeShow
 import SwiftUI
 
 struct EpisodeCard: View {
@@ -9,9 +10,7 @@ struct EpisodeCard: View {
 
   // MARK: Properties
 
-  let number: Double
-  let label: String
-  let uploadedAt: Date?
+  let episode: Show.Episode
 
   #if os(tvOS)
     private let metadataChipsPadding: CGFloat = 12
@@ -45,13 +44,21 @@ struct EpisodeCard: View {
       .aspectRatio(1, contentMode: .fit)
       .fixedSize(horizontal: false, vertical: true)
       .overlay {
-        Text(self.number, format: .number.grouping(.never))
-          .font(.largeTitle.weight(.semibold))
-          .foregroundStyle(.secondary)
-          .lineLimit(1)
+        Group {
+          if self.episode.type == .preview {
+            Image(systemName: "popcorn")
+              .accessibilityLabel("Трейлер")
+          }
+          else {
+            Text(self.episode.number, format: .number.grouping(.never))
+              .lineLimit(1)
+          }
+        }
+        .font(.largeTitle.weight(.semibold))
+        .foregroundStyle(.secondary)
       }
       .overlay(alignment: .bottomTrailing) {
-        if let uploadedAt = self.uploadedAt {
+        if let uploadedAt = self.episode.uploadedAt {
           Text(verbatim: EpisodeUploadDateFormatter.string(for: uploadedAt))
             .font(.caption2)
             .foregroundStyle(.secondary)
@@ -65,7 +72,7 @@ struct EpisodeCard: View {
   }
 
   private var caption: some View {
-    Text(verbatim: self.label)
+    Text(verbatim: self.episode.label)
       .lineLimit(1, reservesSpace: true)
       .multilineTextAlignment(.center)
       .font(.caption)

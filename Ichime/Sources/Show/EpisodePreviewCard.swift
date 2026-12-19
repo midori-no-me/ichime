@@ -15,7 +15,7 @@ struct EpisodePreviewCard: View {
     NavigationLink {
       EpisodeDetailView(episodeID: self.episode.id)
     } label: {
-      EpisodeCard(number: self.episode.number, label: self.episode.label, uploadedAt: self.episode.uploadedAt)
+      EpisodeCard(episode: self.episode)
     }
     #if os(tvOS)
       .buttonStyle(.borderless)
