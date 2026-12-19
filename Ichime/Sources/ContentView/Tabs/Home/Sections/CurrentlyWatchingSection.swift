@@ -23,7 +23,7 @@ struct CurrentlyWatchingSection: View {
       },
     ) { episode in
       NavigationLink {
-        Text("\(episode.id)")
+        EpisodeDetailView(episodeID: episode.id)
       } label: {
         ShowCard(
           imageURL: episode.posterURL,

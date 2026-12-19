@@ -9,5 +9,7 @@ struct EpisodeDetailView: View {
 
   var body: some View {
     Text(self.episodeID, format: .number.grouping(.never))
+
+    Button("Noop") {}
   }
 }
