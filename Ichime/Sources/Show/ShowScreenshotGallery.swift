@@ -38,8 +38,10 @@ struct ShowScreenshotGallery: View {
 
   var body: some View {
     NavigationStack {
-      self.pager
-        #if os(iOS)
+      #if os(tvOS)
+        self.tvPager
+      #else
+        self.fullWidthPager
           .navigationTitle("Скриншот")
           .navigationSubtitle(self.subtitle)
           .navigationBarTitleDisplayMode(.inline)
@@ -52,32 +54,34 @@ struct ShowScreenshotGallery: View {
           }
           .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
           .toolbarVisibility(self.showsControls ? .visible : .hidden, for: .navigationBar)
-        #endif
+      #endif
     }
-    #if os(iOS)
+    .preferredColorScheme(.dark)
+    #if os(tvOS)
+      .presentationBackground(.black)
+    #else
       .statusBarHidden(!self.showsControls)
     #endif
-    .preferredColorScheme(.dark)
   }
 
-  @ViewBuilder
-  private var pager: some View {
-    #if os(iOS)
-      self.fullWidthPager
-    #else
-      self.pages
-    #endif
-  }
-
-  private var pages: some View {
-    TabView(selection: self.$selectedIndex) {
-      ForEach(self.screenshots.indices, id: \.self) { index in
-        self.page(for: self.screenshots[index])
-          .tag(index)
+  #if os(tvOS)
+    private var tvPager: some View {
+      TabView(selection: self.$selectedIndex) {
+        ForEach(self.screenshots.indices, id: \.self) { index in
+          self.page(for: self.screenshots[index])
+            .focusable()
+            .frame(
+              maxWidth: .infinity,
+              maxHeight: .infinity
+            )
+            .ignoresSafeArea()
+            .tag(index)
+        }
       }
+      // For some reason the page indicator is glued to the bottom of the screen, seems like tvOS bug
+      .tabViewStyle(.page)
     }
-    .tabViewStyle(.page)
-  }
+  #endif
 
   #if os(iOS)
     private var fullWidthPager: some View {

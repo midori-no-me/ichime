@@ -25,7 +25,7 @@ struct EpisodeCardLayout: DynamicProperty {
 
   var columnCount: Int {
     #if os(tvOS)
-      return 6
+      return 7
     #else
       return switch (self.horizontalSizeClass, self.verticalSizeClass) {
       case (.regular, .regular): 7

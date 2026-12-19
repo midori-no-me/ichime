@@ -25,7 +25,7 @@ struct ShowScreenshotCardLayout: DynamicProperty {
 
   var columnCount: Int {
     #if os(tvOS)
-      5
+      4
     #else
       self.horizontalSizeClass == .regular ? 4 : 2
     #endif
