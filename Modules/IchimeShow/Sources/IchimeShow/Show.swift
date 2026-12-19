@@ -75,7 +75,11 @@ public struct Show: Sendable {
     self.episodesTotal = item.numberOfEpisodes.flatMap { $0 > 0 ? $0 : nil }
     self.isAiring = item.isAiring.map { $0 == ._1 }
     self.links = item.links?.map(Link.init) ?? []
-    self.genres = item.genres?.map(\.title) ?? []
+    self.genres =
+      item.genres?.compactMap { genre in
+        let title = genre.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        return title.isEmpty ? nil : title
+      } ?? []
     self.episodes =
       item.episodes?.map { episode in
         Episode(
