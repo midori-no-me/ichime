@@ -2,7 +2,7 @@ import IchimeShow
 import IchimeShowDetails
 import SwiftUI
 
-struct ShowDetailSections: View {
+struct ShowStudioAndDescriptionCards: View {
   // MARK: SwiftUI Properties
 
   #if !os(tvOS)

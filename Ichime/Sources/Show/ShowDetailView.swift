@@ -169,7 +169,9 @@ struct ShowDetailView: View {
               ShowPeopleSection(people: show.personRoles)
             }
 
-            ShowDetailSections(show: show)
+            if !show.studios.isEmpty || !show.descriptions.isEmpty {
+              ShowStudioAndDescriptionCards(show: show)
+            }
 
             ShowInformationSection(show: show)
 
