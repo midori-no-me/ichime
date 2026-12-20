@@ -1,0 +1,69 @@
+import IchimeSettings
+import IchimeShow
+import IchimeUtils
+import SwiftUI
+
+struct EpisodeListView: View {
+  // MARK: SwiftUI Properties
+
+  #if os(tvOS)
+    @Environment(\.dismiss) private var dismiss
+  #else
+    @Environment(\.preferredTitleLanguage) private var preferredTitleLanguage
+  #endif
+
+  // MARK: Properties
+
+  let episodes: [Show.Episode]
+  let title: ShowTitle
+
+  // MARK: Content Properties
+
+  var body: some View {
+    let dateFormat = EpisodeReleaseDateFormatter(.compact, relativeTo: .now)
+
+    List(self.episodes) { episode in
+      NavigationLink {
+        EpisodeDetailView(episodeID: episode.id)
+      } label: {
+        HStack {
+          Text(verbatim: episode.label)
+
+          Spacer()
+
+          if let uploadedAt = episode.uploadedAt {
+            Text(uploadedAt, format: dateFormat)
+              .foregroundStyle(.secondary)
+          }
+        }
+      }
+    }
+    #if os(tvOS)
+      .listStyle(.grouped)
+    #else
+      .listStyle(.insetGrouped)
+      .navigationTitle(Text(verbatim: self.title.preferredTitle(using: self.preferredTitleLanguage)))
+    #endif
+    .overlay {
+      if self.episodes.isEmpty {
+        #if os(tvOS)
+          ContentUnavailableView {
+            Label("Список эпизодов пуст", systemImage: "list.bullet")
+          } description: {
+            Text("Похоже, их ещё не загрузили.")
+          } actions: {
+            Button("Назад") {
+              self.dismiss()
+            }
+          }
+        #else
+          ContentUnavailableView {
+            Label("Список эпизодов пуст", systemImage: "list.bullet")
+          } description: {
+            Text("Похоже, их ещё не загрузили.")
+          }
+        #endif
+      }
+    }
+  }
+}

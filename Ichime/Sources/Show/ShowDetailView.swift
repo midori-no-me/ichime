@@ -175,7 +175,7 @@ struct ShowDetailView: View {
             }
 
             if !show.episodes.isEmpty {
-              EpisodeCardsSection(episodes: show.episodes)
+              EpisodeCardsSection(episodes: show.episodes, title: show.title)
             }
 
             if !show.screenshotURLs.isEmpty {
@@ -278,8 +278,10 @@ struct ShowDetailView: View {
         self.primaryAndSecondaryTitlesView(showTitle: show.title)
 
         HStack(spacing: 24) {
-          NavigationLink(destination: Text("episodes")) {
-            Label("Смотреть", systemImage: "play.fill")
+          NavigationLink {
+            EpisodeListView(episodes: show.episodes, title: show.title)
+          } label: {
+            Label("Смотреть", systemImage: show.episodes.isEmpty ? "play.slash.fill" : "play.fill")
           }
           .buttonStyle(.glass)
           .controlSize(.large)
