@@ -29,7 +29,7 @@ public struct ShowDetailsService {
       ],
     )
 
-    var metadata: ShikimoriClient.AnimeMetadata?
+    var metadata: ShikimoriClient.Anime?
     if let myAnimeListID = show.myAnimeListID, myAnimeListID > 0 {
       let client = ShikimoriClient(baseURL: self.shikimoriBaseURLRepository.baseURL)
       metadata = try? await client.animeMetadata(myAnimeListID: myAnimeListID)

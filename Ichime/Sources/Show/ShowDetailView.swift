@@ -161,6 +161,10 @@ struct ShowDetailView: View {
               }
             }
 
+            if !show.characterRoles.isEmpty {
+              ShowCharactersSection(characters: show.characterRoles)
+            }
+
             ShowDetailSections(show: show)
 
             ShowInformationSection(show: show)

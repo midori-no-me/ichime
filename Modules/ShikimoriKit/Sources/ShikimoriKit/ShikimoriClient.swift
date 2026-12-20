@@ -22,11 +22,7 @@ public struct ShikimoriClient: Sendable {
     let ids: String
   }
 
-  private struct AnimeID: Decodable {
-    let id: String
-  }
-
-  private struct Response<Anime: Decodable>: Decodable {
+  private struct Response: Decodable {
     // MARK: Nested Types
 
     struct Payload: Decodable {
@@ -92,7 +88,7 @@ public struct ShikimoriClient: Sendable {
   ) async throws -> [Int] {
     let query = """
       query CatalogAnimeIDs(
-        $page: Int!, $limit: Int!, $order: OrderEnum!, $rating: RatingString!, $censored: Boolean!,
+        $page: PositiveInt!, $limit: PositiveInt!, $order: OrderEnum!, $rating: RatingString!, $censored: Boolean!,
         $season: SeasonString, $status: AnimeStatusString
       ) {
         animes(page: $page, limit: $limit, order: $order, rating: $rating, censored: $censored, season: $season, status: $status) {
@@ -109,15 +105,15 @@ public struct ShikimoriClient: Sendable {
       season: season,
       status: status,
     )
-    let animes: [AnimeID] = try await self.fetchAnimes(Query(query: query, variables: variables))
+    let animes = try await self.fetchAnimes(Query(query: query, variables: variables))
 
     return try animes.map { anime in
-      guard let id = Int(anime.id), id > 0 else { throw RequestError.invalidResponse }
+      guard let value = anime.id, let id = Int(value), id > 0 else { throw RequestError.invalidResponse }
       return id
     }
   }
 
-  public func animeMetadata(myAnimeListID: Int) async throws -> AnimeMetadata? {
+  public func animeMetadata(myAnimeListID: Int) async throws -> Anime? {
     let query = """
       query AnimeMetadata($ids: String!) {
         animes(ids: $ids, limit: 1, censored: false) {
@@ -136,17 +132,18 @@ public struct ShikimoriClient: Sendable {
           characterRoles {
             id
             rolesRu
+            rolesEn
             character { name poster { mainAlt2xUrl } }
           }
         }
       }
       """
     let variables = MetadataVariables(ids: String(myAnimeListID))
-    let animes: [AnimeMetadata] = try await self.fetchAnimes(Query(query: query, variables: variables))
+    let animes = try await self.fetchAnimes(Query(query: query, variables: variables))
     return animes.first
   }
 
-  private func fetchAnimes<Variables: Encodable, Anime: Decodable>(_ query: Query<Variables>) async throws -> [Anime] {
+  private func fetchAnimes<Variables: Encodable>(_ query: Query<Variables>) async throws -> [Anime] {
     var request = URLRequest(url: self.endpoint)
     request.httpMethod = "POST"
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -158,7 +155,7 @@ public struct ShikimoriClient: Sendable {
     guard let response = response as? HTTPURLResponse else { throw RequestError.invalidResponse }
     guard (200..<300).contains(response.statusCode) else { throw RequestError.httpStatus(response.statusCode) }
 
-    let result = try JSONDecoder().decode(Response<Anime>.self, from: data)
+    let result = try JSONDecoder().decode(Response.self, from: data)
     if let errors = result.errors, !errors.isEmpty {
       throw RequestError.graphQL(errors.map(\.message))
     }

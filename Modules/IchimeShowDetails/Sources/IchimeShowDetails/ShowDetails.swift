@@ -91,6 +91,14 @@ public struct ShowDetails: Sendable {
     public let posterURL: URL?
   }
 
+  public struct Character: Identifiable, Sendable {
+    public let id: Int
+    public let rolesRu: [String]
+    public let rolesEn: [String]
+    public let name: String
+    public let posterURL: URL?
+  }
+
   // MARK: Properties
 
   public let title: ShowTitle
@@ -115,11 +123,11 @@ public struct ShowDetails: Sendable {
   public let screenshotURLs: [URL]
   public let relatedAnime: [RelatedAnime]
   public let personRoles: [Role]
-  public let characterRoles: [Role]
+  public let characterRoles: [Character]
 
   // MARK: Lifecycle
 
-  init(show: Show, metadata: ShikimoriClient.AnimeMetadata?) {
+  init(show: Show, metadata: ShikimoriClient.Anime?) {
     self.title = show.title
     self.posterURL = show.posterURL
     self.smallPosterURL = show.smallPosterURL
@@ -147,11 +155,19 @@ public struct ShowDetails: Sendable {
       guard let malID = related.anime?.malId, let id = Int(malID), id > 0 else { return nil }
       return RelatedAnime(relationKind: related.relationKind, myAnimeListID: id)
     }
-    self.personRoles = (metadata?.personRoles ?? []).compactMap {
-      Self.role(id: $0.id, rolesRu: $0.rolesRu, subject: $0.person)
+    self.personRoles = (metadata?.personRoles ?? []).compactMap { role in
+      guard let id = Int(role.id), id > 0, let person = role.person else { return nil }
+      return Role(id: id, rolesRu: role.rolesRu, name: person.name, posterURL: person.poster?.mainAlt2xUrl)
     }
-    self.characterRoles = (metadata?.characterRoles ?? []).compactMap {
-      Self.role(id: $0.id, rolesRu: $0.rolesRu, subject: $0.character)
+    self.characterRoles = (metadata?.characterRoles ?? []).compactMap { role in
+      guard let id = Int(role.id), id > 0, let character = role.character else { return nil }
+      return Character(
+        id: id,
+        rolesRu: Self.trimmedRoles(role.rolesRu),
+        rolesEn: Self.trimmedRoles(role.rolesEn),
+        name: character.name.trimmingCharacters(in: .whitespacesAndNewlines),
+        posterURL: character.poster?.mainAlt2xUrl,
+      )
     }
 
     let episodeNumberLimit = show.episodesTotal.map(Double.init) ?? .infinity
@@ -163,17 +179,10 @@ public struct ShowDetails: Sendable {
 
   // MARK: Static Functions
 
-  private static func role(
-    id: String,
-    rolesRu: [String],
-    subject: ShikimoriClient.AnimeMetadata.RoleSubject?,
-  ) -> Role? {
-    guard let id = Int(id), id > 0, let subject else { return nil }
-    return Role(
-      id: id,
-      rolesRu: rolesRu,
-      name: subject.name,
-      posterURL: subject.poster?.mainAlt2xUrl,
-    )
+  private static func trimmedRoles(_ roles: [String]) -> [String] {
+    roles.compactMap { role in
+      let trimmed = role.trimmingCharacters(in: .whitespacesAndNewlines)
+      return trimmed.isEmpty ? nil : trimmed
+    }
   }
 }

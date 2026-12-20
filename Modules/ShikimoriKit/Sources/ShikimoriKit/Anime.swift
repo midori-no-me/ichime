@@ -1,7 +1,7 @@
 import Foundation
 
 extension ShikimoriClient {
-  public struct AnimeMetadata: Decodable, Sendable {
+  public struct Anime: Decodable, Sendable {
     // MARK: Nested Types
 
     public struct Studio: Decodable, Sendable {
@@ -15,27 +15,20 @@ extension ShikimoriClient {
     }
 
     public struct Related: Decodable, Sendable {
-      // MARK: Nested Types
-
-      public struct Anime: Decodable, Sendable {
-        public let malId: String?
-      }
-
-      // MARK: Properties
-
       public let relationKind: String
       public let anime: Anime?
     }
 
-    public struct RoleSubject: Decodable, Sendable {
-      // MARK: Nested Types
+    public struct Poster: Decodable, Sendable {
+      public let mainAlt2xUrl: URL?
+    }
 
-      public struct Poster: Decodable, Sendable {
-        public let mainAlt2xUrl: URL?
-      }
+    public struct Person: Decodable, Sendable {
+      public let name: String
+      public let poster: Poster?
+    }
 
-      // MARK: Properties
-
+    public struct Character: Decodable, Sendable {
       public let name: String
       public let poster: Poster?
     }
@@ -43,17 +36,20 @@ extension ShikimoriClient {
     public struct PersonRole: Decodable, Sendable {
       public let id: String
       public let rolesRu: [String]
-      public let person: RoleSubject?
+      public let person: Person?
     }
 
     public struct CharacterRole: Decodable, Sendable {
       public let id: String
       public let rolesRu: [String]
-      public let character: RoleSubject?
+      public let rolesEn: [String]
+      public let character: Character?
     }
 
     // MARK: Properties
 
+    public let id: String?
+    public let malId: String?
     public let studios: [Studio]?
     public let nextEpisodeAt: String?
     public let rating: String?

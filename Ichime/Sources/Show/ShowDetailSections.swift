@@ -19,12 +19,8 @@ struct ShowDetailSections: View {
   // MARK: Content Properties
 
   var body: some View {
-    if !self.show.characterRoles.isEmpty {
-      self.rolesSection("Персонажи", roles: self.show.characterRoles)
-    }
-
     if !self.show.personRoles.isEmpty {
-      self.rolesSection("Люди", roles: self.show.personRoles, usesCircularPortraits: true)
+      self.peopleSection
     }
 
     if !self.show.studios.isEmpty || !self.show.descriptions.isEmpty {
@@ -49,32 +45,13 @@ struct ShowDetailSections: View {
     }
   }
 
-  // MARK: Content Methods
-
-  private func section<Content: View>(
-    _ title: LocalizedStringKey,
-    @ViewBuilder content: () -> Content,
-  ) -> some View {
-    VStack(alignment: .leading, spacing: 12) {
-      SectionHeader(title)
-        .frame(maxWidth: .infinity, alignment: .leading)
-
-      ScrollView(.horizontal, content: content)
-        .scrollIndicators(.hidden)
-    }
-  }
-
-  private func rolesSection(
-    _ title: LocalizedStringKey,
-    roles: [ShowDetails.Role],
-    usesCircularPortraits: Bool = false,
-  ) -> some View {
-    self.section(title) {
+  private var peopleSection: some View {
+    self.section("Люди") {
       LazyHStack(alignment: .top, spacing: 16) {
-        ForEach(roles) { role in
+        ForEach(self.show.personRoles) { role in
           self.card {
             VStack(spacing: 6) {
-              self.rolePortrait(role, isCircular: usesCircularPortraits)
+              self.personPortrait(role)
 
               Text(verbatim: role.name)
                 .font(.caption.weight(.semibold))
@@ -96,28 +73,37 @@ struct ShowDetailSections: View {
     }
   }
 
-  private func rolePortrait(_ role: ShowDetails.Role, isCircular: Bool) -> some View {
-    let shape = isCircular ? AnyShape(Circle()) : AnyShape(RoundedRectangle(cornerRadius: 12))
+  // MARK: Content Methods
 
-    return Color.clear
-      .aspectRatio(isCircular ? 1 : 2 / 3, contentMode: .fit)
+  private func section<Content: View>(
+    _ title: LocalizedStringKey,
+    @ViewBuilder content: () -> Content,
+  ) -> some View {
+    VStack(alignment: .leading, spacing: 12) {
+      SectionHeader(title)
+        .frame(maxWidth: .infinity, alignment: .leading)
+
+      ScrollView(.horizontal, content: content)
+        .scrollIndicators(.hidden)
+    }
+  }
+
+  private func personPortrait(_ role: ShowDetails.Role) -> some View {
+    Color.clear
+      .aspectRatio(1, contentMode: .fit)
       .background(.quaternary)
       .overlay {
         AsyncImage(url: role.posterURL) { phase in
           if let image = phase.image {
             image.resizable().scaledToFill()
           }
-          else if isCircular {
+          else {
             Text(verbatim: initials(from: role.name))
               .font(.title2.weight(.medium))
           }
-          else {
-            Image(systemName: "person.fill")
-              .foregroundStyle(.secondary)
-          }
         }
       }
-      .clipShape(shape)
+      .clipShape(Circle())
       .accessibilityHidden(true)
   }
 
