@@ -47,10 +47,21 @@ struct CharacterCard: View {
           }
           else if phase.error != nil {
             Image(systemName: "photo.trianglebadge.exclamationmark")
+              .font(.title2)
+              #if os(tvOS)
+                .foregroundStyle(self.isFocused ? .primary : .secondary)
+              #else
+                .foregroundStyle(.secondary)
+              #endif
           }
           else {
             Image(systemName: "person.fill")
-              .foregroundStyle(.secondary)
+              .font(.title2)
+              #if os(tvOS)
+                .foregroundStyle(self.isFocused ? .primary : .secondary)
+              #else
+                .foregroundStyle(.secondary)
+              #endif
           }
         }
       }

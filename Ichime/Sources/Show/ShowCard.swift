@@ -79,9 +79,21 @@ struct ShowCard<Label: View>: View {
               }
               else if phase.error != nil {
                 Image(systemName: "photo.trianglebadge.exclamationmark")
+                  .font(.title2)
+                  #if os(tvOS)
+                    .foregroundStyle(self.isFocused ? .primary : .secondary)
+                  #else
+                    .foregroundStyle(.secondary)
+                  #endif
               }
               else if self.imageURL != nil && phase.image == nil {
                 Image(systemName: "photo")
+                  .font(.title2)
+                  #if os(tvOS)
+                    .foregroundStyle(self.isFocused ? .primary : .secondary)
+                  #else
+                    .foregroundStyle(.secondary)
+                  #endif
               }
               else if self.imageURL != nil {
                 ProgressView()

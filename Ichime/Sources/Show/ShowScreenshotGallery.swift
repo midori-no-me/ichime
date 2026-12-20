@@ -134,6 +134,8 @@ struct ShowScreenshotGallery: View {
       }
       else if phase.error != nil {
         Image(systemName: "photo.trianglebadge.exclamationmark")
+          .font(.largeTitle)
+          .foregroundStyle(.secondary)
       }
       else if phase.image == nil {
         ProgressView()
