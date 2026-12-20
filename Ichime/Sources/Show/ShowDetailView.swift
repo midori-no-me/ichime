@@ -373,7 +373,7 @@ struct ShowDetailView: View {
             case .ongoing:
               Text("Онгоинг")
             case .premiereDate(let date):
-              let format = PremiereDateFormatter.style(.abbreviated)
+              let format = PremiereDateFormatter(.short)
 
               Label {
                 Text(date, format: format)

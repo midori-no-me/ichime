@@ -60,7 +60,7 @@ struct ShowInformationSection: View {
     let season = self.show.airingSeason.map { Text(verbatim: $0.cardLabel) }
     let year = self.show.year.map { Text(verbatim: String($0)) }
     let premiereDate = self.show.premiereDate.map {
-      Text($0, format: PremiereDateFormatter.style(.long))
+      Text($0, format: PremiereDateFormatter(.long))
     }
 
     let total = self.show.episodesTotal.map { Text($0, format: .number) } ?? Text(verbatim: "???")
