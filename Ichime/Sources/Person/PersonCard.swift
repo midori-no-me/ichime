@@ -47,6 +47,7 @@ struct PersonCard: View {
           else {
             Text(verbatim: initials(from: self.name))
               .font(.title2.weight(.medium))
+              .fontDesign(.rounded)
               .lineLimit(1)
               .minimumScaleFactor(0.25)
               .padding()

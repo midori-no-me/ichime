@@ -51,6 +51,7 @@ struct EpisodeCard: View {
           }
           else {
             Text(self.episode.number, format: .number.grouping(.never))
+              .fontDesign(.rounded)
               .lineLimit(1)
               .minimumScaleFactor(0.25)
           }
