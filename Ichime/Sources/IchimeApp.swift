@@ -1,13 +1,23 @@
+import Foundation
 import IchimeAuthSession
 import IchimeLibrary
 import IchimeSettings
 import IchimeShow
 import IchimeShowCatalog
 import IchimeShowDetails
+import IchimeUtils
 import SwiftUI
 
 @main
 struct IchimeApp: App {
+  // MARK: Static Properties
+
+  private static let imageSession: URLSession = {
+    let configuration = URLSessionConfiguration.default
+    configuration.httpAdditionalHeaders = ["User-Agent": AppInfo.userAgent]
+    return URLSession(configuration: configuration)
+  }()
+
   // MARK: SwiftUI Properties
 
   @UIApplicationDelegateAdaptor(AnalyticsAppDelegate.self) private var analyticsAppDelegate
@@ -44,6 +54,7 @@ struct IchimeApp: App {
           showService: self.showService,
         ),
       )
+      .asyncImageURLSession(Self.imageSession)
       .onChange(of: self.analyticsProfile, initial: true) { _, profile in
         self.analyticsAppDelegate.updateAnalyticsProfile(profile)
       }
