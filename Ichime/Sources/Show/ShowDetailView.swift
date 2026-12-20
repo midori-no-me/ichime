@@ -44,6 +44,10 @@ struct ShowDetailView: View {
   @State private var screenshotGallery: ShowScreenshotGallery.Presentation?
   @State private var descriptionPresentation: ShowDescriptionView.Presentation?
 
+  #if os(tvOS)
+    @FocusState private var isWatchButtonFocused: Bool
+  #endif
+
   // MARK: Properties
 
   let service: ShowDetailsService
@@ -271,6 +275,7 @@ struct ShowDetailView: View {
           }
           .buttonStyle(.glass)
           .controlSize(.large)
+          .focused(self.$isWatchButtonFocused)
 
           Button("Добавить в список", systemImage: "rectangle.stack.badge.plus.fill") {
           }
@@ -279,6 +284,7 @@ struct ShowDetailView: View {
           .controlSize(.large)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .defaultFocus(self.$isWatchButtonFocused, true, priority: .userInitiated)
 
         if !ongoingFacts.isEmpty {
           self.ongoingFactChipsView(facts: ongoingFacts)
