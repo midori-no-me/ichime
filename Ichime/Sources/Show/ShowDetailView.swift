@@ -385,15 +385,15 @@ struct ShowDetailView: View {
             case .minimumEpisodeCount(let count):
               Text("Вышло \(count, format: .number) эп.")
             case .nextEpisodeAt(let date):
-              let release = EpisodeReleaseDateFormatter.string(for: date)
+              let format = EpisodeReleaseDateFormatter(.short, relativeTo: .now)
 
               Label {
-                Text(verbatim: release)
+                Text(date, format: format)
               } icon: {
                 Image(systemName: "calendar")
               }
               .labelIconToTitleSpacing(self.factChipsLabelToIconSpacing)
-              .accessibilityLabel(Text("Следующий эпизод \(release)"))
+              .accessibilityLabel(Text("Следующий эпизод \(date, format: format)"))
             }
           }
         }

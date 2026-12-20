@@ -81,8 +81,8 @@ struct ShowInformationSection: View {
     guard self.show.isAiring else { return rows }
 
     if let date = self.show.nextEpisodeAt {
-      let release = EpisodeReleaseDateFormatter.string(for: date)
-      rows.append(Row(title: "Следующий эпизод", value: Text(verbatim: release)))
+      let format = EpisodeReleaseDateFormatter(.long, relativeTo: .now)
+      rows.append(Row(title: "Следующий эпизод", value: Text(date, format: format)))
     }
 
     return rows

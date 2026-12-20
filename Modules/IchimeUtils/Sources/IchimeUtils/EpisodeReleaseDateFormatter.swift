@@ -1,34 +1,75 @@
 import Foundation
 
-public enum EpisodeReleaseDateFormatter {
-  public static func string(
-    for date: Date,
-    calendar: Calendar = .autoupdatingCurrent,
-    locale: Locale = .autoupdatingCurrent,
-  ) -> String {
-    let now = Date.now
+public struct EpisodeReleaseDateFormatter: FormatStyle {
+  // MARK: Nested Types
+
+  public enum Width: String, Codable, Sendable {
+    case short
+    case long
+  }
+
+  // MARK: Properties
+
+  private let width: Width
+  private let currentDate: Date
+  private let calendar: Calendar
+  private var formattingLocale: Locale = .autoupdatingCurrent
+
+  // MARK: Lifecycle
+
+  public init(_ width: Width, relativeTo currentDate: Date, calendar: Calendar = .autoupdatingCurrent) {
+    self.width = width
+    self.currentDate = currentDate
+    self.calendar = calendar
+  }
+
+  // MARK: Functions
+
+  public func locale(_ locale: Locale) -> Self {
+    var style = self
+    style.formattingLocale = locale
+    return style
+  }
+
+  public func format(_ date: Date) -> String {
     let formatter = DateFormatter()
-    formatter.locale = locale
-    formatter.calendar = calendar
-    formatter.timeZone = calendar.timeZone
+    formatter.locale = self.formattingLocale
+    formatter.calendar = self.calendar
+    formatter.timeZone = self.calendar.timeZone
     formatter.formattingContext = .beginningOfSentence
 
-    let dayOffset = calendar.dateComponents(
+    let dayOffset = self.calendar.dateComponents(
       [.day],
-      from: calendar.startOfDay(for: now),
-      to: calendar.startOfDay(for: date),
+      from: self.calendar.startOfDay(for: self.currentDate),
+      to: self.calendar.startOfDay(for: date),
     ).day
 
-    if let dayOffset, (-1...1).contains(dayOffset) {
-      formatter.dateStyle = .medium
-      formatter.timeStyle = .short
-      formatter.doesRelativeDateFormatting = true
-    }
-    else {
-      let template = calendar.isDate(date, equalTo: now, toGranularity: .year) ? "EEEEMMMdjmm" : "yMMMdjmm"
+    guard let dayOffset, (-1...1).contains(dayOffset) else {
+      let isSameYear = self.calendar.isDate(date, equalTo: self.currentDate, toGranularity: .year)
+      let template =
+        switch self.width {
+        case .short: isSameYear ? "EEEMMMdjmm" : "yMMMdjmm"
+        case .long: isSameYear ? "EEEEMMMMdjmm" : "yMMMMdjmm"
+        }
       formatter.setLocalizedDateFormatFromTemplate(template)
+      return formatter.string(from: date)
     }
 
-    return formatter.string(from: date)
+    // Keep the locale's ordering and separator for the date and time.
+    formatter.dateStyle = .medium
+    let absoluteDay = formatter.string(from: date)
+    formatter.timeStyle = .short
+    let dateAndTime = formatter.string(from: date)
+    guard let dayRange = dateAndTime.range(of: absoluteDay, options: .caseInsensitive) else { return dateAndTime }
+
+    let relativeFormatter = RelativeDateTimeFormatter()
+    relativeFormatter.locale = self.formattingLocale
+    relativeFormatter.calendar = self.calendar
+    relativeFormatter.formattingContext =
+      dayRange.lowerBound == dateAndTime.startIndex
+      ? .beginningOfSentence : .middleOfSentence
+    relativeFormatter.dateTimeStyle = .named
+    let relativeDay = relativeFormatter.localizedString(from: DateComponents(day: dayOffset))
+    return dateAndTime.replacingCharacters(in: dayRange, with: relativeDay)
   }
 }

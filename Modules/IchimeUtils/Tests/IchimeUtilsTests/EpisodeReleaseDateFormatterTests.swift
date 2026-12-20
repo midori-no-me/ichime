@@ -9,53 +9,105 @@ private let moscowCalendar: Calendar = {
 }()
 
 @Test(arguments: [
-  ("ru_RU", ["Вчера, 12:00", "Сегодня, 12:00", "Завтра, 12:00"]),
-  ("en_US", ["Yesterday at 12:00 PM", "Today at 12:00 PM", "Tomorrow at 12:00 PM"]),
+  (
+    currentDate: "2027-01-01T09:00:00Z",
+    dateToFormat: "2026-12-31T09:00:00Z",
+    localeIdentifier: "ru_RU",
+    expectedShort: "Вчера, 12:00",
+    expectedLong: "Вчера, 12:00",
+  ),
+  (
+    currentDate: "2027-01-01T09:00:00Z",
+    dateToFormat: "2027-01-01T09:00:00Z",
+    localeIdentifier: "ru_RU",
+    expectedShort: "Сегодня, 12:00",
+    expectedLong: "Сегодня, 12:00",
+  ),
+  (
+    currentDate: "2027-01-01T09:00:00Z",
+    dateToFormat: "2027-01-02T09:00:00Z",
+    localeIdentifier: "ru_RU",
+    expectedShort: "Завтра, 12:00",
+    expectedLong: "Завтра, 12:00",
+  ),
+  (
+    currentDate: "2027-01-01T09:00:00Z",
+    dateToFormat: "2027-01-04T09:00:00Z",
+    localeIdentifier: "ru_RU",
+    expectedShort: "Пн, 4 янв., 12:00",
+    expectedLong: "Понедельник, 4 января в 12:00",
+  ),
+  (
+    currentDate: "2027-01-01T09:00:00Z",
+    dateToFormat: "2028-01-04T09:00:00Z",
+    localeIdentifier: "ru_RU",
+    expectedShort: "4 янв. 2028 г., 12:00",
+    expectedLong: "4 января 2028 г. в 12:00",
+  ),
+  (
+    currentDate: "2027-01-01T09:00:00Z",
+    dateToFormat: "2026-12-31T09:00:00Z",
+    localeIdentifier: "en_US",
+    expectedShort: "Yesterday at 12:00 PM",
+    expectedLong: "Yesterday at 12:00 PM",
+  ),
+  (
+    currentDate: "2027-01-01T09:00:00Z",
+    dateToFormat: "2027-01-01T09:00:00Z",
+    localeIdentifier: "en_US",
+    expectedShort: "Today at 12:00 PM",
+    expectedLong: "Today at 12:00 PM",
+  ),
+  (
+    currentDate: "2027-01-01T09:00:00Z",
+    dateToFormat: "2027-01-02T09:00:00Z",
+    localeIdentifier: "en_US",
+    expectedShort: "Tomorrow at 12:00 PM",
+    expectedLong: "Tomorrow at 12:00 PM",
+  ),
+  (
+    currentDate: "2027-01-01T09:00:00Z",
+    dateToFormat: "2027-01-04T09:00:00Z",
+    localeIdentifier: "en_US",
+    expectedShort: "Mon, Jan 4 at 12:00 PM",
+    expectedLong: "Monday, January 4 at 12:00 PM",
+  ),
+  (
+    currentDate: "2027-01-01T09:00:00Z",
+    dateToFormat: "2028-01-04T09:00:00Z",
+    localeIdentifier: "en_US",
+    expectedShort: "Jan 4, 2028 at 12:00 PM",
+    expectedLong: "January 4, 2028 at 12:00 PM",
+  ),
+  (
+    currentDate: "2027-01-01T09:00:00Z",
+    dateToFormat: "2027-01-01T09:00:00Z",
+    localeIdentifier: "vi_VN",
+    expectedShort: "12:00 Hôm nay",
+    expectedLong: "12:00 Hôm nay",
+  ),
 ])
-func formatsNearbyEpisodeReleaseDates(localeIdentifier: String, expected: [String]) throws {
-  let today = try #require(moscowCalendar.date(bySettingHour: 12, minute: 0, second: 0, of: .now))
-  let dates = try [-1, 0, 1].map { offset in
-    try #require(moscowCalendar.date(byAdding: .day, value: offset, to: today))
+func formatsEpisodeReleaseDates(
+  scenario: (
+    currentDate: String,
+    dateToFormat: String,
+    localeIdentifier: String,
+    expectedShort: String,
+    expectedLong: String,
+  ),
+) throws {
+  let iso8601 = Date.ISO8601FormatStyle()
+  let currentDate = try iso8601.parse(scenario.currentDate)
+  let dateToFormat = try iso8601.parse(scenario.dateToFormat)
+  let locale = Locale(identifier: scenario.localeIdentifier)
+  let formats: [(EpisodeReleaseDateFormatter.Width, String)] = [
+    (.short, scenario.expectedShort),
+    (.long, scenario.expectedLong),
+  ]
+
+  for (width, expected) in formats {
+    let format = EpisodeReleaseDateFormatter(width, relativeTo: currentDate, calendar: moscowCalendar).locale(locale)
+    let formatted = dateToFormat.formatted(format).split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    #expect(formatted == expected, "Width: \(width)")
   }
-
-  let formatted = dates.map { date in
-    EpisodeReleaseDateFormatter.string(
-      for: date,
-      calendar: moscowCalendar,
-      locale: Locale(identifier: localeIdentifier),
-    )
-    .split(whereSeparator: \.isWhitespace)
-    .joined(separator: " ")
-  }
-
-  #expect(formatted == expected)
-}
-
-@Test(arguments: ["ru_RU", "en_US"])
-func formatsAbsoluteEpisodeReleaseDates(localeIdentifier: String) throws {
-  let now = Date.now
-  let year = moscowCalendar.component(.year, from: now)
-  let month = moscowCalendar.component(.month, from: now) <= 6 ? 9 : 3
-  let sameYear = try #require(moscowCalendar.date(from: DateComponents(year: year, month: month, day: 16, hour: 12)))
-  let differentYear = try #require(moscowCalendar.date(byAdding: .year, value: 1, to: sameYear))
-  let locale = Locale(identifier: localeIdentifier)
-  let style = Date.FormatStyle(
-    locale: locale,
-    calendar: moscowCalendar,
-    timeZone: moscowCalendar.timeZone,
-    capitalizationContext: .beginningOfSentence,
-  )
-  .day()
-  .month(.abbreviated)
-  .hour()
-  .minute()
-
-  #expect(
-    EpisodeReleaseDateFormatter.string(for: sameYear, calendar: moscowCalendar, locale: locale)
-      == sameYear.formatted(style.weekday(.wide))
-  )
-  #expect(
-    EpisodeReleaseDateFormatter.string(for: differentYear, calendar: moscowCalendar, locale: locale)
-      == differentYear.formatted(style.year())
-  )
 }
