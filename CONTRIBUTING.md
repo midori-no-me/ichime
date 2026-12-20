@@ -1,5 +1,47 @@
 # Contributing
 
+These guidelines cover platform support and project conventions for contributors.
+
+## Backward compatibility
+
+Ichime supports only the latest major versions of iOS, iPadOS, and tvOS.
+
+Major releases may introduce changes that are incompatible with previously stored data. Users may need to sign in again or reconfigure some settings.
+
+## Platform considerations
+
+Ichime provides first-class support for iOS, iPadOS, and tvOS.
+
+### iOS
+
+Fully support iPhone Duo, including its side toolbar. The scroll indicator must always appear between the toolbar and the edge of the screen. Treat any other placement as a bug.
+
+### iPadOS
+
+Keep screens usable and layouts intact as the window is resized.
+
+### tvOS
+
+Navigation on tvOS is focus-based. Make sure users always have a way to move focus. Use the `.focusSection()` modifier to help with navigation, especially in long horizontal sections. Avoid large gaps between focusable elements, as they can cause abrupt jumps or make some elements unreachable.
+
+Use `.fullScreenCover` for modal presentations on tvOS because `.sheet` has issues on this platform. Always give the presented view a background, since the cover is transparent by default.
+
+Pressing the Back button on the remote can close the app when the tab bar has focus or when nothing has focus. Keep focus within the current screen so users can navigate back, including when the screen shows a `ProgressView` or `ContentUnavailableView`.
+
+Use the default screen-edge padding provided by tvOS.
+
+On tvOS, paginated sections load more content as users scroll, and their titles stay outside the focus order. On iOS and iPadOS, these sections display the first page. Users can tap the section title to view more.
+
+Avoid `.navigationTitle` on tvOS. Use `Section` with `SectionHeader` where a title is needed.
+
+Avoid using `.toolbar` on tvOS.
+
+## Sideloading
+
+Ichime is distributed for sideloading on Apple devices. There is no App Store or TestFlight distribution. The published `.ipa` file is unsigned. Users install it through tools such as appdb or SideStore, which handle signing. Use APIs whose required entitlements are available to free developer accounts.
+
+Sideloading tools may assign different bundle and App Group identifiers. Account for these changes in the app.
+
 ## Platform conditionals
 
 For platform conditionals with two branches, put the tvOS-specific code under `#if os(tvOS)` and the default implementation under `#else`.
@@ -7,3 +49,7 @@ For platform conditionals with two branches, put the tvOS-specific code under `#
 ## Swift package dependencies
 
 Pin every remote dependency declared in a `Package.swift` manifest with `exact:` (for example, `exact: "1.7.8"`). When updating dependencies, regenerate the affected `Package.resolved` files.
+
+## Comments
+
+Write comments in English.
