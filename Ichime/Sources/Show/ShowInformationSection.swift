@@ -19,9 +19,26 @@ struct ShowInformationSection: View {
 
   // MARK: Properties
 
+  #if os(tvOS)
+    let rowSpacing: CGFloat = 24
+    let titleAndValueSpacing: CGFloat = 8
+  #else
+    let rowSpacing: CGFloat = 12
+    let titleAndValueSpacing: CGFloat = 4
+  #endif
+
   let show: ShowDetails
 
   // MARK: Computed Properties
+
+  var columnsCount: Int {
+    if self.horizontalSizeClass == .regular {
+      3
+    }
+    else {
+      1
+    }
+  }
 
   private var generalRows: [Row] {
     let score = self.show.myAnimeListScore.map { Text(verbatim: ShowScoreFormatter.string(for: $0)) }
@@ -85,26 +102,29 @@ struct ShowInformationSection: View {
   // MARK: Content Properties
 
   var body: some View {
-    let columns = [self.generalRows, self.episodeRows, self.catalogRows]
-
-    VStack(alignment: .leading, spacing: 16) {
+    VStack(alignment: .leading) {
       SectionHeader("Информация")
 
-      if self.horizontalSizeClass == .regular {
-        let gridColumn = GridItem(.flexible(minimum: 0), spacing: 24, alignment: .topLeading)
+      #if os(tvOS)
+        Button(action: {}) {
+          self.columns
+        }
+        .buttonStyle(.plain)
+      #else
+        self.columns
+      #endif
+    }
+  }
 
-        LazyVGrid(columns: Array(repeating: gridColumn, count: 3)) {
-          ForEach(columns.indices, id: \.self) { index in
-            self.column(rows: columns[index])
-          }
-        }
-      }
-      else {
-        VStack(alignment: .leading, spacing: 16) {
-          ForEach(columns.indices, id: \.self) { index in
-            self.column(rows: columns[index])
-          }
-        }
+  @ViewBuilder
+  var columns: some View {
+    let items = [self.generalRows, self.episodeRows, self.catalogRows]
+
+    let gridColumn = GridItem(.flexible(minimum: 0), spacing: self.rowSpacing, alignment: .topLeading)
+
+    LazyVGrid(columns: Array(repeating: gridColumn, count: self.columnsCount), spacing: self.rowSpacing) {
+      ForEach(items.indices, id: \.self) { index in
+        self.column(rows: items[index])
       }
     }
   }
@@ -112,18 +132,21 @@ struct ShowInformationSection: View {
   // MARK: Content Methods
 
   private func column(rows: [Row]) -> some View {
-    VStack(alignment: .leading, spacing: 16) {
+    VStack(alignment: .leading, spacing: self.rowSpacing) {
       ForEach(rows.indices, id: \.self) { index in
         let row = rows[index]
 
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: self.titleAndValueSpacing) {
           Text(row.title)
             .font(.caption)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
           (row.value ?? Text(verbatim: "???"))
             .font(.caption)
             .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
       }
     }
