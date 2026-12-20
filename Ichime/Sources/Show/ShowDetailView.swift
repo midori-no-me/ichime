@@ -182,6 +182,9 @@ struct ShowDetailView: View {
           // Keep horizontal carousels at their ideal height so they don't inflate the gaps between sections.
           .fixedSize(horizontal: false, vertical: true)
           .horizontalSafeAreaPadding()
+          #if !os(tvOS)
+            .safeAreaPadding(.bottom)
+          #endif
         }
       }
     }

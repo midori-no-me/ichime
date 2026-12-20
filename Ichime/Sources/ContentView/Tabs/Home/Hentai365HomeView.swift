@@ -80,6 +80,9 @@ struct Hentai365HomeView: View {
           )
         }
         .horizontalSafeAreaPadding()
+        #if !os(tvOS)
+          .safeAreaPadding(.bottom)
+        #endif
       }
       #if os(tvOS)
         .homeProfileButton(self.profileButton)
