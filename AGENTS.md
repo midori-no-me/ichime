@@ -1,6 +1,6 @@
 # Instructions for AI Agents
 
-Read [README.md](./README.md) to learn about the project.
+Read [README.md](./README.md) and [CONTRIBUTING.md](./CONTRIBUTING.md) to learn about the project and its conventions.
 
 ## Code Quality
 
@@ -31,3 +31,5 @@ Write all user-facing documentation in Russian.
 Keep `README.md` up to date.
 
 Keep `AGENTS.md` up to date. Write this file in English.
+
+Keep `CONTRIBUTING.md` up to date and maintain it in English only.

@@ -66,12 +66,12 @@ struct ShowDetailView: View {
   // MARK: Computed Properties
 
   private var navigationShowTitle: ShowTitle? {
-    #if os(iOS)
+    #if os(tvOS)
+      return nil
+    #else
       guard self.horizontalSizeClass == .regular else { return nil }
       if case .loaded(let show) = self.state { return show.title }
       return self.title
-    #else
-      return nil
     #endif
   }
 

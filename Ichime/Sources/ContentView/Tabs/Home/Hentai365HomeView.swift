@@ -81,7 +81,9 @@ struct Hentai365HomeView: View {
         }
         .horizontalSafeAreaPadding()
       }
-      #if os(iOS)
+      #if os(tvOS)
+        .homeProfileButton(self.profileButton)
+      #else
         .toolbar {
           ToolbarItem {
             self.profileButton
@@ -89,8 +91,6 @@ struct Hentai365HomeView: View {
         }
         .navigationTitle(.init(verbatim: "Hentai 365"))
         .navigationSubtitle(.init(verbatim: self.websiteBaseURLs.hentai365.host() ?? ""))
-      #elseif os(tvOS)
-        .homeProfileButton(self.profileButton)
       #endif
       .onAppear {
         AnalyticsAppDelegate.reportScreenView(.home, website: .hentai365)

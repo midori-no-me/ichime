@@ -67,7 +67,9 @@ struct PaginatedShowCardSection<Item: Hashable & Sendable, Cursor, Card: View>: 
   }
 
   private var header: some View {
-    #if os(iOS)
+    #if os(tvOS)
+      SectionHeader(self.title)
+    #else
       SectionHeader.Link(self.title) {
         PaginatedShowCardGrid(
           title: self.title,
@@ -77,8 +79,6 @@ struct PaginatedShowCardSection<Item: Hashable & Sendable, Cursor, Card: View>: 
           renderCard: self.renderCard,
         )
       }
-    #else
-      SectionHeader(self.title)
     #endif
   }
 

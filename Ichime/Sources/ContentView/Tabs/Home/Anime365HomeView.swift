@@ -98,7 +98,9 @@ struct Anime365HomeView: View {
         }
         .horizontalSafeAreaPadding()
       }
-      #if os(iOS)
+      #if os(tvOS)
+        .homeProfileButton(self.profileButton)
+      #else
         .toolbar {
           ToolbarItem {
             self.profileButton
@@ -106,8 +108,6 @@ struct Anime365HomeView: View {
         }
         .navigationTitle(.init(verbatim: "Anime 365"))
         .navigationSubtitle(.init(verbatim: self.websiteBaseURLs.anime365.host() ?? ""))
-      #elseif os(tvOS)
-        .homeProfileButton(self.profileButton)
       #endif
       .onAppear {
         AnalyticsAppDelegate.reportScreenView(.home, website: .anime365)

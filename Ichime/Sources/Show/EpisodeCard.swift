@@ -82,10 +82,10 @@ struct EpisodeCard: View {
       .lineLimit(1, reservesSpace: true)
       .multilineTextAlignment(.center)
       .font(.caption)
-      #if !os(tvOS)
-        .fontWeight(.semibold)
-      #else
+      #if os(tvOS)
         .foregroundStyle(self.isFocused ? .primary : .secondary)
+      #else
+        .fontWeight(.semibold)
       #endif
   }
 }

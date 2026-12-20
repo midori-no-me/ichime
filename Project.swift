@@ -69,6 +69,7 @@ let project: Project = .init(
         ".swiftformat",
         ".swiftlint.yml",
         "AGENTS.md",
+        "CONTRIBUTING.md",
         "Makefile",
         "Modules/Anime365Kit/openapi-generator-config.yaml",
         "Modules/Anime365Kit/openapi.yaml",
