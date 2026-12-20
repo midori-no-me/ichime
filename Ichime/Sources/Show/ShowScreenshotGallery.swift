@@ -56,7 +56,7 @@ struct ShowScreenshotGallery: View {
           .toolbarVisibility(self.showsControls ? .visible : .hidden, for: .navigationBar)
       #endif
     }
-    .preferredColorScheme(.dark)
+    .environment(\.colorScheme, .dark)
     #if os(tvOS)
       .presentationBackground(.black)
     #else
