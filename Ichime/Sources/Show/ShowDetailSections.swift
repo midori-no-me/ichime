@@ -3,62 +3,99 @@ import IchimeShowDetails
 import SwiftUI
 
 struct ShowDetailSections: View {
+  // MARK: SwiftUI Properties
+
+  #if !os(tvOS)
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+  #endif
+
   // MARK: Properties
 
   let show: ShowDetails
 
   #if os(tvOS)
-    private let studioWidth: CGFloat = 184
-    private let descriptionWidth: CGFloat = 640
+    private let cardHeight: CGFloat = 220
   #else
-    private let studioWidth: CGFloat = 128
-    private let descriptionWidth: CGFloat = 400
+    private let cardHeight: CGFloat = 144
   #endif
+
+  // MARK: Computed Properties
+
+  @MainActor private var spacing: CGFloat {
+    #if os(tvOS)
+      48
+    #else
+      if UIDevice.current.userInterfaceIdiom == .phone || self.horizontalSizeClass == .compact {
+        return 12
+      }
+      else {
+        return 18
+      }
+    #endif
+  }
+
+  private var studioColumnCount: Int {
+    #if os(tvOS)
+      return 5
+    #else
+      return switch (self.horizontalSizeClass, self.verticalSizeClass) {
+      case (.regular, .regular): 7
+      default: 3
+      }
+    #endif
+  }
+
+  private var descriptionColumnCount: Int {
+    #if os(tvOS)
+      return 2
+    #else
+      return switch (self.horizontalSizeClass, self.verticalSizeClass) {
+      case (.regular, .regular): 2
+      default: 1
+      }
+    #endif
+  }
 
   // MARK: Content Properties
 
   var body: some View {
     if !self.show.studios.isEmpty || !self.show.descriptions.isEmpty {
-      self.section("О тайтле") {
-        HStack(alignment: .top, spacing: 16) {
-          ForEach(self.show.studios) { studio in
-            self.card {
-              self.studioCard(studio)
-            }
-          }
+      VStack(alignment: .leading, spacing: self.spacing) {
+        SectionHeader("О тайтле")
+          .frame(maxWidth: .infinity, alignment: .leading)
 
-          ForEach(self.show.descriptions.indices, id: \.self) { index in
-            self.card {
-              self.descriptionCard(self.show.descriptions[index])
+        ScrollView(.horizontal) {
+          HStack(spacing: self.spacing) {
+            ForEach(self.show.studios) { studio in
+              self.card {
+                self.studioCard(studio)
+              }
+              .containerRelativeFrame(.horizontal, count: self.studioColumnCount, span: 1, spacing: self.spacing)
             }
-            .containerRelativeFrame(.horizontal) { width, _ in
-              min(width * 0.9, self.descriptionWidth)
+
+            ForEach(self.show.descriptions.indices, id: \.self) { index in
+              self.card {
+                self.descriptionCard(self.show.descriptions[index])
+              }
+              .containerRelativeFrame(.horizontal, count: self.descriptionColumnCount, span: 1, spacing: self.spacing)
             }
           }
+          .frame(height: self.cardHeight)
         }
+        .scrollIndicators(.hidden)
+        #if os(tvOS)
+          .scrollClipDisabled()
+        #endif
       }
     }
   }
 
   // MARK: Content Methods
 
-  private func section<Content: View>(
-    _ title: LocalizedStringKey,
-    @ViewBuilder content: () -> Content,
-  ) -> some View {
-    VStack(alignment: .leading, spacing: 12) {
-      SectionHeader(title)
-        .frame(maxWidth: .infinity, alignment: .leading)
-
-      ScrollView(.horizontal, content: content)
-        .scrollIndicators(.hidden)
-    }
-  }
-
   private func studioCard(_ studio: ShowDetails.Studio) -> some View {
     VStack(spacing: 8) {
       Color.clear
-        .aspectRatio(16 / 9, contentMode: .fit)
         .overlay {
           AsyncImage(url: studio.imageURL) { phase in
             if let image = phase.image {
@@ -74,11 +111,11 @@ struct ShowDetailSections: View {
 
       Text(verbatim: studio.name)
         .font(.caption.weight(.semibold))
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
+        .lineLimit(1)
+        .layoutPriority(1)
     }
     .padding(12)
-    .frame(width: self.studioWidth)
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(.quaternary, in: .rect(cornerRadius: 12))
   }
 
@@ -87,15 +124,17 @@ struct ShowDetailSections: View {
       if !description.source.isEmpty {
         Text(verbatim: description.source)
           .font(.caption.weight(.semibold))
+          .lineLimit(1)
+          .layoutPriority(1)
       }
 
       Text(verbatim: description.continuousText)
         .font(.caption)
         .foregroundStyle(.secondary)
+        .truncationMode(.tail)
     }
-    .fixedSize(horizontal: false, vertical: true)
     .padding(16)
-    .frame(maxWidth: .infinity, alignment: .leading)
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     .background(.quaternary, in: .rect(cornerRadius: 12))
     .accessibilityElement(children: .combine)
   }
