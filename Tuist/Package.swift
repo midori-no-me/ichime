@@ -18,7 +18,7 @@ let package = Package(
     .package(path: "../Modules/IchimeShowCatalog"),
     .package(path: "../Modules/IchimeShowDetails"),
     .package(path: "../Modules/IchimeUtils"),
-    .package(url: "https://github.com/appmetrica/appmetrica-sdk-ios.git", from: "7.0.0"),
-    .package(url: "https://github.com/apple/swift-collections.git", .upToNextMinor(from: "1.7.5")),
+    .package(url: "https://github.com/appmetrica/appmetrica-sdk-ios.git", exact: "7.1.0"),
+    .package(url: "https://github.com/apple/swift-collections.git", exact: "1.7.8"),
   ],
 )

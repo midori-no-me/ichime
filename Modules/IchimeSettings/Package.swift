@@ -8,7 +8,7 @@ let package = Package(
     .library(name: "IchimeSettings", targets: ["IchimeSettings"])
   ],
   dependencies: [
-    .package(url: "https://github.com/fatbobman/ObservableDefaults.git", .upToNextMinor(from: "1.8.10"))
+    .package(url: "https://github.com/fatbobman/ObservableDefaults.git", exact: "1.8.10")
   ],
   targets: [
     .target(

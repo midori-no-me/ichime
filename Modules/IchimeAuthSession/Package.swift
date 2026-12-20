@@ -10,8 +10,8 @@ let package = Package(
   dependencies: [
     .package(path: "../Anime365Kit"),
     .package(path: "../Keychain"),
-    .package(url: "https://github.com/apple/swift-openapi-runtime", .upToNextMinor(from: "1.13.4")),
-    .package(url: "https://github.com/fatbobman/ObservableDefaults.git", .upToNextMinor(from: "1.8.10")),
+    .package(url: "https://github.com/apple/swift-openapi-runtime", exact: "1.13.4"),
+    .package(url: "https://github.com/fatbobman/ObservableDefaults.git", exact: "1.8.10"),
   ],
   targets: [
     .target(

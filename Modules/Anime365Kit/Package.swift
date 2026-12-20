@@ -7,10 +7,10 @@ let package = Package(
     .library(name: "Anime365Kit", targets: ["Anime365Kit"])
   ],
   dependencies: [
-    .package(url: "https://github.com/apple/swift-http-types", .upToNextMinor(from: "1.7.0")),
-    .package(url: "https://github.com/apple/swift-openapi-runtime", .upToNextMinor(from: "1.13.4")),
-    .package(url: "https://github.com/apple/swift-openapi-generator", .upToNextMinor(from: "1.14.4")),
-    .package(url: "https://github.com/apple/swift-openapi-urlsession", .upToNextMinor(from: "1.4.0")),
+    .package(url: "https://github.com/apple/swift-http-types", exact: "1.9.0"),
+    .package(url: "https://github.com/apple/swift-openapi-runtime", exact: "1.13.4"),
+    .package(url: "https://github.com/apple/swift-openapi-generator", exact: "1.14.4"),
+    .package(url: "https://github.com/apple/swift-openapi-urlsession", exact: "1.4.0"),
   ],
   targets: [
     .target(
