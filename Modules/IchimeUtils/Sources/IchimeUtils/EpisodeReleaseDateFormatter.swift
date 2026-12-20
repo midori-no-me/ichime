@@ -4,6 +4,7 @@ public struct EpisodeReleaseDateFormatter: FormatStyle {
   // MARK: Nested Types
 
   public enum Width: String, Codable, Sendable {
+    case compact
     case short
     case long
   }
@@ -48,6 +49,7 @@ public struct EpisodeReleaseDateFormatter: FormatStyle {
       let isSameYear = self.calendar.isDate(date, equalTo: self.currentDate, toGranularity: .year)
       let template =
         switch self.width {
+        case .compact: isSameYear ? "MMMd" : "yMMMd"
         case .short: isSameYear ? "EEEMMMdjmm" : "yMMMdjmm"
         case .long: isSameYear ? "EEEEMMMMdjmm" : "yMMMMdjmm"
         }

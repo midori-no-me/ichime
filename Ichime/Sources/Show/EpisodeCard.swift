@@ -1,4 +1,5 @@
 import IchimeShow
+import IchimeUtils
 import SwiftUI
 
 struct EpisodeCard: View {
@@ -66,7 +67,7 @@ struct EpisodeCard: View {
       }
       .overlay(alignment: .bottomTrailing) {
         if let uploadedAt = self.episode.uploadedAt {
-          Text(verbatim: EpisodeUploadDateFormatter.string(for: uploadedAt))
+          Text(uploadedAt, format: EpisodeReleaseDateFormatter(.compact, relativeTo: .now))
             .font(.caption2)
             .foregroundStyle(.secondary)
             .lineLimit(1)
