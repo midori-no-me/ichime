@@ -40,6 +40,7 @@ struct ShowDetailView: View {
   @State private var state: LoadState = .loading
   @State private var isLoading = false
   @State private var screenshotGallery: ShowScreenshotGallery.Presentation?
+  @State private var descriptionPresentation: ShowDescriptionView.Presentation?
 
   // MARK: Properties
 
@@ -126,6 +127,15 @@ struct ShowDetailView: View {
     .fullScreenCover(item: self.$screenshotGallery) { gallery in
       ShowScreenshotGallery(screenshots: gallery.screenshots, selectedIndex: gallery.selectedIndex)
     }
+    #if os(tvOS)
+      .fullScreenCover(item: self.$descriptionPresentation) { presentation in
+        ShowDescriptionView(description: presentation.description)
+      }
+    #else
+      .sheet(item: self.$descriptionPresentation) { presentation in
+        ShowDescriptionView(description: presentation.description)
+      }
+    #endif
     .task {
       if case .loading = self.state {
         await self.load()
@@ -171,7 +181,9 @@ struct ShowDetailView: View {
             }
 
             if !show.studios.isEmpty || !show.descriptions.isEmpty {
-              ShowStudioAndDescriptionCards(show: show)
+              ShowStudioAndDescriptionCards(show: show) { description in
+                self.descriptionPresentation = .init(description: description)
+              }
             }
 
             ShowInformationSection(show: show)

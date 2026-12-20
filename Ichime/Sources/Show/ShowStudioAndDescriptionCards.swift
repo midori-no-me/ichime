@@ -13,6 +13,7 @@ struct ShowStudioAndDescriptionCards: View {
   // MARK: Properties
 
   let show: ShowDetails
+  let onSelectDescription: (ShowDescription) -> Void
 
   #if os(tvOS)
     private let cardHeight: CGFloat = 300
@@ -74,8 +75,10 @@ struct ShowStudioAndDescriptionCards: View {
             }
 
             ForEach(self.show.descriptions.indices, id: \.self) { index in
-              self.card {
-                self.descriptionCard(self.show.descriptions[index])
+              let description = self.show.descriptions[index]
+
+              self.card(action: { self.onSelectDescription(description) }) {
+                self.descriptionCard(description)
               }
               .containerRelativeFrame(.horizontal, count: self.descriptionColumnCount, span: 1, spacing: self.spacing)
             }
@@ -134,9 +137,12 @@ struct ShowStudioAndDescriptionCards: View {
   }
 
   @ViewBuilder
-  private func card<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-    Button(action: {}) {
-      content().padding(self.cardPadding)
+  private func card<Content: View>(action: @escaping () -> Void = {}, @ViewBuilder content: () -> Content) -> some View
+  {
+    Button(action: action) {
+      content()
+        .padding(self.cardPadding)
+        .contentShape(Rectangle())
     }
     #if os(tvOS)
       .buttonStyle(.card)
