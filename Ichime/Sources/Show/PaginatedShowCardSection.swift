@@ -109,6 +109,9 @@ struct PaginatedShowCardSection<Item: Hashable & Sendable, Cursor, Card: View>: 
         }
       }
     }
+    #if os(tvOS)
+      .focusSection()
+    #endif
     .task {
       if case .loading = self.pages.state {
         await self.reload()

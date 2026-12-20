@@ -35,5 +35,8 @@ struct ShowPeopleSection: View {
         #endif
       }
     }
+    #if os(tvOS)
+      .focusSection()
+    #endif
   }
 }

@@ -91,6 +91,9 @@ struct ShowStudioAndDescriptionCards: View {
         #endif
       }
     }
+    #if os(tvOS)
+      .focusSection()
+    #endif
   }
 
   // MARK: Content Methods

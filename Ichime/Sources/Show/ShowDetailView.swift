@@ -159,6 +159,9 @@ struct ShowDetailView: View {
           VStack(spacing: LayoutSpacing.section) {
             if usesColumns {
               self.wideHeader(for: show, maximumHeight: viewport.size.height)
+                #if os(tvOS)
+                  .focusSection()
+                #endif
             }
             else {
               self.metadata(for: show)
@@ -275,6 +278,7 @@ struct ShowDetailView: View {
           .buttonStyle(.glass)
           .controlSize(.large)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
 
         if !ongoingFacts.isEmpty {
           self.ongoingFactChipsView(facts: ongoingFacts)

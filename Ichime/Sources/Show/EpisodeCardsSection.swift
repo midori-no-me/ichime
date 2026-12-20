@@ -22,5 +22,8 @@ struct EpisodeCardsSection: View {
         #endif
       }
     }
+    #if os(tvOS)
+      .focusSection()
+    #endif
   }
 }

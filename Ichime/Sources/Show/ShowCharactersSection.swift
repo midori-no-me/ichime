@@ -34,5 +34,8 @@ struct ShowCharactersSection: View {
         #endif
       }
     }
+    #if os(tvOS)
+      .focusSection()
+    #endif
   }
 }

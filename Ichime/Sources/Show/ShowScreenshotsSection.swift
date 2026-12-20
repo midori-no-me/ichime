@@ -27,5 +27,8 @@ struct ShowScreenshotsSection: View {
         #endif
       }
     }
+    #if os(tvOS)
+      .focusSection()
+    #endif
   }
 }

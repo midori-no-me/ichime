@@ -101,6 +101,9 @@ struct SectionHeader: View {
             .scrollIndicators(.hidden)
           }
         }
+        #if os(tvOS)
+          .focusSection()
+        #endif
 
         VStack(alignment: .leading) {
           Section(header: SectionHeader("Самые популярные аниме за последний месяц")) {
@@ -117,6 +120,9 @@ struct SectionHeader: View {
             .scrollIndicators(.hidden)
           }
         }
+        #if os(tvOS)
+          .focusSection()
+        #endif
       }
       .horizontalSafeAreaPadding()
     }
