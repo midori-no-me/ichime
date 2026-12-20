@@ -119,6 +119,7 @@ public struct ShowDetails: Sendable {
   public let rating: Rating?
   public let episodeDuration: Duration?
   public let origin: Origin?
+  public let premiereDate: Date?
   public let nextEpisodeAt: Date?
   public let studios: [Studio]
   public let screenshotURLs: [URL]
@@ -146,6 +147,7 @@ public struct ShowDetails: Sendable {
     self.rating = metadata?.rating.flatMap(Rating.init(rawValue:))
     self.episodeDuration = metadata?.duration.flatMap { $0 > 0 ? .seconds($0 * 60) : nil }
     self.origin = metadata?.origin.flatMap(Origin.init(rawValue:))
+    self.premiereDate = metadata?.airedOn?.exactDate
     self.nextEpisodeAt = metadata?.nextEpisodeAt.flatMap { try? Date.ISO8601FormatStyle().parse($0) }
     self.studios = (metadata?.studios ?? []).compactMap { studio in
       guard let id = Int(studio.id), id > 0 else { return nil }

@@ -118,6 +118,8 @@ public struct ShikimoriClient: Sendable {
       query AnimeMetadata($ids: String!) {
         animes(ids: $ids, limit: 1, censored: false) {
           studios { id name imageUrl }
+          status
+          airedOn { year month day }
           nextEpisodeAt
           rating
           duration

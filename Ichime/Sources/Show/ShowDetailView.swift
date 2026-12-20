@@ -27,6 +27,7 @@ struct ShowDetailView: View {
   }
 
   private enum OngoingFact: Hashable {
+    case premiereDate(Date)
     case minimumEpisodeCount(Double)
     case nextEpisodeAt(Date)
     case ongoing
@@ -247,13 +248,13 @@ struct ShowDetailView: View {
           .controlSize(.large)
         }
 
-        if show.isAiring && !ongoingFacts.isEmpty {
+        if !ongoingFacts.isEmpty {
           self.ongoingFactChipsView(facts: ongoingFacts)
         }
 
         Spacer(minLength: 0)
       #else
-        if show.isAiring && !ongoingFacts.isEmpty {
+        if !ongoingFacts.isEmpty {
           self.ongoingFactChipsView(facts: ongoingFacts)
         }
 
@@ -371,6 +372,16 @@ struct ShowDetailView: View {
             switch fact {
             case .ongoing:
               Text("Онгоинг")
+            case .premiereDate(let date):
+              let format = PremiereDateFormatter.style(.abbreviated)
+
+              Label {
+                Text(date, format: format)
+              } icon: {
+                Image(systemName: "calendar")
+              }
+              .labelIconToTitleSpacing(self.factChipsLabelToIconSpacing)
+              .accessibilityLabel(Text("Премьера \(date, format: format)"))
             case .minimumEpisodeCount(let count):
               Text("Вышло \(count, format: .number) эп.")
             case .nextEpisodeAt(let date):
@@ -454,11 +465,19 @@ struct ShowDetailView: View {
   }
 
   private func ongoingFacts(for show: ShowDetails) -> [OngoingFact] {
-    var facts: [OngoingFact] = []
+    guard show.isAiring else {
+      guard let premiereDate = show.premiereDate else { return [] }
 
-    if show.isAiring {
-      facts.append(.ongoing)
+      var calendar = Calendar(identifier: .gregorian)
+      calendar.timeZone = .gmt
+      let premiereDay = calendar.dateComponents([.year, .month, .day], from: premiereDate)
+      calendar.timeZone = .autoupdatingCurrent
+      guard let localPremiereDate = calendar.date(from: premiereDay), localPremiereDate > .now else { return [] }
+
+      return [.premiereDate(premiereDate)]
     }
+
+    var facts: [OngoingFact] = [.ongoing]
 
     if let episodesReleased = show.episodesReleased {
       facts.append(.minimumEpisodeCount(episodesReleased))

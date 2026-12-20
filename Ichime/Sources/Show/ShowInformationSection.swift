@@ -45,11 +45,15 @@ struct ShowInformationSection: View {
     let rating = self.show.rating.map { Text(verbatim: $0.label) }
     let season = self.show.airingSeason.map { Text(verbatim: $0.cardLabel) }
     let year = self.show.year.map { Text(verbatim: String($0)) }
+    let premiereDate = self.show.premiereDate.map {
+      Text($0, format: PremiereDateFormatter.style(.long))
+    }
 
     return [
       Row(title: "Оценка MyAnimeList", value: score),
       Row(title: "Возрастной рейтинг", value: rating),
       Row(title: season == nil && year != nil ? "Год" : "Сезон", value: season ?? year),
+      Row(title: "Дата премьеры", value: premiereDate),
       Row(title: "Первоисточник", value: self.show.origin.map { Text(verbatim: $0.label) }),
     ]
   }

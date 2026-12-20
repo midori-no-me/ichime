@@ -4,6 +4,26 @@ extension ShikimoriClient {
   public struct Anime: Decodable, Sendable {
     // MARK: Nested Types
 
+    public struct IncompleteDate: Decodable, Sendable {
+      // MARK: Properties
+
+      public let year: Int?
+      public let month: Int?
+      public let day: Int?
+
+      // MARK: Computed Properties
+
+      public var exactDate: Date? {
+        guard let year, let month, let day else { return nil }
+
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let components = DateComponents(year: year, month: month, day: day)
+        guard components.isValidDate(in: calendar) else { return nil }
+        return calendar.date(from: components)
+      }
+    }
+
     public struct Studio: Decodable, Sendable {
       public let id: String
       public let name: String
@@ -51,6 +71,8 @@ extension ShikimoriClient {
 
     public let id: String?
     public let malId: String?
+    public let status: String?
+    public let airedOn: IncompleteDate?
     public let studios: [Studio]?
     public let nextEpisodeAt: String?
     public let rating: String?
