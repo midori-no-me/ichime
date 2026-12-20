@@ -43,25 +43,26 @@ struct ShowInformationSection: View {
   private var generalRows: [Row] {
     let score = self.show.myAnimeListScore.map { Text(verbatim: ShowScoreFormatter.string(for: $0)) }
     let rating = self.show.rating.map { Text(verbatim: $0.label) }
+    let duration = self.show.episodeDuration.map {
+      Text($0, format: .units(allowed: [.hours, .minutes], width: .abbreviated))
+    }
+
+    return [
+      Row(title: "Оценка MyAnimeList", value: score),
+      Row(title: "Возрастной рейтинг", value: rating),
+      Row(title: "Первоисточник", value: self.show.origin.map { Text(verbatim: $0.label) }),
+      Row(title: "Тип", value: self.show.kind.map { Text(verbatim: $0.cardLabel) }),
+      Row(title: "Длительность эпизода", value: duration),
+    ]
+  }
+
+  private var episodeRows: [Row] {
     let season = self.show.airingSeason.map { Text(verbatim: $0.cardLabel) }
     let year = self.show.year.map { Text(verbatim: String($0)) }
     let premiereDate = self.show.premiereDate.map {
       Text($0, format: PremiereDateFormatter.style(.long))
     }
 
-    return [
-      Row(title: "Оценка MyAnimeList", value: score),
-      Row(title: "Возрастной рейтинг", value: rating),
-      Row(title: season == nil && year != nil ? "Год" : "Сезон", value: season ?? year),
-      Row(title: "Дата премьеры", value: premiereDate),
-      Row(title: "Первоисточник", value: self.show.origin.map { Text(verbatim: $0.label) }),
-    ]
-  }
-
-  private var episodeRows: [Row] {
-    let duration = self.show.episodeDuration.map {
-      Text($0, format: .units(allowed: [.hours, .minutes], width: .abbreviated))
-    }
     let total = self.show.episodesTotal.map { Text($0, format: .number) } ?? Text(verbatim: "???")
     let episodeCount =
       if self.show.isAiring {
@@ -72,7 +73,8 @@ struct ShowInformationSection: View {
       }
 
     var rows = [
-      Row(title: "Тип", value: self.show.kind.map { Text(verbatim: $0.cardLabel) }),
+      Row(title: "Дата премьеры", value: premiereDate),
+      Row(title: season == nil && year != nil ? "Год" : "Сезон", value: season ?? year),
       Row(title: "Эпизоды", value: episodeCount),
     ]
 
@@ -82,8 +84,6 @@ struct ShowInformationSection: View {
       let release = EpisodeReleaseDateFormatter.string(for: date)
       rows.append(Row(title: "Следующий эпизод", value: Text(verbatim: release)))
     }
-
-    rows.append(Row(title: "Длительность эпизода", value: duration))
 
     return rows
   }
