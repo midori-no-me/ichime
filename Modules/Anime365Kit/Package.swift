@@ -7,6 +7,7 @@ let package = Package(
     .library(name: "Anime365Kit", targets: ["Anime365Kit"])
   ],
   dependencies: [
+    .package(path: "../IchimeUtils"),
     .package(url: "https://github.com/apple/swift-http-types", exact: "1.9.0"),
     .package(url: "https://github.com/apple/swift-openapi-runtime", exact: "1.13.4"),
     .package(url: "https://github.com/apple/swift-openapi-generator", exact: "1.14.4"),
@@ -16,6 +17,7 @@ let package = Package(
     .target(
       name: "Anime365Kit",
       dependencies: [
+        "IchimeUtils",
         .product(name: "HTTPTypes", package: "swift-http-types"),
         .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"),
         .product(name: "OpenAPIURLSession", package: "swift-openapi-urlsession"),

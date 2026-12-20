@@ -1,5 +1,5 @@
-import Foundation
 import IchimeSettings
+import IchimeUtils
 import OrderedCollections
 import SwiftUI
 
@@ -14,28 +14,6 @@ struct SettingsView: View {
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
   let shikimoriBaseURLRepository: ShikimoriBaseURLRepository
   let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
-
-  // MARK: Computed Properties
-
-  private var appName: String {
-    Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? Bundle.main.object(
-      forInfoDictionaryKey: "CFBundleName"
-    ) as? String ?? "Unknown"
-  }
-
-  private var appVersion: String {
-    Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0"
-  }
-
-  private var appBuild: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0" }
-
-  private var isDebugBuild: Bool {
-    #if DEBUG
-      true
-    #else
-      false
-    #endif
-  }
 
   // MARK: Content Properties
 
@@ -61,7 +39,7 @@ struct SettingsView: View {
       } header: {
         Text("О приложении")
       } footer: {
-        Text(verbatim: "\(self.appName) \(self.appVersion) (\(self.appBuild)) \(self.isDebugBuild ? "Debug" : "")")
+        Text(verbatim: "\(AppInfo.name) \(AppInfo.version) (\(AppInfo.build)) \(AppInfo.isDebugBuild ? "Debug" : "")")
       }
     }
     .navigationTitle("Настройки")

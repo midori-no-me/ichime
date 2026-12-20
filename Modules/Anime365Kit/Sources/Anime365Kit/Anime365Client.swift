@@ -1,4 +1,5 @@
 import Foundation
+import IchimeUtils
 import OpenAPIURLSession
 
 extension Client {
@@ -16,6 +17,7 @@ extension Client {
 
   private static let anime365Transport: URLSessionTransport = {
     let configuration = URLSessionConfiguration.ephemeral
+    configuration.httpAdditionalHeaders = ["User-Agent": AppInfo.userAgent]
     configuration.httpShouldSetCookies = false
     configuration.httpCookieStorage = nil
     configuration.urlCache = nil

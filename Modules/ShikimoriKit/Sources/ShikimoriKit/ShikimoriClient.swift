@@ -1,4 +1,5 @@
 import Foundation
+import IchimeUtils
 
 public struct ShikimoriClient: Sendable {
   // MARK: Nested Types
@@ -170,7 +171,7 @@ public struct ShikimoriClient: Sendable {
     request.httpMethod = "POST"
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
     request.setValue("application/json", forHTTPHeaderField: "Accept")
-    request.setValue("Ichime", forHTTPHeaderField: "User-Agent")
+    request.setValue(AppInfo.userAgent, forHTTPHeaderField: "User-Agent")
     request.httpBody = try JSONEncoder().encode(query)
 
     let (data, response) = try await self.session.data(for: request)
