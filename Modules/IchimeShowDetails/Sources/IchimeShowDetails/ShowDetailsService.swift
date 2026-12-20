@@ -36,44 +36,39 @@ public struct ShowDetailsService {
       try Task.checkCancellation()
     }
 
-    let relatedShowGroups = try? await self.loadRelatedShowGroups(
-      metadata?.related ?? [],
-      baseURL: baseURL,
+    return ShowDetails(
+      show: show,
+      metadata: metadata,
+      relatedShowGroups: self.relatedShowGroups(from: metadata?.related ?? []),
     )
-    try Task.checkCancellation()
-
-    return ShowDetails(show: show, metadata: metadata, relatedShowGroups: relatedShowGroups ?? [])
   }
 
-  private func loadRelatedShowGroups(
-    _ relations: [ShikimoriClient.Anime.Related],
+  public func loadRelatedShowPreviews(
+    myAnimeListIDs: [Int],
     baseURL: URL,
-  ) async throws -> [ShowDetails.RelatedShowGroup] {
+  ) async throws -> [Int: ShowDetails.RelatedShowPreview] {
+    let showsByID = try await self.showService.showsByMyAnimeListID(
+      Array(Set(myAnimeListIDs)).sorted(),
+      baseURL: baseURL,
+      fields: [.id, .titles, .posterURL, .kind, .myAnimeListScore, .airingSeason],
+    )
+    return showsByID.compactMapValues(ShowDetails.RelatedShowPreview.init(show:))
+  }
+
+  private func relatedShowGroups(from relations: [ShikimoriClient.Anime.Related]) -> [ShowDetails.RelatedShowGroup] {
     let links = relations.compactMap { relation -> (kind: ShowDetails.RelationKind, malID: Int)? in
       guard let value = relation.anime?.malId, let id = Int(value), id > 0 else { return nil }
       return (ShowDetails.RelationKind(shikimoriKind: relation.relationKind), id)
     }
-    let showsByID = try await self.showService.showsByMyAnimeListID(
-      Array(Set(links.map(\.malID))).sorted(),
-      baseURL: baseURL,
-      fields: [.id, .titles, .posterURL, .kind, .myAnimeListScore, .airingSeason],
-    )
 
     let linksByKind = Dictionary(grouping: links, by: \.kind)
     var seenKinds = Set<ShowDetails.RelationKind>()
     let groups = links.compactMap { link -> ShowDetails.RelatedShowGroup? in
       guard seenKinds.insert(link.kind).inserted, let group = linksByKind[link.kind] else { return nil }
 
-      var seenShows = Set<Int>()
-      let shows = group.compactMap { entry -> ShowDetails.RelatedShowPreview? in
-        guard let show = showsByID[entry.malID],
-          let preview = ShowDetails.RelatedShowPreview(show: show),
-          seenShows.insert(preview.id).inserted
-        else { return nil }
-
-        return preview
-      }
-      return shows.isEmpty ? nil : ShowDetails.RelatedShowGroup(relationKind: link.kind, shows: shows)
+      var seenIDs = Set<Int>()
+      let myAnimeListIDs = group.map(\.malID).filter { seenIDs.insert($0).inserted }
+      return ShowDetails.RelatedShowGroup(relationKind: link.kind, myAnimeListIDs: myAnimeListIDs)
     }
     return groups.sorted { $0.relationKind.displayPriority > $1.relationKind.displayPriority }
   }

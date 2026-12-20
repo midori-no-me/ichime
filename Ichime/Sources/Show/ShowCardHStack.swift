@@ -5,7 +5,6 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
 
   let cards: [InputData]
   let loadMore: (() async -> Void)?
-  var showsPlaceholders = false
   @ViewBuilder let renderCard: (InputData) -> Content
 
   private var layout = ShowCardLayout()
@@ -13,14 +12,7 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
   // MARK: Content Properties
 
   var body: some View {
-    if self.showsPlaceholders {
-      HStack(alignment: .top, spacing: self.layout.spacing) {
-        ForEach(0..<self.layout.columnCount, id: \.self) { _ in
-          self.sizedCard(ShowCard.placeholder)
-        }
-      }
-    }
-    else if self.loadMore == nil {
+    if self.loadMore == nil {
       HStack(alignment: .top, spacing: self.layout.spacing) {
         self.cardViews
       }

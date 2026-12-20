@@ -11,7 +11,7 @@ struct ShowDetailView: View {
 
   private enum LoadState {
     case loading
-    case loaded(ShowDetails)
+    case loaded(ShowDetails, baseURL: URL)
     case notFound
     case failed(any Error)
   }
@@ -39,6 +39,8 @@ struct ShowDetailView: View {
   @Environment(\.preferredTitleLanguage) private var preferredTitleLanguage
   @State private var state: LoadState = .loading
   @State private var isLoading = false
+  @State private var relatedShowsResult: Result<[Int: ShowDetails.RelatedShowPreview], any Error>?
+  @State private var relatedShowsLoadID = UUID()
   @State private var screenshotGallery: ShowScreenshotGallery.Presentation?
   @State private var descriptionPresentation: ShowDescriptionView.Presentation?
 
@@ -72,7 +74,7 @@ struct ShowDetailView: View {
       return nil
     #else
       guard self.horizontalSizeClass == .regular else { return nil }
-      if case .loaded(let show) = self.state { return show.title }
+      if case .loaded(let show, _) = self.state { return show.title }
       return self.title
     #endif
   }
@@ -148,8 +150,9 @@ struct ShowDetailView: View {
 
   @ViewBuilder
   private var detailContent: some View {
-    if case .loaded(let show) = self.state {
+    if case .loaded(let show, let baseURL) = self.state {
       let usesColumns = self.horizontalSizeClass == .regular
+      let relatedShowsLoadID = self.relatedShowsLoadID
 
       GeometryReader { viewport in
         ArtworkScrollView(posterURL: show.posterURL, backgroundURL: show.smallPosterURL, showsArtwork: !usesColumns) {
@@ -181,7 +184,13 @@ struct ShowDetailView: View {
             }
 
             ForEach(show.relatedShowGroups) { group in
-              RelatedShowsSection(group: group, website: self.website, service: self.service)
+              RelatedShowsSection(
+                group: group,
+                result: self.relatedShowsResult,
+                website: self.website,
+                service: self.service,
+                retry: self.resetRelatedShows,
+              )
             }
 
             if !show.studios.isEmpty || !show.descriptions.isEmpty {
@@ -201,6 +210,9 @@ struct ShowDetailView: View {
           // Keep horizontal carousels at their ideal height so they don't inflate the gaps between sections.
           .fixedSize(horizontal: false, vertical: true)
           .horizontalSafeAreaPadding()
+          .task(id: relatedShowsLoadID) {
+            await self.loadRelatedShows(for: show, baseURL: baseURL, loadID: relatedShowsLoadID)
+          }
           #if !os(tvOS)
             .safeAreaPadding(.bottom)
           #endif
@@ -512,11 +524,17 @@ struct ShowDetailView: View {
     defer { self.isLoading = false }
 
     do {
-      let details = try await self.service.load(id: self.showID, baseURL: self.websiteBaseURLs[self.website])
+      let baseURL = self.websiteBaseURLs[self.website]
+      let details = try await self.service.load(id: self.showID, baseURL: baseURL)
+      try Task.checkCancellation()
 
       withAnimation {
-        self.state = .loaded(details)
+        self.resetRelatedShows()
+        self.state = .loaded(details, baseURL: baseURL)
       }
+    }
+    catch is CancellationError {
+      return
     }
     catch ShowService.LookupError.notFound {
       withAnimation {
@@ -528,5 +546,27 @@ struct ShowDetailView: View {
         self.state = .failed(error)
       }
     }
+  }
+
+  private func resetRelatedShows() {
+    self.relatedShowsResult = nil
+    self.relatedShowsLoadID = UUID()
+  }
+
+  private func loadRelatedShows(for show: ShowDetails, baseURL: URL, loadID: UUID) async {
+    guard loadID == self.relatedShowsLoadID, self.relatedShowsResult == nil else { return }
+    let ids = show.relatedShowGroups.flatMap(\.myAnimeListIDs)
+    guard !ids.isEmpty else { return }
+
+    let result: Result<[Int: ShowDetails.RelatedShowPreview], any Error>
+    do {
+      result = .success(try await self.service.loadRelatedShowPreviews(myAnimeListIDs: ids, baseURL: baseURL))
+    }
+    catch {
+      result = .failure(error)
+    }
+
+    guard !Task.isCancelled, loadID == self.relatedShowsLoadID else { return }
+    self.relatedShowsResult = result
   }
 }

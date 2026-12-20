@@ -155,7 +155,7 @@ public struct ShowDetails: Sendable {
     // MARK: Properties
 
     public let relationKind: RelationKind
-    public let shows: [RelatedShowPreview]
+    public let myAnimeListIDs: [Int]
 
     // MARK: Computed Properties
 

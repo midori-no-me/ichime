@@ -6,8 +6,10 @@ struct RelatedShowsSection: View {
   // MARK: Properties
 
   let group: ShowDetails.RelatedShowGroup
+  let result: Result<[Int: ShowDetails.RelatedShowPreview], any Error>?
   let website: Website
   let service: ShowDetailsService
+  let retry: () -> Void
 
   // MARK: Computed Properties
 
@@ -32,22 +34,16 @@ struct RelatedShowsSection: View {
   // MARK: Content Properties
 
   var body: some View {
-    VStack(alignment: .leading) {
-      Section(header: SectionHeader(self.title)) {
-        ScrollView(.horizontal) {
-          ShowCardHStack(cards: self.group.shows, loadMore: nil) { show in
-            ShowPreviewCard(
-              show: show,
-              website: self.website,
-              showDetailsService: self.service,
-            )
-          }
-        }
-        .scrollIndicators(.hidden)
-        #if os(tvOS)
-          .scrollClipDisabled()
-        #endif
-      }
+    PaginatedShowCardSection(
+      title: self.title,
+      emptyDescription: "Тайтлы не найдены в каталоге.",
+      result: self.result?.map { previews in
+        self.group.myAnimeListIDs.compactMap { previews[$0] }
+      },
+      placeholderCount: self.group.myAnimeListIDs.count,
+      retry: self.retry,
+    ) { show in
+      ShowPreviewCard(show: show, website: self.website, showDetailsService: self.service)
     }
   }
 }
