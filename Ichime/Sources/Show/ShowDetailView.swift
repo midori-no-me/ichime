@@ -2,6 +2,7 @@ import Anime365Kit
 import IchimeCore
 import IchimeSettings
 import IchimeShow
+import IchimeShowCatalog
 import IchimeShowDetails
 import IchimeUtils
 import SwiftUI
@@ -51,6 +52,7 @@ struct ShowDetailView: View {
   // MARK: Properties
 
   let service: ShowDetailsService
+  let catalogService: CatalogService
   let showID: Int
   var title: ShowTitle? = nil
   let website: Website
@@ -196,12 +198,18 @@ struct ShowDetailView: View {
                 result: self.relatedShowsResult,
                 website: self.website,
                 service: self.service,
+                catalogService: self.catalogService,
                 retry: self.resetRelatedShows,
               )
             }
 
             if !show.studios.isEmpty || !show.descriptions.isEmpty {
-              ShowStudioAndDescriptionCards(show: show) { description in
+              ShowStudioAndDescriptionCards(
+                show: show,
+                website: self.website,
+                showDetailsService: self.service,
+                catalogService: self.catalogService,
+              ) { description in
                 self.descriptionPresentation = .init(description: description)
               }
             }

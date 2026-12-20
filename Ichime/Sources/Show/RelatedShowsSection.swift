@@ -1,4 +1,5 @@
 import IchimeCore
+import IchimeShowCatalog
 import IchimeShowDetails
 import SwiftUI
 
@@ -9,6 +10,7 @@ struct RelatedShowsSection: View {
   let result: Result<[Int: ShowDetails.RelatedShowPreview], any Error>?
   let website: Website
   let service: ShowDetailsService
+  let catalogService: CatalogService
   let retry: () -> Void
 
   // MARK: Computed Properties
@@ -43,7 +45,12 @@ struct RelatedShowsSection: View {
       placeholderCount: self.group.myAnimeListIDs.count,
       retry: self.retry,
     ) { show in
-      ShowPreviewCard(show: show, website: self.website, showDetailsService: self.service)
+      ShowPreviewCard(
+        show: show,
+        website: self.website,
+        showDetailsService: self.service,
+        catalogService: self.catalogService,
+      )
     }
   }
 }

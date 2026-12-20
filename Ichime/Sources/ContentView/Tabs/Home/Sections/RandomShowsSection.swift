@@ -31,6 +31,7 @@ struct RandomShowsSection: View {
         show: show,
         website: .hentai365,
         showDetailsService: self.showDetailsService,
+        catalogService: self.service,
       )
     }
     .id(self.shikimoriBaseURL)

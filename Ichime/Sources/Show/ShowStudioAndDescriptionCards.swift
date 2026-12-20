@@ -1,4 +1,6 @@
+import IchimeCore
 import IchimeShow
+import IchimeShowCatalog
 import IchimeShowDetails
 import SwiftUI
 
@@ -13,6 +15,9 @@ struct ShowStudioAndDescriptionCards: View {
   // MARK: Properties
 
   let show: ShowDetails
+  let website: Website
+  let showDetailsService: ShowDetailsService
+  let catalogService: CatalogService
   let onSelectDescription: (ShowDescription) -> Void
 
   #if os(tvOS)
@@ -68,18 +73,33 @@ struct ShowStudioAndDescriptionCards: View {
         ScrollView(.horizontal) {
           HStack(spacing: self.spacing) {
             ForEach(self.show.studios) { studio in
-              self.card {
+              NavigationLink {
+                StudioShowsView(
+                  studio: studio,
+                  website: self.website,
+                  showDetailsService: self.showDetailsService,
+                  catalogService: self.catalogService,
+                )
+              } label: {
                 self.studioCard(studio)
+                  .padding(self.cardPadding)
+                  .contentShape(Rectangle())
               }
+              .modifier(AboutTitleCardStyle())
               .containerRelativeFrame(.horizontal, count: self.studioColumnCount, span: 1, spacing: self.spacing)
             }
 
             ForEach(self.show.descriptions.indices, id: \.self) { index in
               let description = self.show.descriptions[index]
 
-              self.card(action: { self.onSelectDescription(description) }) {
+              Button {
+                self.onSelectDescription(description)
+              } label: {
                 self.descriptionCard(description)
+                  .padding(self.cardPadding)
+                  .contentShape(Rectangle())
               }
+              .modifier(AboutTitleCardStyle())
               .containerRelativeFrame(.horizontal, count: self.descriptionColumnCount, span: 1, spacing: self.spacing)
             }
           }
@@ -138,20 +158,16 @@ struct ShowStudioAndDescriptionCards: View {
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     .accessibilityElement(children: .combine)
   }
+}
 
-  @ViewBuilder
-  private func card<Content: View>(action: @escaping () -> Void = {}, @ViewBuilder content: () -> Content) -> some View
-  {
-    Button(action: action) {
-      content()
-        .padding(self.cardPadding)
-        .contentShape(Rectangle())
-    }
+private struct AboutTitleCardStyle: ViewModifier {
+  func body(content: Content) -> some View {
     #if os(tvOS)
-      .buttonStyle(.card)
+      content.buttonStyle(.card)
     #else
-      .buttonStyle(.plain)
-      .background(.quaternary, in: .rect(cornerRadius: 12))
+      content
+        .buttonStyle(.plain)
+        .background(.quaternary, in: .rect(cornerRadius: 12))
     #endif
   }
 }

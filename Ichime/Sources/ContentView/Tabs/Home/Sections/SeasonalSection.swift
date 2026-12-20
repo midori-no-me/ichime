@@ -42,6 +42,7 @@ struct SeasonalSection: View {
         show: show,
         website: self.website,
         showDetailsService: self.showDetailsService,
+        catalogService: self.service,
         showsSeason: self.website == .hentai365,
       )
     }

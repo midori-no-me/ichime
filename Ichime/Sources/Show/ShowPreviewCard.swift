@@ -15,6 +15,7 @@ struct ShowPreviewCard: View {
   private let airingSeason: AiringSeason?
   private let website: Website
   private let showDetailsService: ShowDetailsService
+  private let catalogService: CatalogService
   private let showsSeason: Bool
   private let showsDefaultKind: Bool
 
@@ -42,7 +43,13 @@ struct ShowPreviewCard: View {
 
   // MARK: Lifecycle
 
-  init(show: ShowPreview, website: Website, showDetailsService: ShowDetailsService, showsSeason: Bool = true) {
+  init(
+    show: ShowPreview,
+    website: Website,
+    showDetailsService: ShowDetailsService,
+    catalogService: CatalogService,
+    showsSeason: Bool = true,
+  ) {
     self.id = show.id
     self.title = show.title
     self.posterURL = show.posterURL
@@ -51,11 +58,17 @@ struct ShowPreviewCard: View {
     self.airingSeason = show.airingSeason
     self.website = website
     self.showDetailsService = showDetailsService
+    self.catalogService = catalogService
     self.showsSeason = showsSeason
     self.showsDefaultKind = false
   }
 
-  init(show: ShowDetails.RelatedShowPreview, website: Website, showDetailsService: ShowDetailsService) {
+  init(
+    show: ShowDetails.RelatedShowPreview,
+    website: Website,
+    showDetailsService: ShowDetailsService,
+    catalogService: CatalogService,
+  ) {
     self.id = show.id
     self.title = show.title
     self.posterURL = show.posterURL
@@ -64,6 +77,7 @@ struct ShowPreviewCard: View {
     self.airingSeason = show.airingSeason
     self.website = website
     self.showDetailsService = showDetailsService
+    self.catalogService = catalogService
     self.showsSeason = true
     self.showsDefaultKind = true
   }
@@ -74,6 +88,7 @@ struct ShowPreviewCard: View {
     NavigationLink {
       ShowDetailView(
         service: self.showDetailsService,
+        catalogService: self.catalogService,
         showID: self.id,
         title: self.title,
         website: self.website,

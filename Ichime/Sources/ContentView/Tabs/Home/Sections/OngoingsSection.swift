@@ -34,6 +34,7 @@ struct OngoingsSection: View {
         show: show,
         website: self.website,
         showDetailsService: self.showDetailsService,
+        catalogService: self.service,
         showsSeason: show.airingSeason != currentSeason,
       )
     }

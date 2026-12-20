@@ -33,6 +33,7 @@ struct MostPopularSection: View {
         show: show,
         website: self.website,
         showDetailsService: self.showDetailsService,
+        catalogService: self.service,
       )
     }
     .id(self.shikimoriBaseURL)

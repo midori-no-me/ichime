@@ -103,6 +103,20 @@ public struct CatalogService {
     return Page(page)
   }
 
+  public func loadStudioShows(studioID: Int, baseURL: URL, offset: Int = 0) async throws -> Page {
+    var chips = SeriesChips()
+    chips.add(.studio, .init(studioID))
+
+    let page = try await self.showService.list(
+      baseURL: baseURL,
+      offset: offset,
+      limit: 24,
+      fields: Self.previewFields,
+      chips: chips,
+    )
+    return Page(page)
+  }
+
   public func loadMostPopular(website: Website, baseURL: URL, offset: Int = 0) async throws -> Page {
     try await self.loadShikimoriPage(website: website, baseURL: baseURL, offset: offset)
   }

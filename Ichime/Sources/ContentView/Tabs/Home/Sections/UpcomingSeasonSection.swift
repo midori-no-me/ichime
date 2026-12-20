@@ -33,6 +33,7 @@ struct UpcomingSeasonSection: View {
         show: show,
         website: .anime365,
         showDetailsService: self.showDetailsService,
+        catalogService: self.service,
         showsSeason: false,
       )
     }
