@@ -32,6 +32,15 @@ public struct ShowService {
   public enum ShikimoriOrder: String, Sendable {
     case popularity
     case random
+
+    // MARK: Computed Properties
+
+    fileprivate var graphQLValue: ShikimoriClient.OrderEnum {
+      switch self {
+      case .popularity: .popularity
+      case .random: .random
+      }
+    }
   }
 
   public enum ShikimoriStatus: String, Sendable {
@@ -171,29 +180,42 @@ public struct ShowService {
     let ids = try await client.animeIDs(
       rating: hentaiOnly ? "rx" : "!rx",
       censored: !hentaiOnly,
-      order: order.rawValue,
+      order: order.graphQLValue,
       page: order == .random ? 1 : offset / limit + 1,
       limit: limit,
       season: seasonFilter,
       status: status?.rawValue,
     )
-    guard !ids.isEmpty else { return Page(shows: [], nextOffset: nil) }
-
-    let lookupFields = fields.flatMap { $0.isEmpty ? nil : $0.union([.myAnimeListID]) }
-    let matches = try await self.list(baseURL: baseURL, fields: lookupFields, myAnimeListIDs: ids)
-    var showsByID: [Int: Show] = [:]
-    for show in matches.shows {
-      guard let id = show.myAnimeListID else { continue }
-      if let existing = showsByID[id] {
-        guard
-          show.id != nil,
-          existing.id == nil || (!existing.title.hasLocalizedTitle && show.title.hasLocalizedTitle)
-        else { continue }
-      }
-      showsByID[id] = show
-    }
-
+    var showsByID = try await self.showsByMyAnimeListID(ids, baseURL: baseURL, fields: fields)
     let nextOffset = order == .popularity && ids.count == limit ? offset + limit : nil
     return Page(shows: ids.compactMap { showsByID.removeValue(forKey: $0) }, nextOffset: nextOffset)
+  }
+
+  public func showsByMyAnimeListID(_ ids: [Int], baseURL: URL, fields: Set<Field>?) async throws -> [Int: Show] {
+    guard !ids.isEmpty else { return [:] }
+
+    let lookupFields = fields.flatMap { $0.isEmpty ? nil : $0.union([.myAnimeListID]) }
+    var showsByID: [Int: Show] = [:]
+    var offset: Int? = 0
+    while let pageOffset = offset {
+      let page = try await self.list(
+        baseURL: baseURL,
+        offset: pageOffset,
+        fields: lookupFields,
+        myAnimeListIDs: ids,
+      )
+      for show in page.shows {
+        guard let id = show.myAnimeListID else { continue }
+        if let existing = showsByID[id] {
+          guard
+            show.id != nil,
+            existing.id == nil || (!existing.title.hasLocalizedTitle && show.title.hasLocalizedTitle)
+          else { continue }
+        }
+        showsByID[id] = show
+      }
+      offset = page.nextOffset
+    }
+    return showsByID
   }
 }

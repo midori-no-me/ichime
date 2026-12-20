@@ -79,9 +79,87 @@ public struct ShowDetails: Sendable {
     public let imageURL: URL?
   }
 
-  public struct RelatedAnime: Sendable {
-    public let relationKind: String
-    public let myAnimeListID: Int
+  public struct RelatedShowPreview: Identifiable, Hashable, Sendable {
+    // MARK: Properties
+
+    public let id: Int
+    public let title: ShowTitle
+    public let posterURL: URL?
+    public let kind: ShowKind?
+    public let myAnimeListScore: Double?
+    public let airingSeason: AiringSeason?
+
+    // MARK: Lifecycle
+
+    init?(show: Show) {
+      guard let id = show.id else { return nil }
+
+      self.id = id
+      self.title = show.title
+      self.posterURL = show.posterURL
+      self.kind = show.kind
+      self.myAnimeListScore = show.myAnimeListScore
+      self.airingSeason = show.airingSeason
+    }
+
+    // MARK: Static Functions
+
+    public static func == (lhs: Self, rhs: Self) -> Bool {
+      lhs.id == rhs.id
+    }
+
+    // MARK: Functions
+
+    public func hash(into hasher: inout Hasher) {
+      hasher.combine(self.id)
+    }
+  }
+
+  public enum RelationKind: Hashable, Sendable {
+    case sequel
+    case prequel
+    case parentStory
+    case fullStory
+    case spinOff
+    case sideStory
+    case alternativeVersion
+    case alternativeSetting
+    case adaptation
+    case summary
+    case character
+    case other
+    case unrecognized(String)
+
+    // MARK: Computed Properties
+
+    var displayPriority: Int {
+      switch self {
+      case .sequel: 12
+      case .prequel: 11
+      case .parentStory: 10
+      case .fullStory: 9
+      case .spinOff: 8
+      case .sideStory: 7
+      case .alternativeVersion: 6
+      case .alternativeSetting: 5
+      case .adaptation: 4
+      case .summary: 3
+      case .character: 2
+      case .other: 1
+      case .unrecognized: 0
+      }
+    }
+  }
+
+  public struct RelatedShowGroup: Identifiable, Sendable {
+    // MARK: Properties
+
+    public let relationKind: RelationKind
+    public let shows: [RelatedShowPreview]
+
+    // MARK: Computed Properties
+
+    public var id: RelationKind { self.relationKind }
   }
 
   public struct Role: Identifiable, Sendable {
@@ -123,13 +201,13 @@ public struct ShowDetails: Sendable {
   public let nextEpisodeAt: Date?
   public let studios: [Studio]
   public let screenshotURLs: [URL]
-  public let relatedAnime: [RelatedAnime]
+  public let relatedShowGroups: [RelatedShowGroup]
   public let personRoles: [Role]
   public let characterRoles: [Character]
 
   // MARK: Lifecycle
 
-  init(show: Show, metadata: ShikimoriClient.Anime?) {
+  init(show: Show, metadata: ShikimoriClient.Anime?, relatedShowGroups: [RelatedShowGroup]) {
     self.title = show.title
     self.posterURL = show.posterURL
     self.smallPosterURL = show.smallPosterURL
@@ -144,9 +222,9 @@ public struct ShowDetails: Sendable {
     self.genres = show.genres
     self.episodes = show.episodes
 
-    self.rating = metadata?.rating.flatMap(Rating.init(rawValue:))
+    self.rating = metadata?.rating.flatMap { Rating(rawValue: $0.rawValue) }
     self.episodeDuration = metadata?.duration.flatMap { $0 > 0 ? .seconds($0 * 60) : nil }
-    self.origin = metadata?.origin.flatMap(Origin.init(rawValue:))
+    self.origin = metadata?.origin.flatMap { Origin(rawValue: $0.rawValue) }
     self.premiereDate = metadata?.airedOn?.exactDate
     self.nextEpisodeAt = metadata?.nextEpisodeAt.flatMap { try? Date.ISO8601FormatStyle().parse($0) }
     self.studios = (metadata?.studios ?? []).compactMap { studio in
@@ -154,10 +232,7 @@ public struct ShowDetails: Sendable {
       return Studio(id: id, name: studio.name, imageURL: studio.imageUrl)
     }
     self.screenshotURLs = metadata?.screenshots?.compactMap(\.originalUrl) ?? []
-    self.relatedAnime = (metadata?.related ?? []).compactMap { related in
-      guard let malID = related.anime?.malId, let id = Int(malID), id > 0 else { return nil }
-      return RelatedAnime(relationKind: related.relationKind, myAnimeListID: id)
-    }
+    self.relatedShowGroups = relatedShowGroups
     self.personRoles = (metadata?.personRoles ?? []).compactMap { role in
       guard let id = Int(role.id), id > 0, let person = role.person else { return nil }
       return Role(

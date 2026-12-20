@@ -7,10 +7,16 @@ import SwiftUI
 struct ShowPreviewCard: View {
   // MARK: Properties
 
-  let show: ShowPreview
-  let website: Website
-  let showDetailsService: ShowDetailsService
-  var showsSeason = true
+  private let id: Int
+  private let title: ShowTitle
+  private let posterURL: URL?
+  private let kind: ShowKind?
+  private let myAnimeListScore: Double?
+  private let airingSeason: AiringSeason?
+  private let website: Website
+  private let showDetailsService: ShowDetailsService
+  private let showsSeason: Bool
+  private let showsDefaultKind: Bool
 
   // MARK: Computed Properties
 
@@ -23,15 +29,43 @@ struct ShowPreviewCard: View {
       case .hentai365: .ova
       }
 
-    if let kind = self.show.kind, kind != hiddenKind {
+    if let kind = self.kind, self.showsDefaultKind || kind != hiddenKind {
       chips.append(kind.cardLabel)
     }
 
-    if self.showsSeason, let season = self.show.airingSeason {
+    if self.showsSeason, let season = self.airingSeason {
       chips.append(season.cardLabel)
     }
 
     return chips
+  }
+
+  // MARK: Lifecycle
+
+  init(show: ShowPreview, website: Website, showDetailsService: ShowDetailsService, showsSeason: Bool = true) {
+    self.id = show.id
+    self.title = show.title
+    self.posterURL = show.posterURL
+    self.kind = show.kind
+    self.myAnimeListScore = show.myAnimeListScore
+    self.airingSeason = show.airingSeason
+    self.website = website
+    self.showDetailsService = showDetailsService
+    self.showsSeason = showsSeason
+    self.showsDefaultKind = false
+  }
+
+  init(show: ShowDetails.RelatedShowPreview, website: Website, showDetailsService: ShowDetailsService) {
+    self.id = show.id
+    self.title = show.title
+    self.posterURL = show.posterURL
+    self.kind = show.kind
+    self.myAnimeListScore = show.myAnimeListScore
+    self.airingSeason = show.airingSeason
+    self.website = website
+    self.showDetailsService = showDetailsService
+    self.showsSeason = true
+    self.showsDefaultKind = true
   }
 
   // MARK: Content Properties
@@ -40,16 +74,16 @@ struct ShowPreviewCard: View {
     NavigationLink {
       ShowDetailView(
         service: self.showDetailsService,
-        showID: self.show.id,
-        title: self.show.title,
+        showID: self.id,
+        title: self.title,
         website: self.website,
       )
     } label: {
       ShowCard(
-        imageURL: self.show.posterURL,
-        topChips: self.show.myAnimeListScore.map { [ShowScoreFormatter.string(for: $0)] } ?? [],
+        imageURL: self.posterURL,
+        topChips: self.myAnimeListScore.map { [ShowScoreFormatter.string(for: $0)] } ?? [],
         bottomChips: self.bottomChips,
-        label: ShowTitleView(title: self.show.title),
+        label: ShowTitleView(title: self.title),
       )
     }
     #if os(tvOS)

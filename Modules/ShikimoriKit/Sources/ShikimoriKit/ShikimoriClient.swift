@@ -3,6 +3,25 @@ import Foundation
 public struct ShikimoriClient: Sendable {
   // MARK: Nested Types
 
+  public enum OrderEnum: String, Encodable, Sendable {
+    case id
+    case idDescending = "id_desc"
+    case ranked
+    case kind
+    case popularity
+    case name
+    case airedOn = "aired_on"
+    case episodes
+    case status
+    case random
+    case rankedRandom = "ranked_random"
+    case rankedShiki = "ranked_shiki"
+    case createdAt = "created_at"
+    case createdAtDescending = "created_at_desc"
+    case updatedAt = "updated_at"
+    case updatedAtDescending = "updated_at_desc"
+  }
+
   private struct Query<Variables: Encodable>: Encodable {
     let query: String
     let variables: Variables
@@ -11,7 +30,7 @@ public struct ShikimoriClient: Sendable {
   private struct CatalogVariables: Encodable {
     let page: Int
     let limit: Int
-    let order: String
+    let order: OrderEnum
     let rating: String
     let censored: Bool
     let season: String?
@@ -80,7 +99,7 @@ public struct ShikimoriClient: Sendable {
   public func animeIDs(
     rating: String,
     censored: Bool,
-    order: String,
+    order: OrderEnum,
     page: Int = 1,
     limit: Int,
     season: String? = nil,

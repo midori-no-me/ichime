@@ -180,6 +180,10 @@ struct ShowDetailView: View {
               ShowPeopleSection(people: show.personRoles)
             }
 
+            ForEach(show.relatedShowGroups) { group in
+              RelatedShowsSection(group: group, website: self.website, service: self.service)
+            }
+
             if !show.studios.isEmpty || !show.descriptions.isEmpty {
               ShowStudioAndDescriptionCards(show: show) { description in
                 self.descriptionPresentation = .init(description: description)
