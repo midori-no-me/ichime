@@ -384,6 +384,7 @@ struct ShowDetailView: View {
       }
     }
     .scrollIndicators(.hidden)
+    .scrollClipDisabled()
   }
 
   private func factChip(@ViewBuilder content: () -> some View) -> some View {
