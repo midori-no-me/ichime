@@ -15,9 +15,11 @@ struct ShowDetailSections: View {
   let show: ShowDetails
 
   #if os(tvOS)
-    private let cardHeight: CGFloat = 220
+    private let cardHeight: CGFloat = 300
+    private let cardPadding: CGFloat = 18
   #else
-    private let cardHeight: CGFloat = 144
+    private let cardHeight: CGFloat = 150
+    private let cardPadding: CGFloat = 12
   #endif
 
   // MARK: Computed Properties
@@ -40,7 +42,7 @@ struct ShowDetailSections: View {
       return 5
     #else
       return switch (self.horizontalSizeClass, self.verticalSizeClass) {
-      case (.regular, .regular): 7
+      case (.regular, .regular): 5
       default: 3
       }
     #endif
@@ -60,11 +62,8 @@ struct ShowDetailSections: View {
   // MARK: Content Properties
 
   var body: some View {
-    if !self.show.studios.isEmpty || !self.show.descriptions.isEmpty {
-      VStack(alignment: .leading, spacing: self.spacing) {
-        SectionHeader("О тайтле")
-          .frame(maxWidth: .infinity, alignment: .leading)
-
+    VStack(alignment: .leading) {
+      Section(header: SectionHeader("О тайтле")) {
         ScrollView(.horizontal) {
           HStack(spacing: self.spacing) {
             ForEach(self.show.studios) { studio in
@@ -94,7 +93,7 @@ struct ShowDetailSections: View {
   // MARK: Content Methods
 
   private func studioCard(_ studio: ShowDetails.Studio) -> some View {
-    VStack(spacing: 8) {
+    VStack(alignment: .center, spacing: self.cardPadding) {
       Color.clear
         .overlay {
           AsyncImage(url: studio.imageURL) { phase in
@@ -103,6 +102,7 @@ struct ShowDetailSections: View {
             }
             else {
               Image(systemName: "building.2")
+                .font(.title2)
                 .foregroundStyle(.secondary)
             }
           }
@@ -110,42 +110,39 @@ struct ShowDetailSections: View {
         .accessibilityHidden(true)
 
       Text(verbatim: studio.name)
-        .font(.caption.weight(.semibold))
+        .font(.caption)
         .lineLimit(1)
         .layoutPriority(1)
     }
-    .padding(12)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(.quaternary, in: .rect(cornerRadius: 12))
   }
 
   private func descriptionCard(_ description: ShowDescription) -> some View {
-    VStack(alignment: .leading, spacing: 8) {
-      if !description.source.isEmpty {
-        Text(verbatim: description.source)
-          .font(.caption.weight(.semibold))
-          .lineLimit(1)
-          .layoutPriority(1)
-      }
+    VStack(alignment: .leading, spacing: self.cardPadding) {
+      Text(verbatim: description.source)
+        .font(.caption)
+        .lineLimit(1)
+        .layoutPriority(1)
 
       Text(verbatim: description.continuousText)
-        .font(.caption)
+        .font(.subheadline)
         .foregroundStyle(.secondary)
         .truncationMode(.tail)
     }
-    .padding(16)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    .background(.quaternary, in: .rect(cornerRadius: 12))
     .accessibilityElement(children: .combine)
   }
 
   @ViewBuilder
   private func card<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+    Button(action: {}) {
+      content().padding(self.cardPadding)
+    }
     #if os(tvOS)
-      Button(action: {}, label: content)
-        .buttonStyle(.borderless)
+      .buttonStyle(.card)
     #else
-      content()
+      .buttonStyle(.plain)
+      .background(.quaternary, in: .rect(cornerRadius: 12))
     #endif
   }
 }

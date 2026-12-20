@@ -39,7 +39,7 @@
       Link(destination: link.url) {
         HStack(spacing: 12) {
           Text(verbatim: link.title)
-            .multilineTextAlignment(.leading)
+            .lineLimit(1)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
 
