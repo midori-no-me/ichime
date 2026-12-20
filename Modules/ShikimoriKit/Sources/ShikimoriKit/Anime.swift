@@ -36,6 +36,7 @@ extension ShikimoriClient {
     public struct PersonRole: Decodable, Sendable {
       public let id: String
       public let rolesRu: [String]
+      public let rolesEn: [String]
       public let person: Person?
     }
 

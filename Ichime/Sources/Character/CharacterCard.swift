@@ -11,7 +11,8 @@ struct CharacterCard: View {
 
   let imageURL: URL?
   let name: String
-  let roles: [String]
+  let rolesRu: [String]
+  let rolesEn: [String]
 
   #if !os(tvOS)
     private let cornerRadius: CGFloat = 12
@@ -79,26 +80,6 @@ struct CharacterCard: View {
   }
 
   private var caption: some View {
-    VStack {
-      Text(verbatim: self.name)
-        .lineLimit(1, reservesSpace: true)
-        .font(.caption)
-        #if os(tvOS)
-          .foregroundStyle(self.isFocused ? .primary : .secondary)
-        #else
-          .fontWeight(.semibold)
-        #endif
-
-      Text(verbatim: self.roles.joined(separator: ", "))
-        .lineLimit(1, reservesSpace: true)
-        .font(.caption)
-        #if os(tvOS)
-          .foregroundStyle(self.isFocused ? .secondary : .tertiary)
-        #else
-          .foregroundStyle(.secondary)
-        #endif
-        .accessibilityHidden(self.roles.isEmpty)
-    }
-    .multilineTextAlignment(.center)
+    ShowCreditCardCaption(name: self.name, rolesRu: self.rolesRu, rolesEn: self.rolesEn, roleLineLimit: 1)
   }
 }

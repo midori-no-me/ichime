@@ -127,6 +127,7 @@ public struct ShikimoriClient: Sendable {
           personRoles {
             id
             rolesRu
+            rolesEn
             person { name poster { mainAlt2xUrl } }
           }
           characterRoles {

@@ -87,6 +87,7 @@ public struct ShowDetails: Sendable {
   public struct Role: Identifiable, Sendable {
     public let id: Int
     public let rolesRu: [String]
+    public let rolesEn: [String]
     public let name: String
     public let posterURL: URL?
   }
@@ -157,7 +158,13 @@ public struct ShowDetails: Sendable {
     }
     self.personRoles = (metadata?.personRoles ?? []).compactMap { role in
       guard let id = Int(role.id), id > 0, let person = role.person else { return nil }
-      return Role(id: id, rolesRu: role.rolesRu, name: person.name, posterURL: person.poster?.mainAlt2xUrl)
+      return Role(
+        id: id,
+        rolesRu: Self.trimmedRoles(role.rolesRu),
+        rolesEn: Self.trimmedRoles(role.rolesEn),
+        name: person.name.trimmingCharacters(in: .whitespacesAndNewlines),
+        posterURL: person.poster?.mainAlt2xUrl,
+      )
     }
     self.characterRoles = (metadata?.characterRoles ?? []).compactMap { role in
       guard let id = Int(role.id), id > 0, let character = role.character else { return nil }

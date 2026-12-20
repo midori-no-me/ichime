@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct CharacterCardLayout: DynamicProperty {
+struct ShowCreditCardLayout: DynamicProperty {
   // MARK: SwiftUI Properties
 
   #if !os(tvOS)

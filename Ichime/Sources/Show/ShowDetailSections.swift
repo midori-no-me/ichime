@@ -1,6 +1,5 @@
 import IchimeShow
 import IchimeShowDetails
-import IchimeUtils
 import SwiftUI
 
 struct ShowDetailSections: View {
@@ -9,20 +8,16 @@ struct ShowDetailSections: View {
   let show: ShowDetails
 
   #if os(tvOS)
-    private let portraitWidth: CGFloat = 184
+    private let studioWidth: CGFloat = 184
     private let descriptionWidth: CGFloat = 640
   #else
-    private let portraitWidth: CGFloat = 128
+    private let studioWidth: CGFloat = 128
     private let descriptionWidth: CGFloat = 400
   #endif
 
   // MARK: Content Properties
 
   var body: some View {
-    if !self.show.personRoles.isEmpty {
-      self.peopleSection
-    }
-
     if !self.show.studios.isEmpty || !self.show.descriptions.isEmpty {
       self.section("О тайтле") {
         HStack(alignment: .top, spacing: 16) {
@@ -45,34 +40,6 @@ struct ShowDetailSections: View {
     }
   }
 
-  private var peopleSection: some View {
-    self.section("Люди") {
-      LazyHStack(alignment: .top, spacing: 16) {
-        ForEach(self.show.personRoles) { role in
-          self.card {
-            VStack(spacing: 6) {
-              self.personPortrait(role)
-
-              Text(verbatim: role.name)
-                .font(.caption.weight(.semibold))
-                .lineLimit(2)
-
-              if !role.rolesRu.isEmpty {
-                Text(verbatim: role.rolesRu.joined(separator: ", "))
-                  .font(.caption2)
-                  .foregroundStyle(.secondary)
-                  .lineLimit(2)
-              }
-            }
-            .multilineTextAlignment(.center)
-            .frame(width: self.portraitWidth)
-            .accessibilityElement(children: .combine)
-          }
-        }
-      }
-    }
-  }
-
   // MARK: Content Methods
 
   private func section<Content: View>(
@@ -86,25 +53,6 @@ struct ShowDetailSections: View {
       ScrollView(.horizontal, content: content)
         .scrollIndicators(.hidden)
     }
-  }
-
-  private func personPortrait(_ role: ShowDetails.Role) -> some View {
-    Color.clear
-      .aspectRatio(1, contentMode: .fit)
-      .background(.quaternary)
-      .overlay {
-        AsyncImage(url: role.posterURL) { phase in
-          if let image = phase.image {
-            image.resizable().scaledToFill()
-          }
-          else {
-            Text(verbatim: initials(from: role.name))
-              .font(.title2.weight(.medium))
-          }
-        }
-      }
-      .clipShape(Circle())
-      .accessibilityHidden(true)
   }
 
   private func studioCard(_ studio: ShowDetails.Studio) -> some View {
@@ -130,7 +78,7 @@ struct ShowDetailSections: View {
         .fixedSize(horizontal: false, vertical: true)
     }
     .padding(12)
-    .frame(width: self.portraitWidth)
+    .frame(width: self.studioWidth)
     .background(.quaternary, in: .rect(cornerRadius: 12))
   }
 

@@ -1,12 +1,12 @@
 import SwiftUI
 
-struct CharacterCardHStack<InputData: Identifiable, Content: View>: View {
+struct ShowCreditCardHStack<InputData: Identifiable, Content: View>: View {
   // MARK: Properties
 
   let cards: [InputData]
   @ViewBuilder let renderCard: (InputData) -> Content
 
-  private var layout = CharacterCardLayout()
+  private var layout = ShowCreditCardLayout()
 
   // MARK: Content Properties
 
