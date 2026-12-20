@@ -172,6 +172,12 @@ struct ShowDetailView: View {
             ShowDetailSections(show: show)
 
             ShowInformationSection(show: show)
+
+            #if os(iOS)
+              if !show.links.isEmpty {
+                ExternalLinksSection(links: show.links.map { .init(title: $0.title, url: $0.url) })
+              }
+            #endif
           }
           // Keep horizontal carousels at their ideal height so they don't inflate the gaps between sections.
           .fixedSize(horizontal: false, vertical: true)
