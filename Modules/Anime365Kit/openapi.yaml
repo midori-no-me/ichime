@@ -148,6 +148,31 @@ paths:
                   - $ref: '#/components/schemas/GetSeriesResponseBody'
                   - $ref: '#/components/schemas/ErrorResponseBody'
 
+  /translations:
+    get:
+      operationId: listTranslations
+      summary: 'Переводы эпизода'
+      parameters:
+        - name: episodeId
+          in: query
+          required: true
+          schema: { type: integer }
+        - name: 'type[]'
+          in: query
+          description: 'Фильтр по нескольким типам переводов.'
+          style: form
+          explode: true
+          schema: { type: array, items: { type: string } }
+        - $ref: '#/components/parameters/PaginationLimit'
+        - $ref: '#/components/parameters/PaginationOffset'
+        - $ref: '#/components/parameters/Fields'
+      responses:
+        '200':
+          description: 'Список переводов эпизода.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListTranslationsResponseBody' }
+
 components:
   parameters:
     AccessTokenOptional:
@@ -237,6 +262,24 @@ components:
         data:
           type: array
           items: { $ref: '#/components/schemas/SeriesWithOptionalFields' }
+
+    ListTranslationsResponseBody:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/TranslationWithOptionalFields' }
+
+    TranslationWithOptionalFields:
+      type: object
+      properties:
+        id: { type: integer }
+        type: { type: string }
+        authorsSummary: { type: string }
+        height: { type: integer }
+        qualityType: { type: string }
+        priority: { type: integer }
 
     SeriesDescription:
       type: object

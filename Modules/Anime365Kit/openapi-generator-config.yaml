@@ -5,6 +5,7 @@ accessModifier: public
 namingStrategy: idiomatic
 nameOverrides:
   'myAnimeListId[]': myAnimeListIds
+  'type[]': types
 typeOverrides:
   schemas:
     URL: Foundation.URL

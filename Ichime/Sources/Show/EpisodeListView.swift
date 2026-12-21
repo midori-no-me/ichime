@@ -1,3 +1,4 @@
+import IchimeCore
 import IchimeSettings
 import IchimeShow
 import IchimeUtils
@@ -16,6 +17,7 @@ struct EpisodeListView: View {
 
   let episodes: [Show.Episode]
   let title: ShowTitle
+  let website: Website
 
   // MARK: Content Properties
 
@@ -23,9 +25,12 @@ struct EpisodeListView: View {
     let dateFormat = EpisodeReleaseDateFormatter(.compact, relativeTo: .now)
 
     List(self.episodes) { episode in
-      NavigationLink {
-        EpisodeDetailView(episodeID: episode.id)
-      } label: {
+      EpisodeDetailButton(
+        episodeID: episode.id,
+        episodeLabel: episode.label,
+        showTitle: self.title,
+        website: self.website,
+      ) {
         HStack {
           Text(verbatim: episode.label)
 

@@ -1,0 +1,17 @@
+// swift-tools-version: 6.4
+import PackageDescription
+
+let package = Package(
+  name: "IchimeShowEpisode",
+  platforms: [.iOS("27.2"), .tvOS("27.2")],
+  products: [
+    .library(name: "IchimeShowEpisode", targets: ["IchimeShowEpisode"])
+  ],
+  dependencies: [
+    .package(path: "../Anime365Kit"),
+    .package(path: "../IchimeSettings"),
+  ],
+  targets: [
+    .target(name: "IchimeShowEpisode", dependencies: ["Anime365Kit", "IchimeSettings"])
+  ],
+)

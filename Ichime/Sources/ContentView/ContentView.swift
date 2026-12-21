@@ -67,6 +67,13 @@ struct ContentView: View {
     .environment(\.websiteBaseURLs, websiteBaseURLs)
     .environment(\.shikimoriBaseURL, self.shikimoriBaseURLRepository.baseURL)
     .environment(\.preferredTitleLanguage, self.preferredTitleLanguageRepository.get())
+    .environment(
+      \.activeEpisodeTranslationTypes,
+      [
+        .anime365: Array(self.anime365EpisodeTranslationRepository.activeTypes),
+        .hentai365: Array(self.hentai365EpisodeTranslationRepository.activeTypes),
+      ]
+    )
     .task(id: baseURL) {
       try? await self.authSession.refresh(baseURL: baseURL)
     }
@@ -96,4 +103,5 @@ extension EnvironmentValues {
   )
   @Entry var shikimoriBaseURL: URL = ShikimoriBaseURLRepository.defaultValue
   @Entry var preferredTitleLanguage: PreferredTitleLanguage = PreferredTitleLanguageRepository.defaultValue
+  @Entry var activeEpisodeTranslationTypes: [Website: [EpisodeTranslationType]] = [:]
 }

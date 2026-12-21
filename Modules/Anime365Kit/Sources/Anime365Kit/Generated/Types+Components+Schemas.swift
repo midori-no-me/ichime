@@ -174,6 +174,68 @@ extension Components {
                 case data
             }
         }
+        /// - Remark: Generated from `#/components/schemas/ListTranslationsResponseBody`.
+        public struct ListTranslationsResponseBody: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ListTranslationsResponseBody/data`.
+            public var data: [Components.Schemas.TranslationWithOptionalFields]
+            /// Creates a new `ListTranslationsResponseBody`.
+            ///
+            /// - Parameters:
+            ///   - data:
+            public init(data: [Components.Schemas.TranslationWithOptionalFields]) {
+                self.data = data
+            }
+            public enum CodingKeys: String, CodingKey {
+                case data
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields`.
+        public struct TranslationWithOptionalFields: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/id`.
+            public var id: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/type`.
+            public var _type: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/authorsSummary`.
+            public var authorsSummary: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/height`.
+            public var height: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/qualityType`.
+            public var qualityType: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/priority`.
+            public var priority: Swift.Int?
+            /// Creates a new `TranslationWithOptionalFields`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - _type:
+            ///   - authorsSummary:
+            ///   - height:
+            ///   - qualityType:
+            ///   - priority:
+            public init(
+                id: Swift.Int? = nil,
+                _type: Swift.String? = nil,
+                authorsSummary: Swift.String? = nil,
+                height: Swift.Int? = nil,
+                qualityType: Swift.String? = nil,
+                priority: Swift.Int? = nil
+            ) {
+                self.id = id
+                self._type = _type
+                self.authorsSummary = authorsSummary
+                self.height = height
+                self.qualityType = qualityType
+                self.priority = priority
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case _type = "type"
+                case authorsSummary
+                case height
+                case qualityType
+                case priority
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/SeriesDescription`.
         public struct SeriesDescription: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/SeriesDescription/source`.

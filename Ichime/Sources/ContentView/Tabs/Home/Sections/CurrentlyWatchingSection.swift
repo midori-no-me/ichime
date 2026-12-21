@@ -22,9 +22,12 @@ struct CurrentlyWatchingSection: View {
         return (page.episodes, page.nextOffset)
       },
     ) { episode in
-      NavigationLink {
-        EpisodeDetailView(episodeID: episode.id)
-      } label: {
+      EpisodeDetailButton(
+        episodeID: episode.id,
+        episodeLabel: episode.label,
+        showTitle: episode.showTitle,
+        website: .anime365,
+      ) {
         ShowCard(
           imageURL: episode.posterURL,
           topChips: [],
