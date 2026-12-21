@@ -75,10 +75,12 @@ extension TranslationQualityView {
     var body: some View {
       List {
         if case .loaded(let playback) = self.state {
-          ForEach(playback.qualities) { quality in
-            Button {
-            } label: {
-              QualityLabel(quality: quality)
+          Section("Качество видео") {
+            ForEach(playback.qualities) { quality in
+              Button {
+              } label: {
+                QualityLabel(quality: quality)
+              }
             }
           }
         }

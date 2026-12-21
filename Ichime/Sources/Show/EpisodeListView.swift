@@ -26,22 +26,27 @@ struct EpisodeListView: View {
   var body: some View {
     let dateFormat = EpisodeReleaseDateFormatter(.compact, relativeTo: .now)
 
-    List(self.episodes) { episode in
-      EpisodeDetailButton(
-        episodeID: episode.id,
-        episodeLabel: episode.label,
-        showTitle: self.title,
-        website: self.website,
-        episodeTranslationService: self.episodeTranslationService,
-      ) {
-        HStack {
-          Text(verbatim: episode.label)
+    List {
+      Section("Эпизоды") {
+        ForEach(self.episodes) { episode in
+          EpisodeDetailButton(
+            episodeID: episode.id,
+            episodeLabel: episode.label,
+            showTitle: self.title,
+            website: self.website,
+            episodeTranslationService: self.episodeTranslationService,
+          ) {
+            HStack {
+              Text(verbatim: episode.label)
 
-          Spacer()
+              Spacer()
 
-          if let uploadedAt = episode.uploadedAt {
-            Text(uploadedAt, format: dateFormat)
-              .foregroundStyle(.secondary)
+              if let uploadedAt = episode.uploadedAt {
+                Text(uploadedAt, format: dateFormat)
+                  .foregroundStyle(.secondary)
+                  .tint(.primary)
+              }
+            }
           }
         }
       }
