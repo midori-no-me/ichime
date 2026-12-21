@@ -32,9 +32,7 @@ Use the default screen-edge padding provided by tvOS.
 
 On tvOS, paginated sections load more content as users scroll, and their titles stay outside the focus order. On iOS and iPadOS, these sections display the first page. Users can tap the section title to view more.
 
-Avoid `.navigationTitle` on tvOS. It may only be used on `.fullScreenCover`. In other places use `Section` with `SectionHeader` where a title is needed.
-
-Avoid using `.toolbar` on tvOS. It may only be used on `.fullScreenCover`.
+Avoid `.navigationTitle` on tvOS. It may only be used on `.fullScreenCover`. In other places use `Section` with `SectionHeader` where a title is needed. `.toolbar` may also be used only in `.fullScreenCover`. For `.fullScreenCover` make sure `List` or `Form` are root views within `NavigationStack`, in other cases navigation title and toolbar may have display issues. 
 
 ## Sideloading
 
