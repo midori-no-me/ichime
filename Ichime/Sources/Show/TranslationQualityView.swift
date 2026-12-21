@@ -195,7 +195,7 @@ private struct QualityLabel: View {
 
   private var showsHost: Bool {
     #if os(tvOS)
-      self.isFocused
+      true
     #else
       self.horizontalSizeClass == .regular
     #endif
@@ -212,6 +212,9 @@ private struct QualityLabel: View {
       if self.showsHost, let host = self.quality.videoURL.host() {
         Text(verbatim: host)
           .foregroundStyle(.secondary)
+          #if os(tvOS)
+            .opacity(self.isFocused ? 1 : 0)
+          #endif
       }
     }
   }
