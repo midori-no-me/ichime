@@ -57,14 +57,14 @@ struct ProfileSheet: View {
     #if os(iOS)
       .toolbarTitleDisplayMode(.large)
       .navigationBarTitleDisplayMode(.inline)
-    #endif
-    .toolbar {
-      ToolbarItem(placement: .cancellationAction) {
-        Button(role: .close) {
-          self.dismiss()
+      .toolbar {
+        ToolbarItem(placement: .cancellationAction) {
+          Button(role: .close) {
+            self.dismiss()
+          }
         }
       }
-    }
+    #endif
   }
 
   // MARK: Functions

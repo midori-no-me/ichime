@@ -135,15 +135,9 @@ struct ShowDetailView: View {
     .fullScreenCover(item: self.$screenshotGallery) { gallery in
       ShowScreenshotGallery(screenshots: gallery.screenshots, selectedIndex: gallery.selectedIndex)
     }
-    #if os(tvOS)
-      .fullScreenCover(item: self.$descriptionPresentation) { presentation in
-        ShowDescriptionView(description: presentation.description)
-      }
-    #else
-      .sheet(item: self.$descriptionPresentation) { presentation in
-        ShowDescriptionView(description: presentation.description)
-      }
-    #endif
+    .adaptiveSheet(item: self.$descriptionPresentation) { presentation in
+      ShowDescriptionView(description: presentation.description)
+    }
     .task {
       if case .loading = self.state {
         await self.load()

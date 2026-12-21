@@ -14,6 +14,8 @@ struct SettingsView: View {
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
   let shikimoriBaseURLRepository: ShikimoriBaseURLRepository
   let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
+  let anime365EpisodeTranslationRepository: EpisodeTranslationPreferencesRepository
+  let hentai365EpisodeTranslationRepository: EpisodeTranslationPreferencesRepository
 
   // MARK: Content Properties
 
@@ -26,8 +28,12 @@ struct SettingsView: View {
       }
 
       Section("Приложение") {
-        NavigationLink("Язык") {
-          LocalizationSettingsView(preferredTitleLanguageRepository: self.preferredTitleLanguageRepository)
+        NavigationLink("Язык и локализация") {
+          LocalizationSettingsView(
+            preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+            anime365EpisodeTranslationRepository: self.anime365EpisodeTranslationRepository,
+            hentai365EpisodeTranslationRepository: self.hentai365EpisodeTranslationRepository,
+          )
         }
 
         NavigationLink("Прочее") {
@@ -43,15 +49,15 @@ struct SettingsView: View {
       }
     }
     .navigationTitle("Настройки")
-    #if os(iOS)
+    #if !os(tvOS)
       .navigationBarTitleDisplayMode(.inline)
-    #endif
-    .toolbar {
-      ToolbarItem(placement: .cancellationAction) {
-        Button(role: .close) {
-          self.dismiss()
+      .toolbar {
+        ToolbarItem(placement: .cancellationAction) {
+          Button(role: .close) {
+            self.dismiss()
+          }
         }
       }
-    }
+    #endif
   }
 }

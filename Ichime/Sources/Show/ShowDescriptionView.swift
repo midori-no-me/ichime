@@ -39,7 +39,6 @@ struct ShowDescriptionView: View {
           }
           .frame(maxWidth: 1120)
           .frame(maxWidth: .infinity)
-          .presentationBackground(.thickMaterial)
       #else
         self.descriptionScrollView
           .navigationTitle(Text(verbatim: self.description.source))

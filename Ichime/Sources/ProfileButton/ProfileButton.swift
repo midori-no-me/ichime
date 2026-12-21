@@ -30,6 +30,8 @@ struct ProfileButton: View {
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
   let shikimoriBaseURLRepository: ShikimoriBaseURLRepository
   let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
+  let anime365EpisodeTranslationRepository: EpisodeTranslationPreferencesRepository
+  let hentai365EpisodeTranslationRepository: EpisodeTranslationPreferencesRepository
   let authSession: AuthSession
 
   @Binding var selectedWebsite: Website
@@ -69,7 +71,7 @@ struct ProfileButton: View {
         Label("Профиль", systemImage: "person.crop.circle.badge.plus")
       }
     }
-    .sheet(item: self.$sheet) { sheet in
+    .adaptiveSheet(item: self.$sheet) { sheet in
       NavigationStack {
         switch sheet {
         case .signIn:
@@ -87,6 +89,8 @@ struct ProfileButton: View {
             hentai365BaseURLRepository: self.hentai365BaseURLRepository,
             shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
             preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+            anime365EpisodeTranslationRepository: self.anime365EpisodeTranslationRepository,
+            hentai365EpisodeTranslationRepository: self.hentai365EpisodeTranslationRepository,
           )
         }
       }

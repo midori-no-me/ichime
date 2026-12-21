@@ -1,5 +1,6 @@
 import Foundation
 import IchimeAuthSession
+import IchimeCore
 import IchimeLibrary
 import IchimeSettings
 import IchimeShow
@@ -26,6 +27,12 @@ struct IchimeApp: App {
   @State private var hentai365BaseURLRepository = Hentai365BaseURLRepository()
   @State private var shikimoriBaseURLRepository = ShikimoriBaseURLRepository()
   @State private var preferredTitleLanguageRepository = PreferredTitleLanguageRepository()
+  @State private var anime365EpisodeTranslationRepository = EpisodeTranslationPreferencesRepository(
+    websiteID: Website.anime365.rawValue
+  )
+  @State private var hentai365EpisodeTranslationRepository = EpisodeTranslationPreferencesRepository(
+    websiteID: Website.hentai365.rawValue
+  )
 
   // MARK: Properties
 
@@ -40,6 +47,8 @@ struct IchimeApp: App {
         hentai365BaseURLRepository: self.hentai365BaseURLRepository,
         shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
         preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+        anime365EpisodeTranslationRepository: self.anime365EpisodeTranslationRepository,
+        hentai365EpisodeTranslationRepository: self.hentai365EpisodeTranslationRepository,
         authSession: self.authSession,
         currentlyWatchingService: CurrentlyWatchingService(
           anime365BaseURLRepository: self.anime365BaseURLRepository,

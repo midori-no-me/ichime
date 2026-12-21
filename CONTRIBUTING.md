@@ -24,7 +24,7 @@ Keep screens usable and layouts intact as the window is resized.
 
 Navigation on tvOS is focus-based. Make sure users always have a way to move focus. Use the `.focusSection()` modifier to help with navigation, especially in long horizontal sections. Avoid large gaps between focusable elements, as they can cause abrupt jumps or make some elements unreachable.
 
-Use `.fullScreenCover` for modal presentations on tvOS because `.sheet` has issues on this platform. Always give the presented view a background, since the cover is transparent by default.
+Use `.adaptiveSheet(item:)` for presentations that use a sheet on iOS and iPadOS. On tvOS, it presents the content with `.fullScreenCover` and presentation background. Set an explicit presentation background for screens that use `.fullScreenCover` directly.
 
 Pressing the Back button on the remote can close the app when the tab bar has focus or when nothing has focus. Keep focus within the current screen so users can navigate back, including when the screen shows a `ProgressView` or `ContentUnavailableView`.
 
@@ -32,9 +32,9 @@ Use the default screen-edge padding provided by tvOS.
 
 On tvOS, paginated sections load more content as users scroll, and their titles stay outside the focus order. On iOS and iPadOS, these sections display the first page. Users can tap the section title to view more.
 
-Avoid `.navigationTitle` on tvOS. Use `Section` with `SectionHeader` where a title is needed.
+Avoid `.navigationTitle` on tvOS. It may only be used on `.fullScreenCover`. In other places use `Section` with `SectionHeader` where a title is needed.
 
-Avoid using `.toolbar` on tvOS.
+Avoid using `.toolbar` on tvOS. It may only be used on `.fullScreenCover`.
 
 ## Sideloading
 
