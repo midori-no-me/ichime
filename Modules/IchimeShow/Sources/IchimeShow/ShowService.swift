@@ -181,13 +181,13 @@ public struct ShowService {
       rating: hentaiOnly ? "rx" : "!rx",
       censored: !hentaiOnly,
       order: order.graphQLValue,
-      page: order == .random ? 1 : offset / limit + 1,
+      page: offset / limit + 1,
       limit: limit,
       season: seasonFilter,
       status: status?.rawValue,
     )
     var showsByID = try await self.showsByMyAnimeListID(ids, baseURL: baseURL, fields: fields)
-    let nextOffset = order == .popularity && ids.count == limit ? offset + limit : nil
+    let nextOffset = ids.count == limit ? offset + limit : nil
     return Page(shows: ids.compactMap { showsByID.removeValue(forKey: $0) }, nextOffset: nextOffset)
   }
 

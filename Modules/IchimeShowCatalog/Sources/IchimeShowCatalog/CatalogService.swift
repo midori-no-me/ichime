@@ -129,8 +129,8 @@ public struct CatalogService {
     try await self.loadShikimoriPage(website: website, baseURL: baseURL, status: .announced, offset: offset)
   }
 
-  public func loadRandom(baseURL: URL) async throws -> Page {
-    try await self.loadShikimoriPage(website: .hentai365, baseURL: baseURL, order: .random)
+  public func loadRandom(baseURL: URL, offset: Int = 0) async throws -> Page {
+    try await self.loadShikimoriPage(website: .hentai365, baseURL: baseURL, order: .random, offset: offset)
   }
 
   private func loadShikimoriPage(

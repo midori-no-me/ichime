@@ -26,9 +26,11 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
 
   private var cardViews: some View {
     ForEach(self.cards, id: \.self) { card in
+      let isLast = self.cards.last == card
+
       self.sizedCard(self.renderCard(card))
-        .task {
-          if let loadMore, self.cards.last == card {
+        .task(id: isLast) {
+          if isLast, let loadMore {
             await loadMore()
           }
         }

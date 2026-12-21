@@ -22,8 +22,8 @@ struct RandomShowsSection: View {
       title: "Случайные",
       emptyDescription: "Ничего не нашлось.",
       initialCursor: 0,
-      loadPage: { _ in
-        let page = try await self.service.loadRandom(baseURL: baseURL)
+      loadPage: { offset in
+        let page = try await self.service.loadRandom(baseURL: baseURL, offset: offset)
         return (page.shows, page.nextOffset)
       },
     ) { show in

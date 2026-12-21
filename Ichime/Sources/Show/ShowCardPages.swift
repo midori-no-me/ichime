@@ -33,7 +33,11 @@ final class ShowCardPages<Item: Hashable & Sendable, Cursor> {
     self.state = .loading
 
     do {
-      let page = try await loadPage(initialCursor)
+      var page = try await loadPage(initialCursor)
+      while page.items.isEmpty, let cursor = page.nextCursor {
+        try Task.checkCancellation()
+        page = try await loadPage(cursor)
+      }
       try Task.checkCancellation()
       withAnimation {
         self.state = .loaded(items: OrderedSet(page.items), nextCursor: page.nextCursor)
@@ -83,7 +87,7 @@ final class ShowCardPages<Item: Hashable & Sendable, Cursor> {
     }
     catch {
       guard !Task.isCancelled, self.nextPageRequest == request else { return }
-      self.state = .loaded(items: items, nextCursor: nil)
+      self.state = .loaded(items: items, nextCursor: nextCursor)
     }
   }
 }
