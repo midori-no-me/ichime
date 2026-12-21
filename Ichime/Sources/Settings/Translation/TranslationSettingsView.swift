@@ -73,7 +73,7 @@ import SwiftUI
     let previewDefaults = UserDefaults(suiteName: "TranslationSettingsPreview")
     let repository = EpisodeTranslationPreferencesRepository(userDefaults: previewDefaults, prefix: "preview_")
     withAnimation {
-      repository.activeTypes = OrderedSet(EpisodeTranslationType.allCases.filter { $0 != .otherDub })
+      repository.activeTypes = OrderedSet(EpisodeTranslationType.allCases.filter { $0 != .other })
     }
 
     return NavigationStack {

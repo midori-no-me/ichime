@@ -7,7 +7,7 @@ public enum EpisodeTranslationType: String, CaseIterable, Identifiable, Sendable
   case ukrainianDub
   case original
   case japaneseSubtitles
-  case otherDub
+  case other
 
   // MARK: Computed Properties
 
@@ -23,7 +23,7 @@ public enum EpisodeTranslationType: String, CaseIterable, Identifiable, Sendable
     case .ukrainianDub: "Украинская озвучка"
     case .original: "Оригинал (raw)"
     case .japaneseSubtitles: "Японские субтитры"
-    case .otherDub: "Озвучка на прочих языках"
+    case .other: "Прочее"
     }
   }
 }

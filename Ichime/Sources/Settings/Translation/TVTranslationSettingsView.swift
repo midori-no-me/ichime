@@ -103,7 +103,7 @@
     let previewDefaults = UserDefaults(suiteName: "TVTranslationSettingsPreview")
     let repository = EpisodeTranslationPreferencesRepository(userDefaults: previewDefaults, prefix: "preview_")
     withAnimation {
-      repository.activeTypes = OrderedSet(EpisodeTranslationType.allCases.filter { $0 != .otherDub })
+      repository.activeTypes = OrderedSet(EpisodeTranslationType.allCases.filter { $0 != .other })
     }
 
     return TVTranslationSettingsView(repository: repository)
