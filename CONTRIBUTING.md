@@ -2,6 +2,10 @@
 
 These guidelines cover platform support and project conventions for contributors.
 
+## Design
+
+Main idea is to make app feel as native as possible. Ichime is heavily inspired by native Apple apps such as Music, TV, Podcasts, and system apps too like System Settings. It uses native components as much as possible. Some UI elements are designed to resemble Apple's apps. 
+
 ## Backward compatibility
 
 Ichime supports only the latest major versions of iOS, iPadOS, and tvOS.
@@ -32,7 +36,11 @@ Use the default screen-edge padding provided by tvOS.
 
 On tvOS, paginated sections load more content as users scroll, and their titles stay outside the focus order. On iOS and iPadOS, these sections display the first page. Users can tap the section title to view more.
 
-Avoid `.navigationTitle` on tvOS. It may only be used on `.fullScreenCover`. In other places use `Section` with `SectionHeader` where a title is needed. `.toolbar` may also be used only in `.fullScreenCover`. For `.fullScreenCover` make sure `List` or `Form` are root views within `NavigationStack`, in other cases navigation title and toolbar may have display issues. 
+Avoid `.navigationTitle` on tvOS. It may only be used on `.fullScreenCover`. In other places use `Section` with `SectionHeader` where a title is needed. `.toolbar` may also be used only in `.fullScreenCover`. For `.fullScreenCover` make sure `List` or `Form` are root views within `NavigationStack`, in other cases navigation title and toolbar may have display issues.
+
+### Other platforms
+
+Written code should not account for platforms that are not supported by the app.
 
 ## Sideloading
 
