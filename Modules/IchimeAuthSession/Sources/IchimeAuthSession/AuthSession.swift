@@ -30,12 +30,14 @@ import Observation
   // MARK: Properties
 
   public private(set) var state: State = .signedOut
+  public private(set) var sessionID = UUID()
 
   private let accessTokenKeychainRepository = AccessTokenKeychainRepository()
   private let currentUserCache = CurrentUserCache()
   private let api = Anime365AuthAPI()
   private let publishAuthChange: PublishAuthChange
   private var apiCredentials: APICredentials?
+  private var signInAttemptID: UUID?
 
   // MARK: Computed Properties
 
@@ -49,10 +51,7 @@ import Observation
     return self.apiCredentials?.accessToken
   }
 
-  public var isSigningIn: Bool {
-    if case .signingIn = self.state { return true }
-    return false
-  }
+  public var isSigningIn: Bool { self.signInAttemptID != nil }
 
   // MARK: Lifecycle
 
@@ -65,16 +64,23 @@ import Observation
   // MARK: Functions
 
   public func signIn(baseURL: URL, email: String, password: String) async throws {
-    guard case .signedOut = self.state else { return }
+    guard !self.isSigningIn else { return }
 
+    let attemptID = UUID()
     self.publishAuthChange {
-      self.state = .signingIn
+      self.signInAttemptID = attemptID
+      if case .signedOut = self.state {
+        self.state = .signingIn
+      }
     }
 
     defer {
-      if self.isSigningIn {
+      if self.signInAttemptID == attemptID {
         self.publishAuthChange {
-          self.state = .signedOut
+          self.signInAttemptID = nil
+          if case .signingIn = self.state {
+            self.state = .signedOut
+          }
         }
       }
     }
@@ -89,12 +95,14 @@ import Observation
 
     let currentUser = try await self.api.getCurrentUser(baseURL: baseURL, accessToken: accessToken)
 
+    guard self.signInAttemptID == attemptID else { return }
     try self.accessTokenKeychainRepository.save(accessToken)
     self.apiCredentials = apiCredentials
     self.currentUserCache.update(entry: .init(user: currentUser, tokenDigest: apiCredentials.digest))
 
     self.publishAuthChange {
       self.state = .signedIn(currentUser)
+      self.sessionID = UUID()
     }
   }
 
@@ -109,6 +117,7 @@ import Observation
       )
     }
     catch .identifiedAsGuest {
+      guard self.apiCredentials === credentials, !self.isSigningIn else { return }
       self.signOut()
       return
     }
@@ -129,6 +138,8 @@ import Observation
   public func signOut() {
     self.publishAuthChange {
       self.state = .signedOut
+      self.sessionID = UUID()
+      self.signInAttemptID = nil
     }
 
     self.currentUserCache.delete()

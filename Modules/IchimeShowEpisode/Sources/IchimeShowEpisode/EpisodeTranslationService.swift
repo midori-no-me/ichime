@@ -1,9 +1,30 @@
 import Anime365Kit
 import Foundation
+import IchimeAuthSession
 import IchimeSettings
 
-public struct EpisodeTranslationService {
+public struct EpisodeTranslationService: Sendable {
   // MARK: Nested Types
+
+  public enum PlaybackError: LocalizedError {
+    case authenticationRequired
+
+    // MARK: Computed Properties
+
+    public var errorDescription: String? { String(localized: "Требуется авторизация.") }
+  }
+
+  private struct UnexpectedAPIErrorCode: LocalizedError {
+    // MARK: Properties
+
+    let code: Int
+    let message: String
+
+    // MARK: Computed Properties
+
+    var errorDescription: String? { String(localized: "Anime 365 вернул неожиданную ошибку из API.") }
+    var failureReason: String? { String(localized: "Ошибка \(self.code): \(self.message)") }
+  }
 
   private struct UnexpectedStatusCode: LocalizedError {
     // MARK: Properties
@@ -16,11 +37,47 @@ public struct EpisodeTranslationService {
     var failureReason: String? { String(localized: "Статус-код \(self.code).") }
   }
 
+  // MARK: Properties
+
+  private let authSession: AuthSession
+
   // MARK: Lifecycle
 
-  public init() {}
+  public init(authSession: AuthSession) {
+    self.authSession = authSession
+  }
 
   // MARK: Functions
+
+  @MainActor
+  public func playback(
+    translationID: Int,
+    baseURL: URL,
+  ) async throws -> EpisodeTranslationPlayback {
+    guard let accessToken = self.authSession.accessToken else { throw PlaybackError.authenticationRequired }
+
+    let client = Client.anime365(baseURL: baseURL)
+    let response = try await client.getTranslationEmbed(
+      path: .init(id: translationID),
+      query: .init(accessToken: accessToken),
+    )
+
+    switch response {
+    case .ok(let payload):
+      switch try payload.body.json {
+      case .GetTranslationEmbedResponseBody(let body):
+        return EpisodeTranslationPlayback(body.data, baseURL: baseURL)
+      case .ErrorResponseBody(let body):
+        let error = body.error
+        if error.code == 403 {
+          throw PlaybackError.authenticationRequired
+        }
+        throw UnexpectedAPIErrorCode(code: error.code, message: error.message)
+      }
+    case .undocumented(let statusCode, _):
+      throw UnexpectedStatusCode(code: statusCode)
+    }
+  }
 
   public func list(
     episodeID: Int,

@@ -9,9 +9,10 @@ let package = Package(
   ],
   dependencies: [
     .package(path: "../Anime365Kit"),
+    .package(path: "../IchimeAuthSession"),
     .package(path: "../IchimeSettings"),
   ],
   targets: [
-    .target(name: "IchimeShowEpisode", dependencies: ["Anime365Kit", "IchimeSettings"])
+    .target(name: "IchimeShowEpisode", dependencies: ["Anime365Kit", "IchimeAuthSession", "IchimeSettings"])
   ],
 )

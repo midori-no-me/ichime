@@ -4,6 +4,7 @@ import IchimeSettings
 import IchimeShow
 import IchimeShowCatalog
 import IchimeShowDetails
+import IchimeShowEpisode
 import IchimeUtils
 import SwiftUI
 
@@ -52,6 +53,7 @@ struct ShowDetailView: View {
   // MARK: Properties
 
   let service: ShowDetailsService
+  let episodeTranslationService: EpisodeTranslationService
   let catalogService: CatalogService
   let showID: Int
   var title: ShowTitle? = nil
@@ -169,7 +171,12 @@ struct ShowDetailView: View {
             }
 
             if !show.episodes.isEmpty {
-              EpisodeCardsSection(episodes: show.episodes, title: show.title, website: self.website)
+              EpisodeCardsSection(
+                episodes: show.episodes,
+                title: show.title,
+                website: self.website,
+                episodeTranslationService: self.episodeTranslationService,
+              )
             }
 
             if !show.screenshotURLs.isEmpty {
@@ -192,6 +199,7 @@ struct ShowDetailView: View {
                 result: self.relatedShowsResult,
                 website: self.website,
                 service: self.service,
+                episodeTranslationService: self.episodeTranslationService,
                 catalogService: self.catalogService,
                 retry: self.resetRelatedShows,
               )
@@ -202,6 +210,7 @@ struct ShowDetailView: View {
                 show: show,
                 website: self.website,
                 showDetailsService: self.service,
+                episodeTranslationService: self.episodeTranslationService,
                 catalogService: self.catalogService,
               ) { description in
                 self.descriptionPresentation = .init(description: description)
@@ -273,7 +282,12 @@ struct ShowDetailView: View {
 
         HStack(spacing: 24) {
           NavigationLink {
-            EpisodeListView(episodes: show.episodes, title: show.title, website: self.website)
+            EpisodeListView(
+              episodes: show.episodes,
+              title: show.title,
+              website: self.website,
+              episodeTranslationService: self.episodeTranslationService,
+            )
           } label: {
             Label("Смотреть", systemImage: show.episodes.isEmpty ? "play.slash.fill" : "play.fill")
           }

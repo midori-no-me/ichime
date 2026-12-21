@@ -2,6 +2,7 @@ import IchimeCore
 import IchimeShow
 import IchimeShowCatalog
 import IchimeShowDetails
+import IchimeShowEpisode
 import SwiftUI
 
 struct ShowPreviewCard: View {
@@ -15,6 +16,7 @@ struct ShowPreviewCard: View {
   private let airingSeason: AiringSeason?
   private let website: Website
   private let showDetailsService: ShowDetailsService
+  private let episodeTranslationService: EpisodeTranslationService
   private let catalogService: CatalogService
   private let showsSeason: Bool
   private let showsDefaultKind: Bool
@@ -47,6 +49,7 @@ struct ShowPreviewCard: View {
     show: ShowPreview,
     website: Website,
     showDetailsService: ShowDetailsService,
+    episodeTranslationService: EpisodeTranslationService,
     catalogService: CatalogService,
     showsSeason: Bool = true,
   ) {
@@ -58,6 +61,7 @@ struct ShowPreviewCard: View {
     self.airingSeason = show.airingSeason
     self.website = website
     self.showDetailsService = showDetailsService
+    self.episodeTranslationService = episodeTranslationService
     self.catalogService = catalogService
     self.showsSeason = showsSeason
     self.showsDefaultKind = false
@@ -67,6 +71,7 @@ struct ShowPreviewCard: View {
     show: ShowDetails.RelatedShowPreview,
     website: Website,
     showDetailsService: ShowDetailsService,
+    episodeTranslationService: EpisodeTranslationService,
     catalogService: CatalogService,
   ) {
     self.id = show.id
@@ -77,6 +82,7 @@ struct ShowPreviewCard: View {
     self.airingSeason = show.airingSeason
     self.website = website
     self.showDetailsService = showDetailsService
+    self.episodeTranslationService = episodeTranslationService
     self.catalogService = catalogService
     self.showsSeason = true
     self.showsDefaultKind = true
@@ -88,6 +94,7 @@ struct ShowPreviewCard: View {
     NavigationLink {
       ShowDetailView(
         service: self.showDetailsService,
+        episodeTranslationService: self.episodeTranslationService,
         catalogService: self.catalogService,
         showID: self.id,
         title: self.title,

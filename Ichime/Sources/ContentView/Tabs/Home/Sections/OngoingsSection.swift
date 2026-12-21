@@ -2,6 +2,7 @@ import IchimeCore
 import IchimeShow
 import IchimeShowCatalog
 import IchimeShowDetails
+import IchimeShowEpisode
 import SwiftUI
 
 struct OngoingsSection: View {
@@ -14,6 +15,7 @@ struct OngoingsSection: View {
   let website: Website
   let service: CatalogService
   let showDetailsService: ShowDetailsService
+  let episodeTranslationService: EpisodeTranslationService
 
   // MARK: Content Properties
 
@@ -34,6 +36,7 @@ struct OngoingsSection: View {
         show: show,
         website: self.website,
         showDetailsService: self.showDetailsService,
+        episodeTranslationService: self.episodeTranslationService,
         catalogService: self.service,
         showsSeason: show.airingSeason != currentSeason,
       )

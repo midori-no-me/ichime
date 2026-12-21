@@ -173,6 +173,26 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ListTranslationsResponseBody' }
 
+  /translations/embed/{id}:
+    get:
+      operationId: getTranslationEmbed
+      summary: 'Ссылки на видео и субтитры перевода'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - $ref: '#/components/parameters/AccessTokenRequired'
+      responses:
+        '200':
+          description: 'Данные для воспроизведения или ошибка API. При отсутствии действительного токена возвращается ошибка с кодом 403.'
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/GetTranslationEmbedResponseBody'
+                  - $ref: '#/components/schemas/ErrorResponseBody'
+
 components:
   parameters:
     AccessTokenOptional:
@@ -255,6 +275,12 @@ components:
       properties:
         data: { $ref: '#/components/schemas/SeriesWithOptionalFields' }
 
+    GetTranslationEmbedResponseBody:
+      type: object
+      required: [data]
+      properties:
+        data: { $ref: '#/components/schemas/TranslationEmbed' }
+
     ListSeriesResponseBody:
       type: object
       required: [data]
@@ -280,6 +306,25 @@ components:
         height: { type: integer }
         qualityType: { type: string }
         priority: { type: integer }
+
+    TranslationEmbed:
+      type: object
+      required: [stream]
+      properties:
+        stream:
+          type: array
+          items:
+            type: object
+            required: [height, urls]
+            properties:
+              height: { type: integer }
+              urls:
+                type: array
+                items: { $ref: '#/components/schemas/URL' }
+        subtitlesUrl:
+          type: string
+          example: '/episodeTranslations/2423373.ass?willcache'
+        subtitlesVttUrl: { $ref: '#/components/schemas/URL' }
 
     SeriesDescription:
       type: object

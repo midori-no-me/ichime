@@ -1,5 +1,6 @@
 import IchimeCore
 import IchimeShow
+import IchimeShowEpisode
 import SwiftUI
 
 struct EpisodeDetailButton<Label: View>: View {
@@ -19,6 +20,7 @@ struct EpisodeDetailButton<Label: View>: View {
   let episodeLabel: String
   let showTitle: ShowTitle
   let website: Website
+  let episodeTranslationService: EpisodeTranslationService
   @ViewBuilder let label: () -> Label
 
   // MARK: Content Properties
@@ -38,6 +40,7 @@ struct EpisodeDetailButton<Label: View>: View {
           episodeLabel: self.episodeLabel,
           showTitle: self.showTitle,
           website: self.website,
+          episodeTranslationService: self.episodeTranslationService,
         )
       }
     }

@@ -2,6 +2,7 @@ import IchimeCore
 import IchimeShow
 import IchimeShowCatalog
 import IchimeShowDetails
+import IchimeShowEpisode
 import SwiftUI
 
 struct ShowStudioAndDescriptionCards: View {
@@ -17,6 +18,7 @@ struct ShowStudioAndDescriptionCards: View {
   let show: ShowDetails
   let website: Website
   let showDetailsService: ShowDetailsService
+  let episodeTranslationService: EpisodeTranslationService
   let catalogService: CatalogService
   let onSelectDescription: (ShowDescription) -> Void
 
@@ -78,6 +80,7 @@ struct ShowStudioAndDescriptionCards: View {
                   studio: studio,
                   website: self.website,
                   showDetailsService: self.showDetailsService,
+                  episodeTranslationService: self.episodeTranslationService,
                   catalogService: self.catalogService,
                 )
               } label: {

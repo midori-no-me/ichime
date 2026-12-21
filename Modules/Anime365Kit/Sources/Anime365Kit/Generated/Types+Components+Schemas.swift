@@ -159,6 +159,21 @@ extension Components {
                 case data
             }
         }
+        /// - Remark: Generated from `#/components/schemas/GetTranslationEmbedResponseBody`.
+        public struct GetTranslationEmbedResponseBody: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/GetTranslationEmbedResponseBody/data`.
+            public var data: Components.Schemas.TranslationEmbed
+            /// Creates a new `GetTranslationEmbedResponseBody`.
+            ///
+            /// - Parameters:
+            ///   - data:
+            public init(data: Components.Schemas.TranslationEmbed) {
+                self.data = data
+            }
+            public enum CodingKeys: String, CodingKey {
+                case data
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/ListSeriesResponseBody`.
         public struct ListSeriesResponseBody: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/ListSeriesResponseBody/data`.
@@ -234,6 +249,60 @@ extension Components {
                 case height
                 case qualityType
                 case priority
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/TranslationEmbed`.
+        public struct TranslationEmbed: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/TranslationEmbed/StreamPayload`.
+            public struct StreamPayloadPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/TranslationEmbed/StreamPayload/height`.
+                public var height: Swift.Int
+                /// - Remark: Generated from `#/components/schemas/TranslationEmbed/StreamPayload/urls`.
+                public var urls: [Components.Schemas.Url]
+                /// Creates a new `StreamPayloadPayload`.
+                ///
+                /// - Parameters:
+                ///   - height:
+                ///   - urls:
+                public init(
+                    height: Swift.Int,
+                    urls: [Components.Schemas.Url]
+                ) {
+                    self.height = height
+                    self.urls = urls
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case height
+                    case urls
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/TranslationEmbed/stream`.
+            public typealias StreamPayload = [Components.Schemas.TranslationEmbed.StreamPayloadPayload]
+            /// - Remark: Generated from `#/components/schemas/TranslationEmbed/stream`.
+            public var stream: Components.Schemas.TranslationEmbed.StreamPayload
+            /// - Remark: Generated from `#/components/schemas/TranslationEmbed/subtitlesUrl`.
+            public var subtitlesUrl: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/TranslationEmbed/subtitlesVttUrl`.
+            public var subtitlesVttUrl: Components.Schemas.Url?
+            /// Creates a new `TranslationEmbed`.
+            ///
+            /// - Parameters:
+            ///   - stream:
+            ///   - subtitlesUrl:
+            ///   - subtitlesVttUrl:
+            public init(
+                stream: Components.Schemas.TranslationEmbed.StreamPayload,
+                subtitlesUrl: Swift.String? = nil,
+                subtitlesVttUrl: Components.Schemas.Url? = nil
+            ) {
+                self.stream = stream
+                self.subtitlesUrl = subtitlesUrl
+                self.subtitlesVttUrl = subtitlesVttUrl
+            }
+            public enum CodingKeys: String, CodingKey {
+                case stream
+                case subtitlesUrl
+                case subtitlesVttUrl
             }
         }
         /// - Remark: Generated from `#/components/schemas/SeriesDescription`.

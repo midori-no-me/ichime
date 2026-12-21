@@ -4,6 +4,7 @@ import IchimeLibrary
 import IchimeSettings
 import IchimeShowCatalog
 import IchimeShowDetails
+import IchimeShowEpisode
 import SwiftUI
 
 struct Anime365ContentView: View {
@@ -31,6 +32,7 @@ struct Anime365ContentView: View {
   let authSession: AuthSession
   let currentlyWatchingService: CurrentlyWatchingService
   let showDetailsService: ShowDetailsService
+  let episodeTranslationService: EpisodeTranslationService
   let catalogService: CatalogService
 
   @Binding var selectedWebsite: Website
@@ -51,6 +53,7 @@ struct Anime365ContentView: View {
           authSession: self.authSession,
           currentlyWatchingService: self.currentlyWatchingService,
           showDetailsService: self.showDetailsService,
+          episodeTranslationService: self.episodeTranslationService,
           catalogService: self.catalogService,
         )
       } label: {

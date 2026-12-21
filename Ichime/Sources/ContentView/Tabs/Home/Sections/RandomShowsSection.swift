@@ -1,5 +1,6 @@
 import IchimeShowCatalog
 import IchimeShowDetails
+import IchimeShowEpisode
 import SwiftUI
 
 struct RandomShowsSection: View {
@@ -12,6 +13,7 @@ struct RandomShowsSection: View {
 
   let service: CatalogService
   let showDetailsService: ShowDetailsService
+  let episodeTranslationService: EpisodeTranslationService
 
   // MARK: Content Properties
 
@@ -31,6 +33,7 @@ struct RandomShowsSection: View {
         show: show,
         website: .hentai365,
         showDetailsService: self.showDetailsService,
+        episodeTranslationService: self.episodeTranslationService,
         catalogService: self.service,
       )
     }

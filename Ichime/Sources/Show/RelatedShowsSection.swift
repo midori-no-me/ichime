@@ -1,6 +1,7 @@
 import IchimeCore
 import IchimeShowCatalog
 import IchimeShowDetails
+import IchimeShowEpisode
 import SwiftUI
 
 struct RelatedShowsSection: View {
@@ -10,6 +11,7 @@ struct RelatedShowsSection: View {
   let result: Result<[Int: ShowDetails.RelatedShowPreview], any Error>?
   let website: Website
   let service: ShowDetailsService
+  let episodeTranslationService: EpisodeTranslationService
   let catalogService: CatalogService
   let retry: () -> Void
 
@@ -49,6 +51,7 @@ struct RelatedShowsSection: View {
         show: show,
         website: self.website,
         showDetailsService: self.service,
+        episodeTranslationService: self.episodeTranslationService,
         catalogService: self.catalogService,
       )
     }

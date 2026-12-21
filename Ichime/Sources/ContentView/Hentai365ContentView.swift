@@ -3,6 +3,7 @@ import IchimeCore
 import IchimeSettings
 import IchimeShowCatalog
 import IchimeShowDetails
+import IchimeShowEpisode
 import SwiftUI
 
 struct Hentai365ContentView: View {
@@ -27,6 +28,7 @@ struct Hentai365ContentView: View {
   let hentai365EpisodeTranslationRepository: EpisodeTranslationPreferencesRepository
   let authSession: AuthSession
   let showDetailsService: ShowDetailsService
+  let episodeTranslationService: EpisodeTranslationService
   let catalogService: CatalogService
 
   @Binding var selectedWebsite: Website
@@ -46,6 +48,7 @@ struct Hentai365ContentView: View {
           hentai365EpisodeTranslationRepository: self.hentai365EpisodeTranslationRepository,
           authSession: self.authSession,
           showDetailsService: self.showDetailsService,
+          episodeTranslationService: self.episodeTranslationService,
           catalogService: self.catalogService,
         )
       } label: {

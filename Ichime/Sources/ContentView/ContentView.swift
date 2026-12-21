@@ -4,6 +4,7 @@ import IchimeLibrary
 import IchimeSettings
 import IchimeShowCatalog
 import IchimeShowDetails
+import IchimeShowEpisode
 import SwiftUI
 
 struct ContentView: View {
@@ -22,6 +23,7 @@ struct ContentView: View {
   let authSession: AuthSession
   let currentlyWatchingService: CurrentlyWatchingService
   let showDetailsService: ShowDetailsService
+  let episodeTranslationService: EpisodeTranslationService
   let catalogService: CatalogService
 
   // MARK: Content Properties
@@ -46,6 +48,7 @@ struct ContentView: View {
           authSession: self.authSession,
           currentlyWatchingService: self.currentlyWatchingService,
           showDetailsService: self.showDetailsService,
+          episodeTranslationService: self.episodeTranslationService,
           catalogService: self.catalogService,
           selectedWebsite: self.$selectedWebsite,
         )
@@ -59,11 +62,15 @@ struct ContentView: View {
           hentai365EpisodeTranslationRepository: self.hentai365EpisodeTranslationRepository,
           authSession: self.authSession,
           showDetailsService: self.showDetailsService,
+          episodeTranslationService: self.episodeTranslationService,
           catalogService: self.catalogService,
           selectedWebsite: self.$selectedWebsite,
         )
       }
     }
+    .environment(self.authSession)
+    .environment(self.anime365BaseURLRepository)
+    .environment(self.hentai365BaseURLRepository)
     .environment(\.websiteBaseURLs, websiteBaseURLs)
     .environment(\.shikimoriBaseURL, self.shikimoriBaseURLRepository.baseURL)
     .environment(\.preferredTitleLanguage, self.preferredTitleLanguageRepository.get())

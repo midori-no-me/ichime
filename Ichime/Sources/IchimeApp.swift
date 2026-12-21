@@ -6,6 +6,7 @@ import IchimeSettings
 import IchimeShow
 import IchimeShowCatalog
 import IchimeShowDetails
+import IchimeShowEpisode
 import IchimeUtils
 import SwiftUI
 
@@ -58,6 +59,7 @@ struct IchimeApp: App {
           shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
           showService: self.showService,
         ),
+        episodeTranslationService: EpisodeTranslationService(authSession: self.authSession),
         catalogService: CatalogService(
           shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
           showService: self.showService,

@@ -29,6 +29,7 @@ struct EpisodeDetailView: View {
   let episodeLabel: String
   let showTitle: ShowTitle
   let website: Website
+  let episodeTranslationService: EpisodeTranslationService
 
   // MARK: Computed Properties
 
@@ -59,10 +60,12 @@ struct EpisodeDetailView: View {
           Section {
             ForEach(section.translations) { translation in
               NavigationLink {
-                Text(translation.id, format: .number.grouping(.never))
-                  #if os(tvOS)
-                    .focusable()
-                  #endif
+                TranslationQualityView(
+                  translation: translation,
+                  episodeLabel: self.episodeLabel,
+                  website: self.website,
+                  episodeTranslationService: self.episodeTranslationService,
+                )
               } label: {
                 HStack {
                   Text(verbatim: translation.author)
@@ -138,6 +141,14 @@ struct EpisodeDetailView: View {
         #endif
     case .failed(let error):
       ErrorContentUnavailableView(error) {
+        Button("Обновить") {
+          withAnimation {
+            self.state = .loading
+          }
+          Task {
+            await self.loadTranslations(activeTypes: self.activeTypes)
+          }
+        }
         self.unavailableActions
       }
     case .loaded:
@@ -167,7 +178,7 @@ struct EpisodeDetailView: View {
   private func loadTranslations(activeTypes: [EpisodeTranslationType]) async {
     let state: LoadState
     do {
-      let translations = try await EpisodeTranslationService().list(
+      let translations = try await self.episodeTranslationService.list(
         episodeID: self.episodeID,
         baseURL: self.websiteBaseURLs[self.website],
         activeTypes: activeTypes,

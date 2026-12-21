@@ -1,6 +1,7 @@
 import IchimeShow
 import IchimeShowCatalog
 import IchimeShowDetails
+import IchimeShowEpisode
 import SwiftUI
 
 struct UpcomingSeasonSection: View {
@@ -14,6 +15,7 @@ struct UpcomingSeasonSection: View {
   let season: AiringSeason
   let service: CatalogService
   let showDetailsService: ShowDetailsService
+  let episodeTranslationService: EpisodeTranslationService
 
   // MARK: Content Properties
 
@@ -33,6 +35,7 @@ struct UpcomingSeasonSection: View {
         show: show,
         website: .anime365,
         showDetailsService: self.showDetailsService,
+        episodeTranslationService: self.episodeTranslationService,
         catalogService: self.service,
         showsSeason: false,
       )

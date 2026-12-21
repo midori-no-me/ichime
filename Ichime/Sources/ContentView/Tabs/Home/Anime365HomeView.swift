@@ -5,6 +5,7 @@ import IchimeSettings
 import IchimeShow
 import IchimeShowCatalog
 import IchimeShowDetails
+import IchimeShowEpisode
 import SwiftUI
 
 struct Anime365HomeView: View {
@@ -27,6 +28,7 @@ struct Anime365HomeView: View {
   let authSession: AuthSession
   let currentlyWatchingService: CurrentlyWatchingService
   let showDetailsService: ShowDetailsService
+  let episodeTranslationService: EpisodeTranslationService
   let catalogService: CatalogService
 
   // MARK: Computed Properties
@@ -58,13 +60,17 @@ struct Anime365HomeView: View {
       ScrollView(.vertical) {
         VStack(spacing: LayoutSpacing.section) {
           if self.authSession.currentUser != nil {
-            CurrentlyWatchingSection(service: self.currentlyWatchingService)
+            CurrentlyWatchingSection(
+              service: self.currentlyWatchingService,
+              episodeTranslationService: self.episodeTranslationService,
+            )
           }
 
           OngoingsSection(
             website: .anime365,
             service: self.catalogService,
             showDetailsService: self.showDetailsService,
+            episodeTranslationService: self.episodeTranslationService,
           )
 
           ForEach(periods, id: \.self) { period in
@@ -73,6 +79,7 @@ struct Anime365HomeView: View {
               website: .anime365,
               service: self.catalogService,
               showDetailsService: self.showDetailsService,
+              episodeTranslationService: self.episodeTranslationService,
             )
           }
 
@@ -80,24 +87,28 @@ struct Anime365HomeView: View {
             website: .anime365,
             service: self.catalogService,
             showDetailsService: self.showDetailsService,
+            episodeTranslationService: self.episodeTranslationService,
           )
 
           MostPopularSection(
             website: .anime365,
             service: self.catalogService,
             showDetailsService: self.showDetailsService,
+            episodeTranslationService: self.episodeTranslationService,
           )
 
           UpcomingSeasonSection(
             season: nextSeason,
             service: self.catalogService,
             showDetailsService: self.showDetailsService,
+            episodeTranslationService: self.episodeTranslationService,
           )
 
           MostAnticipatedSection(
             website: .anime365,
             service: self.catalogService,
             showDetailsService: self.showDetailsService,
+            episodeTranslationService: self.episodeTranslationService,
           )
         }
         .horizontalSafeAreaPadding()

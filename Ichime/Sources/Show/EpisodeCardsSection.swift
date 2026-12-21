@@ -1,5 +1,6 @@
 import IchimeCore
 import IchimeShow
+import IchimeShowEpisode
 import SwiftUI
 
 struct EpisodeCardsSection: View {
@@ -8,6 +9,7 @@ struct EpisodeCardsSection: View {
   let episodes: [Show.Episode]
   let title: ShowTitle
   let website: Website
+  let episodeTranslationService: EpisodeTranslationService
 
   // MARK: Content Properties
 
@@ -16,7 +18,12 @@ struct EpisodeCardsSection: View {
       Section(header: self.header) {
         ScrollView(.horizontal) {
           EpisodeCardHStack(cards: self.episodes) { episode in
-            EpisodePreviewCard(episode: episode, showTitle: self.title, website: self.website)
+            EpisodePreviewCard(
+              episode: episode,
+              showTitle: self.title,
+              website: self.website,
+              episodeTranslationService: self.episodeTranslationService,
+            )
           }
         }
         .scrollIndicators(.hidden)
@@ -36,7 +43,12 @@ struct EpisodeCardsSection: View {
       SectionHeader("Эпизоды")
     #else
       SectionHeader.Link("Эпизоды") {
-        EpisodeListView(episodes: self.episodes, title: self.title, website: self.website)
+        EpisodeListView(
+          episodes: self.episodes,
+          title: self.title,
+          website: self.website,
+          episodeTranslationService: self.episodeTranslationService,
+        )
       }
     #endif
   }

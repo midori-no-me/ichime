@@ -18,6 +18,7 @@ struct SignInSheet: View {
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
   let authSession: AuthSession
   let website: Website
+  var showsCloseButton = true
 
   // MARK: Computed Properties
 
@@ -67,9 +68,11 @@ struct SignInSheet: View {
       }
     }
     .toolbar {
-      ToolbarItem(placement: .cancellationAction) {
-        Button(role: .close) {
-          self.dismiss()
+      if self.showsCloseButton {
+        ToolbarItem(placement: .cancellationAction) {
+          Button(role: .close) {
+            self.dismiss()
+          }
         }
       }
 

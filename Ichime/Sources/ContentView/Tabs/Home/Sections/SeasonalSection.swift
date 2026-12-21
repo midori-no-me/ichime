@@ -1,6 +1,7 @@
 import IchimeCore
 import IchimeShowCatalog
 import IchimeShowDetails
+import IchimeShowEpisode
 import SwiftUI
 
 struct SeasonalSection: View {
@@ -14,6 +15,7 @@ struct SeasonalSection: View {
   let website: Website
   let service: CatalogService
   let showDetailsService: ShowDetailsService
+  let episodeTranslationService: EpisodeTranslationService
 
   // MARK: Computed Properties
 
@@ -42,6 +44,7 @@ struct SeasonalSection: View {
         show: show,
         website: self.website,
         showDetailsService: self.showDetailsService,
+        episodeTranslationService: self.episodeTranslationService,
         catalogService: self.service,
         showsSeason: self.website == .hentai365,
       )

@@ -615,4 +615,73 @@ public struct Client: APIProtocol {
             }
         )
     }
+    /// Ссылки на видео и субтитры перевода
+    ///
+    /// - Remark: HTTP `GET /translations/embed/{id}`.
+    /// - Remark: Generated from `#/paths//translations/embed/{id}/get(getTranslationEmbed)`.
+    public func getTranslationEmbed(_ input: Operations.GetTranslationEmbed.Input) async throws -> Operations.GetTranslationEmbed.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.GetTranslationEmbed.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/translations/embed/{}",
+                    parameters: [
+                        input.path.id
+                    ]
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .get
+                )
+                suppressMutabilityWarning(&request)
+                try converter.setQueryItemAsURI(
+                    in: &request,
+                    style: .form,
+                    explode: true,
+                    name: "access_token",
+                    value: input.query.accessToken
+                )
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                return (request, nil)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetTranslationEmbed.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Operations.GetTranslationEmbed.Output.Ok.Body.JsonPayload.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(body: body))
+                default:
+                    return .undocumented(
+                        statusCode: response.status.code,
+                        .init(
+                            headerFields: response.headerFields,
+                            body: responseBody
+                        )
+                    )
+                }
+            }
+        )
+    }
 }

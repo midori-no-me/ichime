@@ -4,6 +4,7 @@ import IchimeSettings
 import IchimeShow
 import IchimeShowCatalog
 import IchimeShowDetails
+import IchimeShowEpisode
 import SwiftUI
 
 struct Hentai365HomeView: View {
@@ -25,6 +26,7 @@ struct Hentai365HomeView: View {
   let hentai365EpisodeTranslationRepository: EpisodeTranslationPreferencesRepository
   let authSession: AuthSession
   let showDetailsService: ShowDetailsService
+  let episodeTranslationService: EpisodeTranslationService
   let catalogService: CatalogService
 
   // MARK: Computed Properties
@@ -54,6 +56,7 @@ struct Hentai365HomeView: View {
           RandomShowsSection(
             service: self.catalogService,
             showDetailsService: self.showDetailsService,
+            episodeTranslationService: self.episodeTranslationService,
           )
 
           ForEach(periods, id: \.self) { period in
@@ -62,6 +65,7 @@ struct Hentai365HomeView: View {
               website: .hentai365,
               service: self.catalogService,
               showDetailsService: self.showDetailsService,
+              episodeTranslationService: self.episodeTranslationService,
             )
           }
 
@@ -69,18 +73,21 @@ struct Hentai365HomeView: View {
             website: .hentai365,
             service: self.catalogService,
             showDetailsService: self.showDetailsService,
+            episodeTranslationService: self.episodeTranslationService,
           )
 
           MostPopularSection(
             website: .hentai365,
             service: self.catalogService,
             showDetailsService: self.showDetailsService,
+            episodeTranslationService: self.episodeTranslationService,
           )
 
           MostAnticipatedSection(
             website: .hentai365,
             service: self.catalogService,
             showDetailsService: self.showDetailsService,
+            episodeTranslationService: self.episodeTranslationService,
           )
         }
         .horizontalSafeAreaPadding()

@@ -1,4 +1,5 @@
 import IchimeLibrary
+import IchimeShowEpisode
 import SwiftUI
 
 struct CurrentlyWatchingSection: View {
@@ -9,6 +10,7 @@ struct CurrentlyWatchingSection: View {
   // MARK: Properties
 
   let service: CurrentlyWatchingService
+  let episodeTranslationService: EpisodeTranslationService
 
   // MARK: Content Properties
 
@@ -27,6 +29,7 @@ struct CurrentlyWatchingSection: View {
         episodeLabel: episode.label,
         showTitle: episode.showTitle,
         website: .anime365,
+        episodeTranslationService: self.episodeTranslationService,
       ) {
         ShowCard(
           imageURL: episode.posterURL,

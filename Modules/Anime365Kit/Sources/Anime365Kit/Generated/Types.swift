@@ -42,6 +42,11 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /translations`.
     /// - Remark: Generated from `#/paths//translations/get(listTranslations)`.
     func listTranslations(_ input: Operations.ListTranslations.Input) async throws -> Operations.ListTranslations.Output
+    /// Ссылки на видео и субтитры перевода
+    ///
+    /// - Remark: HTTP `GET /translations/embed/{id}`.
+    /// - Remark: Generated from `#/paths//translations/embed/{id}/get(getTranslationEmbed)`.
+    func getTranslationEmbed(_ input: Operations.GetTranslationEmbed.Input) async throws -> Operations.GetTranslationEmbed.Output
 }
 
 /// Convenience overloads for operation inputs.
@@ -122,6 +127,21 @@ extension APIProtocol {
         headers: Operations.ListTranslations.Input.Headers = .init()
     ) async throws -> Operations.ListTranslations.Output {
         try await listTranslations(Operations.ListTranslations.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Ссылки на видео и субтитры перевода
+    ///
+    /// - Remark: HTTP `GET /translations/embed/{id}`.
+    /// - Remark: Generated from `#/paths//translations/embed/{id}/get(getTranslationEmbed)`.
+    public func getTranslationEmbed(
+        path: Operations.GetTranslationEmbed.Input.Path,
+        query: Operations.GetTranslationEmbed.Input.Query,
+        headers: Operations.GetTranslationEmbed.Input.Headers = .init()
+    ) async throws -> Operations.GetTranslationEmbed.Output {
+        try await getTranslationEmbed(Operations.GetTranslationEmbed.Input(
+            path: path,
             query: query,
             headers: headers
         ))

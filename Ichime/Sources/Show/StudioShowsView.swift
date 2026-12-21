@@ -1,6 +1,7 @@
 import IchimeCore
 import IchimeShowCatalog
 import IchimeShowDetails
+import IchimeShowEpisode
 import SwiftUI
 
 struct StudioShowsView: View {
@@ -13,6 +14,7 @@ struct StudioShowsView: View {
   let studio: ShowDetails.Studio
   let website: Website
   let showDetailsService: ShowDetailsService
+  let episodeTranslationService: EpisodeTranslationService
   let catalogService: CatalogService
 
   // MARK: Content Properties
@@ -37,6 +39,7 @@ struct StudioShowsView: View {
         show: show,
         website: self.website,
         showDetailsService: self.showDetailsService,
+        episodeTranslationService: self.episodeTranslationService,
         catalogService: self.catalogService,
       )
     }

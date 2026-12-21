@@ -1,6 +1,7 @@
 import IchimeCore
 import IchimeShowCatalog
 import IchimeShowDetails
+import IchimeShowEpisode
 import SwiftUI
 
 struct MostPopularSection: View {
@@ -14,6 +15,7 @@ struct MostPopularSection: View {
   let website: Website
   let service: CatalogService
   let showDetailsService: ShowDetailsService
+  let episodeTranslationService: EpisodeTranslationService
 
   // MARK: Content Properties
 
@@ -33,6 +35,7 @@ struct MostPopularSection: View {
         show: show,
         website: self.website,
         showDetailsService: self.showDetailsService,
+        episodeTranslationService: self.episodeTranslationService,
         catalogService: self.service,
       )
     }
