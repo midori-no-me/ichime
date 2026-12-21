@@ -128,9 +128,28 @@ struct ProfileButton: View {
     }
 
     final class Controller: UIViewController {
+      // MARK: Nested Types
+
+      private final class AccessoryView: UIView {
+        // MARK: Properties
+
+        var onDetach: (() -> Void)?
+
+        // MARK: Overridden Functions
+
+        override func didMoveToSuperview() {
+          super.didMoveToSuperview()
+          if self.superview == nil {
+            self.onDetach?()
+          }
+        }
+      }
+
       // MARK: Properties
 
       let host: UIHostingController<ProfileTabBarAccessory.StyledButton>
+
+      private let accessoryView = AccessoryView()
 
       // MARK: Lifecycle
 
@@ -138,6 +157,23 @@ struct ProfileButton: View {
         self.host = UIHostingController(rootView: button)
         self.host.sizingOptions = .intrinsicContentSize
         super.init(nibName: nil, bundle: nil)
+
+        let buttonView = self.host.view!
+        buttonView.backgroundColor = .clear
+        buttonView.translatesAutoresizingMaskIntoConstraints = false
+        self.accessoryView.translatesAutoresizingMaskIntoConstraints = false
+        self.accessoryView.addSubview(buttonView)
+        NSLayoutConstraint.activate([
+          buttonView.leadingAnchor.constraint(equalTo: self.accessoryView.leadingAnchor),
+          buttonView.trailingAnchor.constraint(equalTo: self.accessoryView.trailingAnchor),
+          buttonView.topAnchor.constraint(equalTo: self.accessoryView.topAnchor),
+          buttonView.bottomAnchor.constraint(equalTo: self.accessoryView.bottomAnchor),
+        ])
+        self.accessoryView.onDetach = { [weak self] in
+          Task { @MainActor in
+            self?.restoreAfterTransition()
+          }
+        }
       }
 
       @available(*, unavailable)
@@ -151,17 +187,8 @@ struct ProfileButton: View {
         super.viewIsAppearing(animated)
 
         guard self.host.parent == nil, let tabController = self.tabBarController else { return }
-        let accessory = tabController.tabBar.leadingAccessoryView
-        let buttonView = self.host.view!
-        buttonView.backgroundColor = .clear
-        buttonView.translatesAutoresizingMaskIntoConstraints = false
-
         tabController.addChild(self.host)
-        accessory.addSubview(buttonView)
-        NSLayoutConstraint.activate([
-          buttonView.leadingAnchor.constraint(equalTo: accessory.leadingAnchor),
-          buttonView.centerYAnchor.constraint(equalTo: accessory.centerYAnchor),
-        ])
+        self.placeButton(in: tabController.tabBar.leadingAccessoryView)
         self.host.didMove(toParent: tabController)
       }
 
@@ -175,8 +202,39 @@ struct ProfileButton: View {
       func removeButton() {
         guard self.host.parent != nil else { return }
         self.host.willMove(toParent: nil)
-        self.host.view.removeFromSuperview()
+        self.accessoryView.removeFromSuperview()
         self.host.removeFromParent()
+      }
+
+      private func restoreAfterTransition() {
+        // UIKit can clear the accessory view during a transition without removing the hosting controller.
+        if self.transitionCoordinator?.animate(
+          alongsideTransition: nil,
+          completion: { [weak self] _ in
+            self?.restoreButton()
+          }
+        ) != true {
+          self.restoreButton()
+        }
+      }
+
+      private func restoreButton() {
+        guard let tabController = self.tabBarController,
+          self.host.parent === tabController,
+          let selectedTab = tabController.selectedViewController,
+          sequence(first: self as UIViewController, next: { $0.parent }).contains(where: { $0 === selectedTab })
+        else { return }
+
+        self.placeButton(in: tabController.tabBar.leadingAccessoryView)
+      }
+
+      private func placeButton(in accessory: UIView) {
+        guard self.accessoryView.superview !== accessory else { return }
+        accessory.addSubview(self.accessoryView)
+        NSLayoutConstraint.activate([
+          self.accessoryView.leadingAnchor.constraint(equalTo: accessory.leadingAnchor),
+          self.accessoryView.centerYAnchor.constraint(equalTo: accessory.centerYAnchor),
+        ])
       }
     }
 
@@ -188,6 +246,12 @@ struct ProfileButton: View {
 
     let button: ProfileButton
 
+    // MARK: Computed Properties
+
+    private var styledButton: StyledButton {
+      StyledButton(button: self.button, websiteBaseURLs: self.websiteBaseURLs)
+    }
+
     // MARK: Static Functions
 
     static func dismantleUIViewController(_ controller: Controller, coordinator: ()) {
@@ -197,11 +261,11 @@ struct ProfileButton: View {
     // MARK: Functions
 
     func makeUIViewController(context: Context) -> Controller {
-      Controller(button: StyledButton(button: self.button, websiteBaseURLs: self.websiteBaseURLs))
+      Controller(button: self.styledButton)
     }
 
     func updateUIViewController(_ controller: Controller, context: Context) {
-      controller.host.rootView = StyledButton(button: self.button, websiteBaseURLs: self.websiteBaseURLs)
+      controller.host.rootView = self.styledButton
     }
   }
 #endif
