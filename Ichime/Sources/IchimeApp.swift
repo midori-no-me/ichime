@@ -28,6 +28,7 @@ struct IchimeApp: App {
   @State private var hentai365BaseURLRepository = Hentai365BaseURLRepository()
   @State private var shikimoriBaseURLRepository = ShikimoriBaseURLRepository()
   @State private var preferredTitleLanguageRepository = PreferredTitleLanguageRepository()
+  @State private var playbackPlayerRepository = PlaybackPlayerRepository()
   @State private var anime365EpisodeTranslationRepository = EpisodeTranslationPreferencesRepository(
     websiteID: Website.anime365.rawValue
   )
@@ -65,6 +66,7 @@ struct IchimeApp: App {
           showService: self.showService,
         ),
       )
+      .environment(self.playbackPlayerRepository)
       .asyncImageURLSession(Self.imageSession)
       .onChange(of: self.analyticsProfile, initial: true) { _, profile in
         self.analyticsAppDelegate.updateAnalyticsProfile(profile)

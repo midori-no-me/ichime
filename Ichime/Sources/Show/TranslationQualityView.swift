@@ -74,7 +74,7 @@ extension TranslationQualityView {
 
     var body: some View {
       List {
-        if case .loaded(let playback) = self.state {
+        if case .loaded(let playback) = self.state, !playback.qualities.isEmpty {
           Section("Качество видео") {
             ForEach(playback.qualities) { quality in
               Button {
@@ -82,6 +82,10 @@ extension TranslationQualityView {
                 QualityLabel(quality: quality)
               }
             }
+          }
+
+          Section {
+            PlayerPicker()
           }
         }
         else {

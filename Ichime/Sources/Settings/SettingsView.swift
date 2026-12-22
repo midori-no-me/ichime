@@ -28,6 +28,8 @@ struct SettingsView: View {
       }
 
       Section("Приложение") {
+        PlayerPicker()
+
         NavigationLink("Язык и локализация") {
           LocalizationSettingsView(
             preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
