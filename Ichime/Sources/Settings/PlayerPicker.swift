@@ -9,7 +9,7 @@ struct PlayerPicker: View {
   // MARK: Content Properties
 
   var body: some View {
-    Picker(
+    CheckmarkedPicker(
       "Плеер",
       selection: Binding(
         get: { self.playbackPlayerRepository.get() },
@@ -23,7 +23,12 @@ struct PlayerPicker: View {
       ForEach(PlaybackPlayer.allCases, id: \.self) { player in
         Text(player.title).tag(player)
       }
+    } currentValueLabel: {
+      Text(self.playbackPlayerRepository.get().title)
     }
+    #if os(tvOS)
+      .pickerStyle(.navigationLink)
+    #endif
   }
 }
 

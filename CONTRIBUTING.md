@@ -34,6 +34,8 @@ Pressing the Back button on the remote can close the app when the tab bar has fo
 
 Use the default screen-edge padding provided by tvOS.
 
+Use `CheckmarkedPicker` for inline pickers in forms and for navigation-link pickers. SwiftUI leaves the selected option unmarked in these presentations on tvOS, so the wrapper adds a checkmark. Menu pickers already show the selected option. Keep the wrapper's API compatible with SwiftUI's `Picker` so call sites can switch by changing only the type name.
+
 On tvOS, paginated sections load more content as users scroll, and their titles stay outside the focus order. On iOS and iPadOS, these sections display the first page. Users can tap the section title to view more.
 
 Avoid `.navigationTitle` on tvOS. It may only be used on `.fullScreenCover`. In other places use `Section` with `SectionHeader` where a title is needed. `.toolbar` may also be used only in `.fullScreenCover`. For `.fullScreenCover` make sure `List` or `Form` are root views within `NavigationStack`, in other cases navigation title and toolbar may have display issues.

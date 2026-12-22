@@ -9,8 +9,7 @@ struct PreferredTitleLanguagePicker: View {
   // MARK: Content Properties
 
   var body: some View {
-    Picker(
-      "Язык названия тайтлов",
+    CheckmarkedPicker(
       selection: Binding(
         get: { self.preferredTitleLanguageRepository.get() },
         set: { value in
@@ -21,8 +20,10 @@ struct PreferredTitleLanguagePicker: View {
       ),
     ) {
       ForEach(PreferredTitleLanguage.allCases) { language in
-        Text(language.title).tag(language)
+        Text(language.title)
       }
+    } label: {
+      Text("Язык названия тайтлов")
     }
   }
 }
