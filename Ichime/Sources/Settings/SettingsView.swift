@@ -14,6 +14,8 @@ struct SettingsView: View {
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
   let shikimoriBaseURLRepository: ShikimoriBaseURLRepository
   let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
+  let anime365MarkAsWatchedRepository: MarkAsWatchedPreferenceRepository
+  let hentai365MarkAsWatchedRepository: MarkAsWatchedPreferenceRepository
   let anime365EpisodeTranslationRepository: EpisodeTranslationPreferencesRepository
   let hentai365EpisodeTranslationRepository: EpisodeTranslationPreferencesRepository
 
@@ -41,6 +43,11 @@ struct SettingsView: View {
         NavigationLink("Прочее") {
           AdditionalSettingsView(shikimoriBaseURLRepository: self.shikimoriBaseURLRepository)
         }
+      }
+
+      Section("Отмечать просмотренным") {
+        MarkAsWatchedPicker(title: "Anime 365", repository: self.anime365MarkAsWatchedRepository)
+        MarkAsWatchedPicker(title: "Hentai 365", repository: self.hentai365MarkAsWatchedRepository)
       }
 
       Section {

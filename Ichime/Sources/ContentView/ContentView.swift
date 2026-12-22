@@ -18,6 +18,8 @@ struct ContentView: View {
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
   let shikimoriBaseURLRepository: ShikimoriBaseURLRepository
   let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
+  let anime365MarkAsWatchedRepository: MarkAsWatchedPreferenceRepository
+  let hentai365MarkAsWatchedRepository: MarkAsWatchedPreferenceRepository
   let anime365EpisodeTranslationRepository: EpisodeTranslationPreferencesRepository
   let hentai365EpisodeTranslationRepository: EpisodeTranslationPreferencesRepository
   let authSession: AuthSession
@@ -43,6 +45,8 @@ struct ContentView: View {
           hentai365BaseURLRepository: self.hentai365BaseURLRepository,
           shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
           preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+          anime365MarkAsWatchedRepository: self.anime365MarkAsWatchedRepository,
+          hentai365MarkAsWatchedRepository: self.hentai365MarkAsWatchedRepository,
           anime365EpisodeTranslationRepository: self.anime365EpisodeTranslationRepository,
           hentai365EpisodeTranslationRepository: self.hentai365EpisodeTranslationRepository,
           authSession: self.authSession,
@@ -58,6 +62,8 @@ struct ContentView: View {
           hentai365BaseURLRepository: self.hentai365BaseURLRepository,
           shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
           preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+          anime365MarkAsWatchedRepository: self.anime365MarkAsWatchedRepository,
+          hentai365MarkAsWatchedRepository: self.hentai365MarkAsWatchedRepository,
           anime365EpisodeTranslationRepository: self.anime365EpisodeTranslationRepository,
           hentai365EpisodeTranslationRepository: self.hentai365EpisodeTranslationRepository,
           authSession: self.authSession,

@@ -29,6 +29,14 @@ struct IchimeApp: App {
   @State private var shikimoriBaseURLRepository = ShikimoriBaseURLRepository()
   @State private var preferredTitleLanguageRepository = PreferredTitleLanguageRepository()
   @State private var playbackPlayerRepository = PlaybackPlayerRepository()
+  @State private var anime365MarkAsWatchedRepository = MarkAsWatchedPreferenceRepository(
+    websiteID: Website.anime365.rawValue,
+    defaultValue: .automatic,
+  )
+  @State private var hentai365MarkAsWatchedRepository = MarkAsWatchedPreferenceRepository(
+    websiteID: Website.hentai365.rawValue,
+    defaultValue: .never,
+  )
   @State private var anime365EpisodeTranslationRepository = EpisodeTranslationPreferencesRepository(
     websiteID: Website.anime365.rawValue
   )
@@ -49,6 +57,8 @@ struct IchimeApp: App {
         hentai365BaseURLRepository: self.hentai365BaseURLRepository,
         shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
         preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
+        anime365MarkAsWatchedRepository: self.anime365MarkAsWatchedRepository,
+        hentai365MarkAsWatchedRepository: self.hentai365MarkAsWatchedRepository,
         anime365EpisodeTranslationRepository: self.anime365EpisodeTranslationRepository,
         hentai365EpisodeTranslationRepository: self.hentai365EpisodeTranslationRepository,
         authSession: self.authSession,
