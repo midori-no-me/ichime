@@ -92,5 +92,12 @@ struct Anime365ContentView: View {
           .tabLabelStyle(tvOS: .iconOnly)
       }
     }
+    .modifier(
+      WatchedConfirmationAlert(
+        source: .startup,
+        website: .anime365,
+        episodeTranslationService: self.episodeTranslationService,
+      )
+    )
   }
 }

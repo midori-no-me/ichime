@@ -48,6 +48,7 @@ let project: Project = .init(
         .external(name: "AppMetricaCore"),
         .external(name: "AppMetricaCrashes"),
         .external(name: "Collections"),
+        .external(name: "InfuseKit"),
         .external(name: "IchimeAuthSession"),
         .external(name: "IchimeCore"),
         .external(name: "IchimeLibrary"),

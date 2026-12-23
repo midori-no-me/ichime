@@ -43,6 +43,13 @@ struct EpisodeDetailButton<Label: View>: View {
           episodeTranslationService: self.episodeTranslationService,
         )
       }
+      .modifier(
+        WatchedConfirmationAlert(
+          source: .live,
+          website: self.website,
+          episodeTranslationService: self.episodeTranslationService,
+        )
+      )
     }
   }
 }

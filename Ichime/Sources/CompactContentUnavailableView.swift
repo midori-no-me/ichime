@@ -1,5 +1,4 @@
 import Foundation
-import OpenAPIRuntime
 import SwiftUI
 
 public struct CompactContentUnavailableView<Actions: View>: View {
@@ -30,39 +29,13 @@ public struct CompactContentUnavailableView<Actions: View>: View {
   }
 
   init(_ error: any Error, @ViewBuilder actions: () -> Actions = { EmptyView() }) {
-    if let error = error as? any LocalizedError {
-      self.init(error, actions: actions)
-    }
-    else {
-      self.init(error as NSError, actions: actions)
-    }
-  }
-
-  init(_ error: any LocalizedError, @ViewBuilder actions: () -> Actions = { EmptyView() }) {
-    if let error = error as? ClientError {
-      self.init(error, actions: actions)
-    }
-    else {
-      self.init(
-        title: error.errorDescription.map { Text(verbatim: $0) } ?? Text("Ошибка"),
-        systemImage: "exclamationmark.triangle",
-        description: error.failureReason.map { Text(verbatim: $0) },
-        actions: actions(),
-      )
-    }
-  }
-
-  init(_ error: NSError, @ViewBuilder actions: () -> Actions = { EmptyView() }) {
+    let presentation = ErrorPresentation(error)
     self.init(
-      title: Text(verbatim: error.localizedDescription),
+      title: Text(verbatim: presentation.title),
       systemImage: "exclamationmark.triangle",
-      description: error.localizedFailureReason.map { Text(verbatim: $0) },
+      description: presentation.failureReason.map { Text(verbatim: $0) },
       actions: actions(),
     )
-  }
-
-  init(_ error: ClientError, @ViewBuilder actions: () -> Actions = { EmptyView() }) {
-    self.init(error.underlyingError, actions: actions)
   }
 
   private init(title: Text, systemImage: String, description: Text?, actions: Actions) {

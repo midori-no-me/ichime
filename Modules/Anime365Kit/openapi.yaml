@@ -193,6 +193,22 @@ paths:
                   - $ref: '#/components/schemas/GetTranslationEmbedResponseBody'
                   - $ref: '#/components/schemas/ErrorResponseBody'
 
+  /translations/{id}/watched:
+    post:
+      operationId: markTranslationWatched
+      summary: 'Отметить просмотр по ID перевода'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - $ref: '#/components/parameters/AccessTokenRequired'
+      responses:
+        '200':
+          description: 'Просмотр отмечен. Прогресс списка обновлён.'
+        '403':
+          description: 'Требуется авторизация.'
+
 components:
   parameters:
     AccessTokenOptional:

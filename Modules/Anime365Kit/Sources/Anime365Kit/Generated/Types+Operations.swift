@@ -1244,4 +1244,127 @@ public enum Operations {
             }
         }
     }
+    /// Отметить просмотр по ID перевода
+    ///
+    /// - Remark: HTTP `POST /translations/{id}/watched`.
+    /// - Remark: Generated from `#/paths//translations/{id}/watched/post(markTranslationWatched)`.
+    public enum MarkTranslationWatched {
+        public static let id: Swift.String = "markTranslationWatched"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/translations/{id}/watched/POST/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/translations/{id}/watched/POST/path/id`.
+                public var id: Swift.Int
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                public init(id: Swift.Int) {
+                    self.id = id
+                }
+            }
+            public var path: Operations.MarkTranslationWatched.Input.Path
+            /// - Remark: Generated from `#/paths/translations/{id}/watched/POST/query`.
+            public struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/translations/{id}/watched/POST/query/access_token`.
+                public var accessToken: Components.Parameters.AccessTokenRequired
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - accessToken:
+                public init(accessToken: Components.Parameters.AccessTokenRequired) {
+                    self.accessToken = accessToken
+                }
+            }
+            public var query: Operations.MarkTranslationWatched.Input.Query
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - query:
+            public init(
+                path: Operations.MarkTranslationWatched.Input.Path,
+                query: Operations.MarkTranslationWatched.Input.Query
+            ) {
+                self.path = path
+                self.query = query
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// Creates a new `Ok`.
+                public init() {}
+            }
+            /// Просмотр отмечен. Прогресс списка обновлён.
+            ///
+            /// - Remark: Generated from `#/paths//translations/{id}/watched/post(markTranslationWatched)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.MarkTranslationWatched.Output.Ok)
+            /// Просмотр отмечен. Прогресс списка обновлён.
+            ///
+            /// - Remark: Generated from `#/paths//translations/{id}/watched/post(markTranslationWatched)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            public static var ok: Self {
+                .ok(.init())
+            }
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.MarkTranslationWatched.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct Forbidden: Sendable, Hashable {
+                /// Creates a new `Forbidden`.
+                public init() {}
+            }
+            /// Требуется авторизация.
+            ///
+            /// - Remark: Generated from `#/paths//translations/{id}/watched/post(markTranslationWatched)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.MarkTranslationWatched.Output.Forbidden)
+            /// Требуется авторизация.
+            ///
+            /// - Remark: Generated from `#/paths//translations/{id}/watched/post(markTranslationWatched)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            public static var forbidden: Self {
+                .forbidden(.init())
+            }
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Operations.MarkTranslationWatched.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+    }
 }

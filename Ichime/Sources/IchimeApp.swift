@@ -29,6 +29,12 @@ struct IchimeApp: App {
   @State private var shikimoriBaseURLRepository = ShikimoriBaseURLRepository()
   @State private var preferredTitleLanguageRepository = PreferredTitleLanguageRepository()
   @State private var playbackPlayerRepository = PlaybackPlayerRepository()
+  @State private var anime365PendingWatchedConfirmationRepository = PendingWatchedConfirmationRepository(
+    websiteID: Website.anime365.rawValue
+  )
+  @State private var hentai365PendingWatchedConfirmationRepository = PendingWatchedConfirmationRepository(
+    websiteID: Website.hentai365.rawValue
+  )
   @State private var anime365MarkAsWatchedRepository = MarkAsWatchedPreferenceRepository(
     websiteID: Website.anime365.rawValue,
     defaultValue: .automatic,
@@ -61,6 +67,8 @@ struct IchimeApp: App {
         hentai365MarkAsWatchedRepository: self.hentai365MarkAsWatchedRepository,
         anime365EpisodeTranslationRepository: self.anime365EpisodeTranslationRepository,
         hentai365EpisodeTranslationRepository: self.hentai365EpisodeTranslationRepository,
+        anime365PendingWatchedConfirmationRepository: self.anime365PendingWatchedConfirmationRepository,
+        hentai365PendingWatchedConfirmationRepository: self.hentai365PendingWatchedConfirmationRepository,
         authSession: self.authSession,
         currentlyWatchingService: CurrentlyWatchingService(
           anime365BaseURLRepository: self.anime365BaseURLRepository,
@@ -78,6 +86,12 @@ struct IchimeApp: App {
       )
       .environment(self.playbackPlayerRepository)
       .asyncImageURLSession(Self.imageSession)
+      .onChange(of: self.authSession.currentUser?.id, initial: true) { previousUserID, userID in
+        if userID == nil || previousUserID != userID {
+          self.anime365PendingWatchedConfirmationRepository.entry = nil
+          self.hentai365PendingWatchedConfirmationRepository.entry = nil
+        }
+      }
       .onChange(of: self.analyticsProfile, initial: true) { _, profile in
         self.analyticsAppDelegate.updateAnalyticsProfile(profile)
       }

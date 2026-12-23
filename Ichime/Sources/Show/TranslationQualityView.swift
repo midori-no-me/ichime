@@ -2,7 +2,9 @@ import Foundation
 import IchimeAuthSession
 import IchimeCore
 import IchimeSettings
+import IchimeShow
 import IchimeShowEpisode
+import InfuseKit
 import SwiftUI
 
 struct TranslationQualityView: View {
@@ -14,6 +16,7 @@ struct TranslationQualityView: View {
   // MARK: Properties
 
   let translation: EpisodeTranslation
+  let showTitle: ShowTitle
   let episodeLabel: String
   let website: Website
   let episodeTranslationService: EpisodeTranslationService
@@ -25,6 +28,8 @@ struct TranslationQualityView: View {
 
     QualityList(
       translationID: self.translation.id,
+      showTitle: self.showTitle,
+      episodeLabel: self.episodeLabel,
       baseURL: baseURL,
       website: self.website,
       episodeTranslationService: self.episodeTranslationService,
@@ -56,16 +61,25 @@ extension TranslationQualityView {
     // MARK: SwiftUI Properties
 
     @Environment(AuthSession.self) private var authSession
+    @Environment(PlaybackPlayerRepository.self) private var playbackPlayerRepository
+    @Environment(MarkAsWatchedPreferenceRepository.self) private var markAsWatchedPreferenceRepository
+    @Environment(PendingWatchedConfirmationRepository.self) private var pendingWatchedConfirmationRepository
     @Environment(Anime365BaseURLRepository.self) private var anime365BaseURLRepository
     @Environment(Hentai365BaseURLRepository.self) private var hentai365BaseURLRepository
+    @Environment(\.openURL) private var openURL
+    @Environment(\.preferredTitleLanguage) private var preferredTitleLanguage
     #if os(tvOS)
       @Environment(\.dismiss) private var dismiss
     #endif
     @State private var state: LoadState = .loading
+    @State private var isOpeningInfuse = false
+    @State private var showsInfuseOpenError = false
 
     // MARK: Properties
 
     let translationID: Int
+    let showTitle: ShowTitle
+    let episodeLabel: String
     let baseURL: URL
     let website: Website
     let episodeTranslationService: EpisodeTranslationService
@@ -78,6 +92,7 @@ extension TranslationQualityView {
           Section("Качество видео") {
             ForEach(playback.qualities) { quality in
               Button {
+                self.openInInfuse(quality, playback: playback)
               } label: {
                 QualityLabel(quality: quality)
               }
@@ -98,6 +113,9 @@ extension TranslationQualityView {
       }
       .overlay {
         self.statusView
+      }
+      .alert("Не удалось открыть Infuse", isPresented: self.$showsInfuseOpenError) {
+        Button(role: .close) {}
       }
       .task {
         if case .loading = self.state {
@@ -159,6 +177,40 @@ extension TranslationQualityView {
     }
 
     // MARK: Functions
+
+    private func openInInfuse(_ quality: EpisodeTranslationPlayback.Quality, playback: EpisodeTranslationPlayback) {
+      guard self.playbackPlayerRepository.get() == .infuse, !self.isOpeningInfuse else { return }
+      let title = self.showTitle.preferredTitle(using: self.preferredTitleLanguage)
+      guard self.authSession.currentUser != nil,
+        let url = InfuseURLBuilder.playbackURL(
+          videoURL: quality.videoURL,
+          subtitlesURL: playback.subtitlesURL ?? playback.subtitlesVTTURL,
+          filename: "\(self.episodeLabel) • \(title)",
+        )
+      else {
+        self.showsInfuseOpenError = true
+        return
+      }
+
+      self.isOpeningInfuse = true
+      self.openURL(url) { accepted in
+        self.isOpeningInfuse = false
+
+        if accepted {
+          guard self.markAsWatchedPreferenceRepository.get() == .automatic else { return }
+          self.pendingWatchedConfirmationRepository.entry = .init(
+            showTitle: title,
+            episodeLabel: self.episodeLabel,
+            translationID: self.translationID,
+          )
+        }
+        else {
+          self.openURL(InfuseURLBuilder.appStoreURL) { openedStore in
+            self.showsInfuseOpenError = !openedStore
+          }
+        }
+      }
+    }
 
     private func load() async {
       let state: LoadState

@@ -10,6 +10,7 @@ import PackageDescription
 let package = Package(
   name: "Inazuma",
   dependencies: [
+    .package(path: "../Modules/InfuseKit"),
     .package(path: "../Modules/IchimeAuthSession"),
     .package(path: "../Modules/IchimeCore"),
     .package(path: "../Modules/IchimeLibrary"),

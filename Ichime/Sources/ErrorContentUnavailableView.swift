@@ -1,5 +1,4 @@
 import Foundation
-import OpenAPIRuntime
 import SwiftUI
 
 public struct ErrorContentUnavailableView<Actions: View>: View {
@@ -13,39 +12,13 @@ public struct ErrorContentUnavailableView<Actions: View>: View {
   // MARK: Lifecycle
 
   init(_ error: any Error, @ViewBuilder actions: () -> Actions = { EmptyView() }) {
-    if let error = error as? any LocalizedError {
-      self.init(error, actions: actions)
-    }
-    else {
-      self.init(error as NSError, actions: actions)
-    }
-  }
-
-  init(_ error: any LocalizedError, @ViewBuilder actions: () -> Actions = { EmptyView() }) {
-    if let error = error as? ClientError {
-      self.init(error, actions: actions)
-    }
-    else {
-      self.init(
-        title: error.errorDescription ?? "Ошибка",
-        systemImage: "exclamationmark.triangle",
-        description: error.failureReason.map { Text(verbatim: $0) },
-        actions: actions(),
-      )
-    }
-  }
-
-  init(_ error: NSError, @ViewBuilder actions: () -> Actions = { EmptyView() }) {
+    let presentation = ErrorPresentation(error)
     self.init(
-      title: error.localizedDescription,
+      title: presentation.title,
       systemImage: "exclamationmark.triangle",
-      description: error.localizedFailureReason.map { Text(verbatim: $0) },
+      description: presentation.failureReason.map { Text(verbatim: $0) },
       actions: actions(),
     )
-  }
-
-  init(_ error: ClientError, @ViewBuilder actions: () -> Actions = { EmptyView() }) {
-    self.init(error.underlyingError, actions: actions)
   }
 
   private init(title: String, systemImage: String, description: Text?, actions: Actions) {

@@ -22,6 +22,8 @@ struct ContentView: View {
   let hentai365MarkAsWatchedRepository: MarkAsWatchedPreferenceRepository
   let anime365EpisodeTranslationRepository: EpisodeTranslationPreferencesRepository
   let hentai365EpisodeTranslationRepository: EpisodeTranslationPreferencesRepository
+  let anime365PendingWatchedConfirmationRepository: PendingWatchedConfirmationRepository
+  let hentai365PendingWatchedConfirmationRepository: PendingWatchedConfirmationRepository
   let authSession: AuthSession
   let currentlyWatchingService: CurrentlyWatchingService
   let showDetailsService: ShowDetailsService
@@ -56,6 +58,8 @@ struct ContentView: View {
           catalogService: self.catalogService,
           selectedWebsite: self.$selectedWebsite,
         )
+        .environment(self.anime365PendingWatchedConfirmationRepository)
+        .environment(self.anime365MarkAsWatchedRepository)
       case .hentai365:
         Hentai365ContentView(
           anime365BaseURLRepository: self.anime365BaseURLRepository,
@@ -72,6 +76,8 @@ struct ContentView: View {
           catalogService: self.catalogService,
           selectedWebsite: self.$selectedWebsite,
         )
+        .environment(self.hentai365PendingWatchedConfirmationRepository)
+        .environment(self.hentai365MarkAsWatchedRepository)
       }
     }
     .environment(self.authSession)

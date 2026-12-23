@@ -18,9 +18,7 @@ struct EpisodeDetailView: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   @Environment(\.activeEpisodeTranslationTypes) private var activeEpisodeTranslationTypes
-  #if os(iOS)
-    @Environment(\.preferredTitleLanguage) private var preferredTitleLanguage
-  #endif
+  @Environment(\.preferredTitleLanguage) private var preferredTitleLanguage
   @State private var state: LoadState = .loading
 
   // MARK: Properties
@@ -62,6 +60,7 @@ struct EpisodeDetailView: View {
               NavigationLink {
                 TranslationQualityView(
                   translation: translation,
+                  showTitle: self.showTitle,
                   episodeLabel: self.episodeLabel,
                   website: self.website,
                   episodeTranslationService: self.episodeTranslationService,

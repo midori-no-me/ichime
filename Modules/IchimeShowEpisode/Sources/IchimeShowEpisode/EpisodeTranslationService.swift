@@ -14,6 +14,14 @@ public struct EpisodeTranslationService: Sendable {
     public var errorDescription: String? { String(localized: "Требуется авторизация.") }
   }
 
+  public enum MarkWatchedError: LocalizedError {
+    case authenticationRequired
+
+    // MARK: Computed Properties
+
+    public var errorDescription: String? { String(localized: "Требуется авторизация.") }
+  }
+
   private struct UnexpectedAPIErrorCode: LocalizedError {
     // MARK: Properties
 
@@ -48,6 +56,24 @@ public struct EpisodeTranslationService: Sendable {
   }
 
   // MARK: Functions
+
+  @MainActor
+  public func markWatched(translationID: Int, baseURL: URL) async throws {
+    guard let accessToken = self.authSession.accessToken else { throw MarkWatchedError.authenticationRequired }
+
+    let client = Client.anime365(baseURL: baseURL)
+    switch try await client.markTranslationWatched(
+      path: .init(id: translationID),
+      query: .init(accessToken: accessToken)
+    ) {
+    case .ok:
+      return
+    case .forbidden:
+      throw MarkWatchedError.authenticationRequired
+    case .undocumented(let statusCode, _):
+      throw UnexpectedStatusCode(code: statusCode)
+    }
+  }
 
   @MainActor
   public func playback(

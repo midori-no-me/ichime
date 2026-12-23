@@ -69,5 +69,12 @@ struct Hentai365ContentView: View {
           .tabLabelStyle(tvOS: .iconOnly)
       }
     }
+    .modifier(
+      WatchedConfirmationAlert(
+        source: .startup,
+        website: .hentai365,
+        episodeTranslationService: self.episodeTranslationService,
+      )
+    )
   }
 }

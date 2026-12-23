@@ -1,4 +1,5 @@
 import IchimeLibrary
+import IchimeSettings
 import IchimeShowEpisode
 import SwiftUI
 
@@ -6,6 +7,7 @@ struct CurrentlyWatchingSection: View {
   // MARK: SwiftUI Properties
 
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
+  @Environment(PendingWatchedConfirmationRepository.self) private var pendingWatchedConfirmationRepository
 
   // MARK: Properties
 
@@ -45,5 +47,6 @@ struct CurrentlyWatchingSection: View {
       #endif
     }
     .id(self.websiteBaseURLs.anime365)
+    .id(self.pendingWatchedConfirmationRepository.watchProgressRevision)
   }
 }

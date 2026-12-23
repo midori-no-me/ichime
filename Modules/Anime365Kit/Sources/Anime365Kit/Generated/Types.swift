@@ -47,6 +47,11 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /translations/embed/{id}`.
     /// - Remark: Generated from `#/paths//translations/embed/{id}/get(getTranslationEmbed)`.
     func getTranslationEmbed(_ input: Operations.GetTranslationEmbed.Input) async throws -> Operations.GetTranslationEmbed.Output
+    /// Отметить просмотр по ID перевода
+    ///
+    /// - Remark: HTTP `POST /translations/{id}/watched`.
+    /// - Remark: Generated from `#/paths//translations/{id}/watched/post(markTranslationWatched)`.
+    func markTranslationWatched(_ input: Operations.MarkTranslationWatched.Input) async throws -> Operations.MarkTranslationWatched.Output
 }
 
 /// Convenience overloads for operation inputs.
@@ -144,6 +149,19 @@ extension APIProtocol {
             path: path,
             query: query,
             headers: headers
+        ))
+    }
+    /// Отметить просмотр по ID перевода
+    ///
+    /// - Remark: HTTP `POST /translations/{id}/watched`.
+    /// - Remark: Generated from `#/paths//translations/{id}/watched/post(markTranslationWatched)`.
+    public func markTranslationWatched(
+        path: Operations.MarkTranslationWatched.Input.Path,
+        query: Operations.MarkTranslationWatched.Input.Query
+    ) async throws -> Operations.MarkTranslationWatched.Output {
+        try await markTranslationWatched(Operations.MarkTranslationWatched.Input(
+            path: path,
+            query: query
         ))
     }
 }

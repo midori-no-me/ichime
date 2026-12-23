@@ -684,4 +684,51 @@ public struct Client: APIProtocol {
             }
         )
     }
+    /// Отметить просмотр по ID перевода
+    ///
+    /// - Remark: HTTP `POST /translations/{id}/watched`.
+    /// - Remark: Generated from `#/paths//translations/{id}/watched/post(markTranslationWatched)`.
+    public func markTranslationWatched(_ input: Operations.MarkTranslationWatched.Input) async throws -> Operations.MarkTranslationWatched.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.MarkTranslationWatched.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/translations/{}/watched",
+                    parameters: [
+                        input.path.id
+                    ]
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .post
+                )
+                suppressMutabilityWarning(&request)
+                try converter.setQueryItemAsURI(
+                    in: &request,
+                    style: .form,
+                    explode: true,
+                    name: "access_token",
+                    value: input.query.accessToken
+                )
+                return (request, nil)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    return .ok(.init())
+                case 403:
+                    return .forbidden(.init())
+                default:
+                    return .undocumented(
+                        statusCode: response.status.code,
+                        .init(
+                            headerFields: response.headerFields,
+                            body: responseBody
+                        )
+                    )
+                }
+            }
+        )
+    }
 }
