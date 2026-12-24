@@ -1,3 +1,4 @@
+import Anime365Kit
 import Foundation
 import IchimeAuthSession
 import IchimeCore
@@ -63,6 +64,7 @@ extension TranslationQualityView {
     @Environment(AuthSession.self) private var authSession
     @Environment(Anime365BaseURLRepository.self) private var anime365BaseURLRepository
     @Environment(Hentai365BaseURLRepository.self) private var hentai365BaseURLRepository
+    @Environment(PlaybackPlayerRepository.self) private var playbackPlayerRepository
     #if os(tvOS)
       @Environment(\.dismiss) private var dismiss
     #endif
@@ -91,6 +93,7 @@ extension TranslationQualityView {
                 translation: self.translation,
                 showTitle: self.showTitle,
                 episodeLabel: self.episodeLabel,
+                baseURL: self.baseURL,
                 infuseOpening: self.$infuseOpening,
               )
             }
@@ -98,6 +101,15 @@ extension TranslationQualityView {
 
           Section {
             PlayerPicker()
+          } footer: {
+            switch playbackPlayerRepository.get() {
+            case .infuse:
+              Text("Потребуется установка приложения Infuse. Если оно не установлено, откроется страница приложения в App Store.")
+            case .browser:
+              Text("Плеер с сайта будет открыт в отдельном окне. Может потребоваться авторизация в браузере.")
+            case .system:
+              Text("Системный плеер может работать нестабильно: с зависаниями видео и рассинхроном видео- и аудио-дорожек.")
+            }
           }
         }
         else {
@@ -225,6 +237,7 @@ private struct QualityRow: View {
   let translation: EpisodeTranslation
   let showTitle: ShowTitle
   let episodeLabel: String
+  let baseURL: URL
 
   @Binding var infuseOpening: InfuseOpening?
 
@@ -244,7 +257,7 @@ private struct QualityRow: View {
 
   var body: some View {
     Button {
-      self.openInInfuse()
+      self.openPlayback()
     } label: {
       HStack {
         Text(verbatim: "\(self.quality.height)p")
@@ -282,8 +295,22 @@ private struct QualityRow: View {
 
   // MARK: Functions
 
+  private func openPlayback() {
+    guard self.infuseOpening == nil else { return }
+
+    switch self.playbackPlayerRepository.get() {
+    case .infuse:
+      self.openInInfuse()
+    case .system:
+      break
+    #if os(iOS)
+      case .browser:
+        self.openURL(translationEmbedURL(baseURL: self.baseURL, translationID: self.translation.id))
+    #endif
+    }
+  }
+
   private func openInInfuse() {
-    guard self.playbackPlayerRepository.get() == .infuse, self.infuseOpening == nil else { return }
     let task = Task { await self.prepareInfusePlayback() }
     withAnimation {
       self.infuseOpening = InfuseOpening(qualityID: self.quality.id, task: task)
