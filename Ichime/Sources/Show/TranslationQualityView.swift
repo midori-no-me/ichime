@@ -6,8 +6,10 @@ import IchimeSettings
 import IchimeShow
 import IchimeShowEpisode
 import InfuseKit
+import SenPlayerKit
 import SwiftUI
 import VLCKit
+import VidHubKit
 
 struct TranslationQualityView: View {
   // MARK: SwiftUI Properties
@@ -122,6 +124,10 @@ extension TranslationQualityView {
               )
             case .vlc:
               Text("Потребуется приложение VLC. Если оно не установлено, откроется его страница в App Store.")
+            case .vidHub:
+              Text("Потребуется приложение VidHub. Если оно не установлено, откроется его страница в App Store.")
+            case .senPlayer:
+              Text("Потребуется приложение SenPlayer. Если оно не установлено, откроется его страница в App Store.")
             #if os(iOS)
               case .browser:
                 Text("Плеер с сайта будет открыт в браузере. Может потребоваться авторизация на сайте.")
@@ -328,11 +334,34 @@ private struct QualityRow: View {
     )
     guard self.playerOpening == nil else { return }
 
+    let subtitlesURL = self.playback.subtitlesURL ?? self.playback.subtitlesVTTURL
     switch player {
     case .infuse:
       self.beginOpening { await self.openInInfuse() }
     case .vlc:
-      self.beginOpening { self.openInVLC() }
+      self.beginOpening {
+        self.openExternalPlayer(
+          VLCURLBuilder.playbackURL(videoURL: self.quality.videoURL, subtitlesURL: subtitlesURL),
+          appStoreURL: VLCURLBuilder.appStoreURL,
+          errorTitle: String(localized: "Не удалось открыть VLC"),
+        )
+      }
+    case .vidHub:
+      self.beginOpening {
+        self.openExternalPlayer(
+          VidHubURLBuilder.playbackURL(videoURL: self.quality.videoURL, subtitlesURL: subtitlesURL),
+          appStoreURL: VidHubURLBuilder.appStoreURL,
+          errorTitle: String(localized: "Не удалось открыть VidHub"),
+        )
+      }
+    case .senPlayer:
+      self.beginOpening {
+        self.openExternalPlayer(
+          SenPlayerURLBuilder.playbackURL(videoURL: self.quality.videoURL, subtitlesURL: subtitlesURL),
+          appStoreURL: SenPlayerURLBuilder.appStoreURL,
+          errorTitle: String(localized: "Не удалось открыть SenPlayer"),
+        )
+      }
     case .system:
       break
     #if os(iOS)
@@ -404,14 +433,8 @@ private struct QualityRow: View {
     }
   }
 
-  private func openInVLC() {
-    let errorTitle = String(localized: "Не удалось открыть VLC")
-    guard
-      let url = VLCURLBuilder.playbackURL(
-        videoURL: self.quality.videoURL,
-        subtitlesURL: self.playback.subtitlesURL ?? self.playback.subtitlesVTTURL,
-      )
-    else {
+  private func openExternalPlayer(_ url: URL?, appStoreURL: URL, errorTitle: String) {
+    guard let url else {
       self.playerOpening = nil
       self.playerOpenError = (errorTitle, URLError(.badURL))
       return
@@ -424,7 +447,7 @@ private struct QualityRow: View {
         self.saveWatchedConfirmation(showTitle: title)
       }
       else {
-        self.openPlayerAppStore(VLCURLBuilder.appStoreURL, errorTitle: errorTitle)
+        self.openPlayerAppStore(appStoreURL, errorTitle: errorTitle)
       }
     }
   }

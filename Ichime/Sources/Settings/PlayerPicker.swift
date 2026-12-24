@@ -37,6 +37,8 @@ extension PlaybackPlayer {
     switch self {
     case .infuse: "Infuse"
     case .vlc: "VLC"
+    case .vidHub: "VidHub"
+    case .senPlayer: "SenPlayer"
     case .system: "Системный плеер"
     #if os(iOS)
       case .browser: "Браузер"

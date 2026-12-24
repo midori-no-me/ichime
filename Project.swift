@@ -59,6 +59,8 @@ let project: Project = .init(
         .external(name: "IchimeShowEpisode"),
         .external(name: "IchimeUtils"),
         .external(name: "OpenAPIRuntime"),
+        .external(name: "SenPlayerKit"),
+        .external(name: "VidHubKit"),
         .external(name: "VLCKit"),
       ],
       settings: .settings(base: ichimeSettings()),
