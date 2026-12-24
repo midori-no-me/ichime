@@ -11,6 +11,9 @@ public enum InfuseURLBuilder {
 
   // MARK: Static Functions
 
+  /// Builds a URL that opens the video in Infuse.
+  /// - Parameter subtitlesURL: An optional subtitle URL whose path ends in a file extension such as `.ass`.
+  ///   The server must serve the subtitle file without gzip compression.
   public static func playbackURL(videoURL: URL, subtitlesURL: URL? = nil, filename: String? = nil) -> URL? {
     var components = URLComponents()
     components.scheme = "infuse"

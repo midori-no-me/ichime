@@ -27,7 +27,7 @@ struct TranslationQualityView: View {
     let baseURL = self.websiteBaseURLs[self.website]
 
     QualityList(
-      translationID: self.translation.id,
+      translation: self.translation,
       showTitle: self.showTitle,
       episodeLabel: self.episodeLabel,
       baseURL: baseURL,
@@ -61,23 +61,17 @@ extension TranslationQualityView {
     // MARK: SwiftUI Properties
 
     @Environment(AuthSession.self) private var authSession
-    @Environment(PlaybackPlayerRepository.self) private var playbackPlayerRepository
-    @Environment(MarkAsWatchedPreferenceRepository.self) private var markAsWatchedPreferenceRepository
-    @Environment(PendingWatchedConfirmationRepository.self) private var pendingWatchedConfirmationRepository
     @Environment(Anime365BaseURLRepository.self) private var anime365BaseURLRepository
     @Environment(Hentai365BaseURLRepository.self) private var hentai365BaseURLRepository
-    @Environment(\.openURL) private var openURL
-    @Environment(\.preferredTitleLanguage) private var preferredTitleLanguage
     #if os(tvOS)
       @Environment(\.dismiss) private var dismiss
     #endif
     @State private var state: LoadState = .loading
-    @State private var isOpeningInfuse = false
-    @State private var showsInfuseOpenError = false
+    @State private var infuseOpening: InfuseOpening?
 
     // MARK: Properties
 
-    let translationID: Int
+    let translation: EpisodeTranslation
     let showTitle: ShowTitle
     let episodeLabel: String
     let baseURL: URL
@@ -91,11 +85,14 @@ extension TranslationQualityView {
         if case .loaded(let playback) = self.state, !playback.qualities.isEmpty {
           Section("Качество видео") {
             ForEach(playback.qualities) { quality in
-              Button {
-                self.openInInfuse(quality, playback: playback)
-              } label: {
-                QualityLabel(quality: quality)
-              }
+              QualityRow(
+                quality: quality,
+                playback: playback,
+                translation: self.translation,
+                showTitle: self.showTitle,
+                episodeLabel: self.episodeLabel,
+                infuseOpening: self.$infuseOpening,
+              )
             }
           }
 
@@ -114,8 +111,8 @@ extension TranslationQualityView {
       .overlay {
         self.statusView
       }
-      .alert("Не удалось открыть Infuse", isPresented: self.$showsInfuseOpenError) {
-        Button(role: .close) {}
+      .onDisappear {
+        self.infuseOpening?.task.cancel()
       }
       .task {
         if case .loading = self.state {
@@ -178,45 +175,11 @@ extension TranslationQualityView {
 
     // MARK: Functions
 
-    private func openInInfuse(_ quality: EpisodeTranslationPlayback.Quality, playback: EpisodeTranslationPlayback) {
-      guard self.playbackPlayerRepository.get() == .infuse, !self.isOpeningInfuse else { return }
-      let title = self.showTitle.preferredTitle(using: self.preferredTitleLanguage)
-      guard self.authSession.currentUser != nil,
-        let url = InfuseURLBuilder.playbackURL(
-          videoURL: quality.videoURL,
-          subtitlesURL: playback.subtitlesURL ?? playback.subtitlesVTTURL,
-          filename: "\(self.episodeLabel) • \(title)",
-        )
-      else {
-        self.showsInfuseOpenError = true
-        return
-      }
-
-      self.isOpeningInfuse = true
-      self.openURL(url) { accepted in
-        self.isOpeningInfuse = false
-
-        if accepted {
-          guard self.markAsWatchedPreferenceRepository.get() == .automatic else { return }
-          self.pendingWatchedConfirmationRepository.entry = .init(
-            showTitle: title,
-            episodeLabel: self.episodeLabel,
-            translationID: self.translationID,
-          )
-        }
-        else {
-          self.openURL(InfuseURLBuilder.appStoreURL) { openedStore in
-            self.showsInfuseOpenError = !openedStore
-          }
-        }
-      }
-    }
-
     private func load() async {
       let state: LoadState
       do {
         let playback = try await self.episodeTranslationService.playback(
-          translationID: self.translationID,
+          translationID: self.translation.id,
           baseURL: self.baseURL,
         )
         state = .loaded(playback)
@@ -236,18 +199,34 @@ extension TranslationQualityView {
   }
 }
 
-private struct QualityLabel: View {
+private struct InfuseOpening {
+  let qualityID: EpisodeTranslationPlayback.Quality.ID
+  let task: Task<Void, Never>
+}
+
+private struct QualityRow: View {
   // MARK: SwiftUI Properties
 
-  #if os(tvOS)
-    @Environment(\.isFocused) private var isFocused
-  #else
+  @Environment(AuthSession.self) private var authSession
+  @Environment(PlaybackPlayerRepository.self) private var playbackPlayerRepository
+  @Environment(MarkAsWatchedPreferenceRepository.self) private var markAsWatchedPreferenceRepository
+  @Environment(PendingWatchedConfirmationRepository.self) private var pendingWatchedConfirmationRepository
+  @Environment(\.openURL) private var openURL
+  @Environment(\.preferredTitleLanguage) private var preferredTitleLanguage
+  #if !os(tvOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   #endif
+  @State private var infuseOpenError: (any Error)?
 
   // MARK: Properties
 
   let quality: EpisodeTranslationPlayback.Quality
+  let playback: EpisodeTranslationPlayback
+  let translation: EpisodeTranslation
+  let showTitle: ShowTitle
+  let episodeLabel: String
+
+  @Binding var infuseOpening: InfuseOpening?
 
   // MARK: Computed Properties
 
@@ -259,21 +238,138 @@ private struct QualityLabel: View {
     #endif
   }
 
+  private var isOpeningInfuse: Bool { self.infuseOpening?.qualityID == self.quality.id }
+
   // MARK: Content Properties
 
   var body: some View {
-    HStack {
-      Text(verbatim: "\(self.quality.height)p")
+    Button {
+      self.openInInfuse()
+    } label: {
+      HStack {
+        Text(verbatim: "\(self.quality.height)p")
 
-      Spacer()
+        Spacer()
 
-      if self.showsHost, let host = self.quality.videoURL.host() {
-        Text(verbatim: host)
-          .foregroundStyle(.secondary)
-          #if os(tvOS)
-            .opacity(self.isFocused ? 1 : 0)
-          #endif
+        if self.showsHost, let host = self.quality.videoURL.host() {
+          HostLabel(host: host)
+            .opacity(self.isOpeningInfuse ? 0 : 1)
+            .accessibilityHidden(self.isOpeningInfuse)
+        }
+      }
+      .overlay(alignment: .trailing) {
+        if self.isOpeningInfuse {
+          ProgressView()
+            .accessibilityLabel("Открытие Infuse")
+            .allowsHitTesting(false)
+        }
       }
     }
+    .alert(
+      "Не удалось открыть Infuse",
+      isPresented: Binding(
+        get: { self.infuseOpenError != nil },
+        set: { if !$0 { self.infuseOpenError = nil } },
+      ),
+      presenting: self.infuseOpenError,
+    ) { _ in
+      Button(role: .close) {}
+    } message: { error in
+      let presentation = ErrorPresentation(error)
+      Text(verbatim: [presentation.title, presentation.failureReason].compactMap { $0 }.joined(separator: "\n\n"))
+    }
+  }
+
+  // MARK: Functions
+
+  private func openInInfuse() {
+    guard self.playbackPlayerRepository.get() == .infuse, self.infuseOpening == nil else { return }
+    let task = Task { await self.prepareInfusePlayback() }
+    withAnimation {
+      self.infuseOpening = InfuseOpening(qualityID: self.quality.id, task: task)
+    }
+  }
+
+  private func prepareInfusePlayback() async {
+    var hostedSubtitle: (server: InfuseSubtitleServer, url: URL)?
+    let title = self.showTitle.preferredTitle(using: self.preferredTitleLanguage)
+
+    let url: URL
+    do {
+      guard self.authSession.currentUser != nil else {
+        throw EpisodeTranslationService.PlaybackError.authenticationRequired
+      }
+      if let subtitleURL = self.playback.subtitlesURL ?? self.playback.subtitlesVTTURL {
+        hostedSubtitle = try await InfuseSubtitleServer.serve(
+          sourceURL: subtitleURL,
+          translationName: self.translation.author,
+          fallbackFormat: self.playback.subtitlesURL == nil ? .vtt : .ass,
+        )
+      }
+      try Task.checkCancellation()
+      guard
+        let playbackURL = InfuseURLBuilder.playbackURL(
+          videoURL: self.quality.videoURL,
+          subtitlesURL: hostedSubtitle?.url,
+          filename: "\(self.episodeLabel) • \(title)",
+        )
+      else { throw URLError(.badURL) }
+      url = playbackURL
+    }
+    catch {
+      hostedSubtitle?.server.stop()
+      self.infuseOpening = nil
+      if !Task.isCancelled {
+        self.infuseOpenError = error
+      }
+      return
+    }
+
+    self.openURL(url) { [subtitleServer = hostedSubtitle?.server] accepted in
+      self.infuseOpening = nil
+
+      if accepted {
+        guard self.markAsWatchedPreferenceRepository.get() == .automatic else { return }
+        self.pendingWatchedConfirmationRepository.entry = .init(
+          showTitle: title,
+          episodeLabel: self.episodeLabel,
+          translationID: self.translation.id,
+        )
+      }
+      else {
+        subtitleServer?.stop()
+        self.openInfuseAppStore()
+      }
+    }
+  }
+
+  private func openInfuseAppStore() {
+    self.openURL(InfuseURLBuilder.appStoreURL) { openedStore in
+      if !openedStore {
+        self.infuseOpenError = URLError(.unsupportedURL)
+      }
+    }
+  }
+}
+
+private struct HostLabel: View {
+  // MARK: SwiftUI Properties
+
+  #if os(tvOS)
+    @Environment(\.isFocused) private var isFocused
+  #endif
+
+  // MARK: Properties
+
+  let host: String
+
+  // MARK: Content Properties
+
+  var body: some View {
+    Text(verbatim: self.host)
+      .foregroundStyle(.secondary)
+      #if os(tvOS)
+        .opacity(self.isFocused ? 1 : 0)
+      #endif
   }
 }
