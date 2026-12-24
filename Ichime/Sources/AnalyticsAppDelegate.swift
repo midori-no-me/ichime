@@ -28,18 +28,6 @@ final class AnalyticsAppDelegate: NSObject, UIApplicationDelegate {
     )
   }
 
-  static func reportScreenView(_ screen: Screen, website: Website, showID: Int) {
-    AppMetrica.reportEvent(
-      name: "screen_view",
-      parameters: [
-        "screen": screen.rawValue,
-        "website": website.rawValue,
-        "show_id": showID,
-      ],
-      onFailure: nil,
-    )
-  }
-
   // MARK: Functions
 
   func application(
