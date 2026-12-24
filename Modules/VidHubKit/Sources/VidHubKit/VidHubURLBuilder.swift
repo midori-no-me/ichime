@@ -11,7 +11,7 @@ public enum VidHubURLBuilder {
 
   // MARK: Static Functions
 
-  public static func playbackURL(videoURL: URL, subtitlesURL: URL? = nil) -> URL? {
+  public static func playbackURL(videoURL: URL, subtitlesURL: URL? = nil, filename: String? = nil) -> URL? {
     var components = URLComponents()
     components.scheme = "open-vidhub"
     components.host = "x-callback-url"
@@ -19,6 +19,9 @@ public enum VidHubURLBuilder {
     var items = [URLQueryItem(name: "url", value: videoURL.absoluteString)]
     if let subtitlesURL {
       items.append(URLQueryItem(name: "sub", value: subtitlesURL.absoluteString))
+    }
+    if let filename {
+      items.append(URLQueryItem(name: "filename", value: filename))
     }
     components.percentEncodedQueryItems = items.map { item in
       URLQueryItem(

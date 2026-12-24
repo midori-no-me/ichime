@@ -11,7 +11,7 @@ public enum SenPlayerURLBuilder {
 
   // MARK: Static Functions
 
-  public static func playbackURL(videoURL: URL, subtitlesURL: URL? = nil) -> URL? {
+  public static func playbackURL(videoURL: URL, subtitlesURL: URL? = nil, name: String? = nil) -> URL? {
     var components = URLComponents()
     components.scheme = "senplayer"
     components.host = "x-callback-url"
@@ -19,6 +19,9 @@ public enum SenPlayerURLBuilder {
     var items = [URLQueryItem(name: "url", value: videoURL.absoluteString)]
     if let subtitlesURL {
       items.append(URLQueryItem(name: "sub", value: subtitlesURL.absoluteString))
+    }
+    if let name {
+      items.append(URLQueryItem(name: "name", value: name))
     }
     components.percentEncodedQueryItems = items.map { item in
       URLQueryItem(

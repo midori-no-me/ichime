@@ -281,6 +281,8 @@ private struct QualityRow: View {
 
   private var isOpeningPlayer: Bool { self.playerOpening?.qualityID == self.quality.id }
 
+  private var preferredShowTitle: String { self.showTitle.preferredTitle(using: self.preferredTitleLanguage) }
+
   // MARK: Content Properties
 
   var body: some View {
@@ -349,7 +351,11 @@ private struct QualityRow: View {
     case .vidHub:
       self.beginOpening {
         self.openExternalPlayer(
-          VidHubURLBuilder.playbackURL(videoURL: self.quality.videoURL, subtitlesURL: subtitlesURL),
+          VidHubURLBuilder.playbackURL(
+            videoURL: self.quality.videoURL,
+            subtitlesURL: subtitlesURL,
+            filename: self.playbackTitle(for: self.preferredShowTitle),
+          ),
           appStoreURL: VidHubURLBuilder.appStoreURL,
           errorTitle: String(localized: "Не удалось открыть VidHub"),
         )
@@ -357,7 +363,11 @@ private struct QualityRow: View {
     case .senPlayer:
       self.beginOpening {
         self.openExternalPlayer(
-          SenPlayerURLBuilder.playbackURL(videoURL: self.quality.videoURL, subtitlesURL: subtitlesURL),
+          SenPlayerURLBuilder.playbackURL(
+            videoURL: self.quality.videoURL,
+            subtitlesURL: subtitlesURL,
+            name: self.playbackTitle(for: self.preferredShowTitle),
+          ),
           appStoreURL: SenPlayerURLBuilder.appStoreURL,
           errorTitle: String(localized: "Не удалось открыть SenPlayer"),
         )
@@ -386,7 +396,7 @@ private struct QualityRow: View {
 
   private func openInInfuse() async {
     var hostedSubtitle: (server: InfuseSubtitleServer, url: URL)?
-    let title = self.showTitle.preferredTitle(using: self.preferredTitleLanguage)
+    let title = self.preferredShowTitle
     let errorTitle = String(localized: "Не удалось открыть Infuse")
 
     let url: URL
@@ -406,7 +416,7 @@ private struct QualityRow: View {
         let playbackURL = InfuseURLBuilder.playbackURL(
           videoURL: self.quality.videoURL,
           subtitlesURL: hostedSubtitle?.url,
-          filename: "\(self.episodeLabel) • \(title)",
+          filename: self.playbackTitle(for: title),
         )
       else { throw URLError(.badURL) }
       url = playbackURL
@@ -440,7 +450,7 @@ private struct QualityRow: View {
       return
     }
 
-    let title = self.showTitle.preferredTitle(using: self.preferredTitleLanguage)
+    let title = self.preferredShowTitle
     self.openURL(url) { accepted in
       self.playerOpening = nil
       if accepted {
@@ -460,6 +470,10 @@ private struct QualityRow: View {
       }
     }
   #endif
+
+  private func playbackTitle(for showTitle: String) -> String {
+    "\(self.episodeLabel) • \(showTitle)"
+  }
 
   private func saveWatchedConfirmation(showTitle: String) {
     guard self.markAsWatchedPreferenceRepository.get() == .automatic else { return }
