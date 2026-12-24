@@ -418,6 +418,7 @@ struct ShowDetailView: View {
       }
     }
     .scrollIndicators(.hidden)
+    .scrollClipDisabled()
   }
 
   private func ongoingFactChipsView(facts: [OngoingFact]) -> some View {
