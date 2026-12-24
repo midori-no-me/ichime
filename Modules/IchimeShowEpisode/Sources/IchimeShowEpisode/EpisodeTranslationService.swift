@@ -118,7 +118,7 @@ public struct EpisodeTranslationService: Sendable {
         .keys.sorted()
     let client = Client.anime365(baseURL: baseURL)
     let pageSize = 100
-    let fields = ["id", "type", "authorsSummary", "height", "qualityType", "priority"]
+    let fields = ["id", "type", "typeKind", "authorsSummary", "height", "qualityType", "priority"]
     var translations: [EpisodeTranslation] = []
     var seenIDs: Set<Int> = []
     var offset = 0

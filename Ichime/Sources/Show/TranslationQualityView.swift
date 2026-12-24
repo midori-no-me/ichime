@@ -85,7 +85,12 @@ extension TranslationQualityView {
     var body: some View {
       List {
         if case .loaded(let playback) = self.state, !playback.qualities.isEmpty {
-          Section("Качество видео") {
+          let isHardsub =
+            self.translation.isSubtitleTranslation
+            && playback.subtitlesURL == nil
+            && playback.subtitlesVTTURL == nil
+
+          Section {
             ForEach(playback.qualities) { quality in
               QualityRow(
                 quality: quality,
@@ -97,18 +102,30 @@ extension TranslationQualityView {
                 infuseOpening: self.$infuseOpening,
               )
             }
+          } header: {
+            Text("Качество видео")
+          } footer: {
+            if isHardsub {
+              Text("У этого перевода субтитры вшиты в видео (хардсаб).")
+            }
           }
 
           Section {
             PlayerPicker()
           } footer: {
-            switch playbackPlayerRepository.get() {
+            switch self.playbackPlayerRepository.get() {
             case .infuse:
-              Text("Потребуется установка приложения Infuse. Если оно не установлено, откроется страница приложения в App Store.")
-            case .browser:
-              Text("Плеер с сайта будет открыт в отдельном окне. Может потребоваться авторизация в браузере.")
+              Text(
+                "Потребуется установка приложения Infuse. Если оно не установлено, откроется страница приложения в App Store."
+              )
+            #if os(iOS)
+              case .browser:
+                Text("Плеер с сайта будет открыт в браузере. Может потребоваться авторизация на сайте.")
+            #endif
             case .system:
-              Text("Системный плеер может работать нестабильно: с зависаниями видео и рассинхроном видео- и аудио-дорожек.")
+              Text(
+                "Системный плеер может работать нестабильно: с зависаниями видео и рассинхроном видео- и аудио-дорожек."
+              )
             }
           }
         }

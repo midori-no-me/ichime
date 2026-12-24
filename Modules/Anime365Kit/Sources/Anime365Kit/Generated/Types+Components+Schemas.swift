@@ -210,6 +210,8 @@ extension Components {
             public var id: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/type`.
             public var _type: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/typeKind`.
+            public var typeKind: Swift.String?
             /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/authorsSummary`.
             public var authorsSummary: Swift.String?
             /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/height`.
@@ -223,6 +225,7 @@ extension Components {
             /// - Parameters:
             ///   - id:
             ///   - _type:
+            ///   - typeKind:
             ///   - authorsSummary:
             ///   - height:
             ///   - qualityType:
@@ -230,6 +233,7 @@ extension Components {
             public init(
                 id: Swift.Int? = nil,
                 _type: Swift.String? = nil,
+                typeKind: Swift.String? = nil,
                 authorsSummary: Swift.String? = nil,
                 height: Swift.Int? = nil,
                 qualityType: Swift.String? = nil,
@@ -237,6 +241,7 @@ extension Components {
             ) {
                 self.id = id
                 self._type = _type
+                self.typeKind = typeKind
                 self.authorsSummary = authorsSummary
                 self.height = height
                 self.qualityType = qualityType
@@ -245,6 +250,7 @@ extension Components {
             public enum CodingKeys: String, CodingKey {
                 case id
                 case _type = "type"
+                case typeKind
                 case authorsSummary
                 case height
                 case qualityType

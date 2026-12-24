@@ -68,6 +68,7 @@ public struct EpisodeTranslation: Identifiable, Sendable {
 
   public let id: Int
   public let kind: Kind
+  public let isSubtitleTranslation: Bool
   public let author: String
   public let height: Int
   public let isBluRay: Bool
@@ -83,6 +84,7 @@ public struct EpisodeTranslation: Identifiable, Sendable {
 
     self.id = id
     self.kind = Kind(apiType: type)
+    self.isSubtitleTranslation = translation.typeKind == "sub"
     let author = (translation.authorsSummary ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     self.author = author.isEmpty ? String(localized: "Неизвестный") : author
     self.height = height
