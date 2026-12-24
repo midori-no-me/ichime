@@ -93,6 +93,7 @@ private struct ArtworkBackdrop: View {
 struct ArtworkScrollView<Content: View>: View {
   // MARK: SwiftUI Properties
 
+  @State private var contentHeight: CGFloat = 0
   @State private var restingTopInset: CGFloat?
   @State private var scrollDistance: CGFloat = 0
 
@@ -130,19 +131,18 @@ struct ArtworkScrollView<Content: View>: View {
           .frame(maxWidth: .infinity)
           .padding(.top, self.showsArtwork && self.posterURL != nil ? contentPadding : 0)
           .frame(minHeight: viewport.size.height, alignment: .top)
-          .background {
-            self.artworkBackground(
-              viewportHeight: viewport.size.height,
-              insets: insets,
-              transitionHeight: transitionHeight
-            )
-          }
+      }
+      .background {
+        // Keep artwork behind the scroll view so it cannot cover the system refresh control.
+        self.artworkBackground(
+          viewportHeight: viewport.size.height,
+          insets: insets,
+          transitionHeight: transitionHeight
+        )
       }
       .scrollBounceBehavior(.always)
       .scrollEdgeEffectStyle(.soft, for: .top)
       .onScrollGeometryChange(for: ScrollGeometry.self, of: { $0 }) { previous, current in
-        guard self.showsArtwork else { return }
-
         let previousRestingInset = self.restingTopInset ?? current.contentInsets.top
         let wasOverscrolling = previous.contentOffset.y < -previousRestingInset
         let isOverscrolling = current.contentOffset.y < -current.contentInsets.top
@@ -150,7 +150,8 @@ struct ArtworkScrollView<Content: View>: View {
         // Adopt layout insets at rest and keep the reference fixed through refresh.
         let restingTopInset = wasOverscrolling || isOverscrolling ? previousRestingInset : current.contentInsets.top
         self.restingTopInset = restingTopInset
-        self.scrollDistance = min(current.contentOffset.y + restingTopInset, artworkHeight)
+        self.scrollDistance = current.contentOffset.y + restingTopInset
+        self.contentHeight = current.contentSize.height
       }
     }
   }
@@ -161,7 +162,7 @@ struct ArtworkScrollView<Content: View>: View {
     AsyncImage(url: self.backgroundURL, transaction: .init(animation: .default)) { backgroundPhase in
       GeometryReader { geometry in
         let safeAreaHeight = insets.top + insets.bottom
-        let height = geometry.size.height + safeAreaHeight
+        let height = max(self.contentHeight, viewportHeight) + safeAreaHeight
         let blurHeight = max(1, min(height, viewportHeight + safeAreaHeight))
         let visiblePosterHeight = geometry.size.width / self.artworkAspectRatio - self.scrollDistance
         let sharesImage = self.posterURL == self.backgroundURL
@@ -173,6 +174,7 @@ struct ArtworkScrollView<Content: View>: View {
               frameSize: CGSize(width: geometry.size.width, height: blurHeight),
               height: height
             )
+            .offset(y: -self.scrollDistance)
             .transition(.opacity)
           }
 
@@ -187,7 +189,6 @@ struct ArtworkScrollView<Content: View>: View {
                   height: visiblePosterHeight,
                   transitionHeight: transitionHeight,
                 )
-                .offset(y: self.scrollDistance)
                 .transition(.opacity)
               }
             }
