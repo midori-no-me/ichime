@@ -36,6 +36,7 @@ extension PlaybackPlayer {
   fileprivate var title: LocalizedStringKey {
     switch self {
     case .infuse: "Infuse"
+    case .vlc: "VLC"
     case .system: "Системный плеер"
     #if os(iOS)
       case .browser: "Браузер"
