@@ -212,6 +212,8 @@ extension Components {
             public var _type: Swift.String?
             /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/typeKind`.
             public var typeKind: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/typeLang`.
+            public var typeLang: Swift.String?
             /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/authorsSummary`.
             public var authorsSummary: Swift.String?
             /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/height`.
@@ -226,6 +228,7 @@ extension Components {
             ///   - id:
             ///   - _type:
             ///   - typeKind:
+            ///   - typeLang:
             ///   - authorsSummary:
             ///   - height:
             ///   - qualityType:
@@ -234,6 +237,7 @@ extension Components {
                 id: Swift.Int? = nil,
                 _type: Swift.String? = nil,
                 typeKind: Swift.String? = nil,
+                typeLang: Swift.String? = nil,
                 authorsSummary: Swift.String? = nil,
                 height: Swift.Int? = nil,
                 qualityType: Swift.String? = nil,
@@ -242,6 +246,7 @@ extension Components {
                 self.id = id
                 self._type = _type
                 self.typeKind = typeKind
+                self.typeLang = typeLang
                 self.authorsSummary = authorsSummary
                 self.height = height
                 self.qualityType = qualityType
@@ -251,6 +256,7 @@ extension Components {
                 case id
                 case _type = "type"
                 case typeKind
+                case typeLang
                 case authorsSummary
                 case height
                 case qualityType

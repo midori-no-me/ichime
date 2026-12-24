@@ -68,12 +68,17 @@ public struct EpisodeTranslation: Identifiable, Sendable {
 
   public let id: Int
   public let kind: Kind
-  public let isSubtitleTranslation: Bool
+  public let typeKind: String?
+  public let typeLang: String?
   public let author: String
   public let height: Int
   public let isBluRay: Bool
 
   let priority: Int
+
+  // MARK: Computed Properties
+
+  public var isSubtitleTranslation: Bool { self.typeKind == "sub" }
 
   // MARK: Lifecycle
 
@@ -84,7 +89,8 @@ public struct EpisodeTranslation: Identifiable, Sendable {
 
     self.id = id
     self.kind = Kind(apiType: type)
-    self.isSubtitleTranslation = translation.typeKind == "sub"
+    self.typeKind = translation.typeKind
+    self.typeLang = translation.typeLang
     let author = (translation.authorsSummary ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     self.author = author.isEmpty ? String(localized: "Неизвестный") : author
     self.height = height

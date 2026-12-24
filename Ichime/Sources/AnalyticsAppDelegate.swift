@@ -1,5 +1,6 @@
 import AppMetricaCore
 import IchimeCore
+import IchimeSettings
 import UIKit
 
 final class AnalyticsAppDelegate: NSObject, UIApplicationDelegate {
@@ -23,6 +24,26 @@ final class AnalyticsAppDelegate: NSObject, UIApplicationDelegate {
       parameters: [
         "screen": screen.rawValue,
         "website": website.rawValue,
+      ],
+      onFailure: nil,
+    )
+  }
+
+  static func reportTranslationPlay(
+    _ player: PlaybackPlayer,
+    website: Website,
+    translationLanguage: String?,
+    translationKind: String?,
+    videoHeight: Int,
+  ) {
+    AppMetrica.reportEvent(
+      name: "translation_play",
+      parameters: [
+        "player": player.rawValue,
+        "website": website.rawValue,
+        "translation_language": translationLanguage ?? "unknown",
+        "translation_kind": translationKind ?? "unknown",
+        "video_height": videoHeight,
       ],
       onFailure: nil,
     )

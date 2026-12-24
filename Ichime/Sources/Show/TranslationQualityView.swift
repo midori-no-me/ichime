@@ -100,6 +100,7 @@ extension TranslationQualityView {
                 showTitle: self.showTitle,
                 episodeLabel: self.episodeLabel,
                 baseURL: self.baseURL,
+                website: self.website,
                 playerOpening: self.$playerOpening,
               )
             }
@@ -258,6 +259,7 @@ private struct QualityRow: View {
   let showTitle: ShowTitle
   let episodeLabel: String
   let baseURL: URL
+  let website: Website
 
   @Binding var playerOpening: PlayerOpening?
 
@@ -316,9 +318,17 @@ private struct QualityRow: View {
   // MARK: Functions
 
   private func openPlayback() {
+    let player = self.playbackPlayerRepository.get()
+    AnalyticsAppDelegate.reportTranslationPlay(
+      player,
+      website: self.website,
+      translationLanguage: self.translation.typeLang,
+      translationKind: self.translation.typeKind,
+      videoHeight: self.quality.height,
+    )
     guard self.playerOpening == nil else { return }
 
-    switch self.playbackPlayerRepository.get() {
+    switch player {
     case .infuse:
       self.beginOpening { await self.openInInfuse() }
     case .vlc:

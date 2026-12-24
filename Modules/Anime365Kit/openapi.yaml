@@ -319,6 +319,7 @@ components:
         id: { type: integer }
         type: { type: string }
         typeKind: { type: string }
+        typeLang: { type: string }
         authorsSummary: { type: string }
         height: { type: integer }
         qualityType: { type: string }
