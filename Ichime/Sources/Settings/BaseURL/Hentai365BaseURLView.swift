@@ -1,9 +1,11 @@
+import IchimeAnalytics
 import IchimeSettings
 import SwiftUI
 
 struct Hentai365BaseURLView: View {
   // MARK: SwiftUI Properties
 
+  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.dismiss) private var dismiss
   @State private var baseURLText: String
 
@@ -67,7 +69,7 @@ struct Hentai365BaseURLView: View {
       }
     }
     .onAppear {
-      AnalyticsAppDelegate.report(.screenView(.settingsWebsiteDomain(website: .hentai365)))
+      self.reportAnalyticsEvent(.screenView(.settingsWebsiteDomain(website: .hentai365)))
     }
     .navigationTitle("Адрес Hentai 365")
     #if os(iOS)

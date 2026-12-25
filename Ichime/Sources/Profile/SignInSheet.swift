@@ -1,3 +1,4 @@
+import IchimeAnalytics
 import IchimeAuthSession
 import IchimeCore
 import IchimeSettings
@@ -6,6 +7,7 @@ import SwiftUI
 struct SignInSheet: View {
   // MARK: SwiftUI Properties
 
+  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.dismiss) private var dismiss
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   @State private var email = ""
@@ -55,7 +57,7 @@ struct SignInSheet: View {
       }
     }
     .onAppear {
-      AnalyticsAppDelegate.report(.screenView(.signIn))
+      self.reportAnalyticsEvent(.screenView(.signIn))
     }
     .navigationTitle("Вход")
     #if os(iOS)

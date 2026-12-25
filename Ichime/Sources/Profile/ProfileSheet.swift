@@ -1,3 +1,4 @@
+import IchimeAnalytics
 import IchimeAuthSession
 import IchimeCore
 import SwiftUI
@@ -5,6 +6,7 @@ import SwiftUI
 struct ProfileSheet: View {
   // MARK: SwiftUI Properties
 
+  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.dismiss) private var dismiss
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
 
@@ -54,7 +56,7 @@ struct ProfileSheet: View {
       }
     }
     .onAppear {
-      AnalyticsAppDelegate.report(.screenView(.profile))
+      self.reportAnalyticsEvent(.screenView(.profile))
     }
     .navigationTitle(self.navigationTitle)
     #if os(iOS)

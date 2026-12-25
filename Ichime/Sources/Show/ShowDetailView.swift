@@ -1,4 +1,5 @@
 import Anime365Kit
+import IchimeAnalytics
 import IchimeCore
 import IchimeSettings
 import IchimeShow
@@ -38,6 +39,7 @@ struct ShowDetailView: View {
 
   // MARK: SwiftUI Properties
 
+  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   @Environment(\.preferredTitleLanguageOrder) private var preferredTitleLanguageOrder
   @State private var state: LoadState = .loading
@@ -147,7 +149,7 @@ struct ShowDetailView: View {
       }
     }
     .onAppear {
-      AnalyticsAppDelegate.report(.screenView(.show(website: self.website)))
+      self.reportAnalyticsEvent(.screenView(.show(website: self.website)))
     }
   }
 

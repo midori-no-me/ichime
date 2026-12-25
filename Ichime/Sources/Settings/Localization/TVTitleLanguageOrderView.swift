@@ -1,10 +1,15 @@
 #if os(tvOS)
+  import IchimeAnalytics
   import IchimeCore
   import IchimeSettings
   import OrderedCollections
   import SwiftUI
 
   struct TVTitleLanguageOrderView: View {
+    // MARK: SwiftUI Properties
+
+    @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
+
     // MARK: Properties
 
     let repository: PreferredTitleLanguageRepository
@@ -23,7 +28,7 @@
         }
       }
       .onAppear {
-        AnalyticsAppDelegate.report(.screenView(.settingsTitleLanguageOrder(website: self.website)))
+        self.reportAnalyticsEvent(.screenView(.settingsTitleLanguageOrder(website: self.website)))
       }
       .listStyle(.grouped)
       .navigationTitle("Названия тайтлов")

@@ -1,5 +1,6 @@
 import Anime365Kit
 import Foundation
+import IchimeAnalytics
 import IchimeAuthSession
 import IchimeCore
 import IchimeSettings
@@ -15,6 +16,7 @@ import VideoPlaybackKit
 struct TranslationQualityView: View {
   // MARK: SwiftUI Properties
 
+  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(AuthSession.self) private var authSession
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
 
@@ -40,7 +42,7 @@ struct TranslationQualityView: View {
     .id(self.authSession.sessionID)
     .id(baseURL)
     .onAppear {
-      AnalyticsAppDelegate.report(.screenView(.translationQuality(website: self.website)))
+      self.reportAnalyticsEvent(.screenView(.translationQuality(website: self.website)))
     }
     .navigationTitle(Text(verbatim: self.translation.author))
     #if os(tvOS)
@@ -266,6 +268,7 @@ private struct QualityRow: View {
 
   // MARK: SwiftUI Properties
 
+  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(AuthSession.self) private var authSession
   @Environment(PlaybackPlayerRepository.self) private var playbackPlayerRepository
   @Environment(MarkAsWatchedPreferenceRepository.self) private var markAsWatchedPreferenceRepository
@@ -349,7 +352,7 @@ private struct QualityRow: View {
   private func openPlayback() {
     guard self.playerOpening == nil else { return }
     let player = self.playbackPlayerRepository.get()
-    AnalyticsAppDelegate.report(
+    self.reportAnalyticsEvent(
       .translationPlay(
         player: player,
         website: self.website,

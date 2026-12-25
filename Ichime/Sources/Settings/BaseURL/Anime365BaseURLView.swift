@@ -1,9 +1,11 @@
+import IchimeAnalytics
 import IchimeSettings
 import SwiftUI
 
 struct Anime365BaseURLView: View {
   // MARK: SwiftUI Properties
 
+  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.dismiss) private var dismiss
   @State private var baseURLText: String
 
@@ -71,7 +73,7 @@ struct Anime365BaseURLView: View {
       }
     }
     .onAppear {
-      AnalyticsAppDelegate.report(.screenView(.settingsWebsiteDomain(website: .anime365)))
+      self.reportAnalyticsEvent(.screenView(.settingsWebsiteDomain(website: .anime365)))
     }
     .navigationTitle("Адрес Anime 365")
     #if os(iOS)

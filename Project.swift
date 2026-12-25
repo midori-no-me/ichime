@@ -47,10 +47,9 @@ let project: Project = .init(
       buildableFolders: ["Ichime/Sources", "Ichime/Resources"],
       dependencies: [
         .external(name: "Anime365Kit"),
-        .external(name: "AppMetricaCore"),
-        .external(name: "AppMetricaCrashes"),
         .external(name: "Collections"),
         .external(name: "InfuseKit"),
+        .external(name: "IchimeAnalytics"),
         .external(name: "IchimeAuthSession"),
         .external(name: "IchimeCore"),
         .external(name: "IchimeLibrary"),

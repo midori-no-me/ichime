@@ -1,3 +1,4 @@
+import IchimeAnalytics
 import IchimeCore
 import IchimeShowCatalog
 import IchimeShowDetails
@@ -26,7 +27,7 @@ struct SeasonalSection: View {
     }
   }
 
-  private var gridScreen: AnalyticsAppDelegate.Screen {
+  private var gridScreen: Screen {
     switch self.period {
     case .season: .seasonShows(website: self.website)
     case .year: .showsByYear(website: self.website)

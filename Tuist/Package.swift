@@ -11,6 +11,7 @@ let package = Package(
   name: "Inazuma",
   dependencies: [
     .package(path: "../Modules/InfuseKit"),
+    .package(path: "../Modules/IchimeAnalytics"),
     .package(path: "../Modules/IchimeAuthSession"),
     .package(path: "../Modules/IchimeCore"),
     .package(path: "../Modules/IchimeLibrary"),
@@ -24,7 +25,6 @@ let package = Package(
     .package(path: "../Modules/VidHubKit"),
     .package(path: "../Modules/VideoPlaybackKit"),
     .package(path: "../Modules/VLCKit"),
-    .package(url: "https://github.com/appmetrica/appmetrica-sdk-ios.git", exact: "7.1.0"),
     .package(url: "https://github.com/apple/swift-collections.git", exact: "1.7.8"),
   ],
 )

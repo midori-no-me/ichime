@@ -1,3 +1,4 @@
+import IchimeAnalytics
 import IchimeAuthSession
 import IchimeCore
 import IchimeLibrary
@@ -12,6 +13,8 @@ struct Anime365HomeView: View {
   // MARK: SwiftUI Properties
 
   @Binding var selectedWebsite: Website
+
+  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
 
   #if os(iOS)
     @Environment(\.websiteBaseURLs) private var websiteBaseURLs
@@ -126,7 +129,7 @@ struct Anime365HomeView: View {
         .navigationSubtitle(.init(verbatim: self.websiteBaseURLs.anime365.host() ?? ""))
       #endif
       .onAppear {
-        AnalyticsAppDelegate.report(.screenView(.home(website: .anime365)))
+        self.reportAnalyticsEvent(.screenView(.home(website: .anime365)))
       }
     }
   }

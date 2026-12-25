@@ -1,3 +1,4 @@
+import IchimeAnalytics
 import IchimeCore
 import IchimeSettings
 import IchimeUtils
@@ -6,6 +7,7 @@ import SwiftUI
 struct SettingsView: View {
   // MARK: SwiftUI Properties
 
+  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.dismiss) private var dismiss
 
   // MARK: Properties
@@ -79,7 +81,7 @@ struct SettingsView: View {
       }
     }
     .onAppear {
-      AnalyticsAppDelegate.report(.screenView(.settings))
+      self.reportAnalyticsEvent(.screenView(.settings))
     }
     .navigationTitle("Настройки")
     #if os(iOS)

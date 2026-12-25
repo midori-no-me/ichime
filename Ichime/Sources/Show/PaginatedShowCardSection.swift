@@ -1,3 +1,4 @@
+import IchimeAnalytics
 import OrderedCollections
 import SwiftUI
 
@@ -8,7 +9,7 @@ struct PaginatedShowCardSection<Item: Hashable & Sendable, Cursor, Card: View>: 
     case paginated(
       initialCursor: Cursor,
       loadPage: ShowCardPages<Item, Cursor>.LoadPage,
-      gridScreen: AnalyticsAppDelegate.Screen,
+      gridScreen: Screen,
     )
     case singlePage(result: Result<[Item], any Error>?, placeholderCount: Int, retry: () -> Void)
   }
@@ -51,7 +52,7 @@ struct PaginatedShowCardSection<Item: Hashable & Sendable, Cursor, Card: View>: 
   init(
     title: LocalizedStringKey,
     emptyDescription: LocalizedStringKey,
-    gridScreen: AnalyticsAppDelegate.Screen,
+    gridScreen: Screen,
     initialCursor: Cursor,
     loadPage: @escaping ShowCardPages<Item, Cursor>.LoadPage,
     @ViewBuilder renderCard: @escaping (Item) -> Card,

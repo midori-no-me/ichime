@@ -6,6 +6,10 @@ These guidelines cover platform support and project conventions for contributors
 
 Main idea is to make app feel as native as possible. Ichime is heavily inspired by native Apple apps such as Music, TV, Podcasts, and system apps too like System Settings. It uses native components as much as possible. Some UI elements are designed to resemble Apple's apps. 
 
+## Analytics
+
+IchimeAnalytics owns the AppMetrica integration. Register its application delegate in the SwiftUI app and install `.analytics(profile:)` at the window root. Views report screen and playback events through `@Environment(\.reportAnalyticsEvent)`.
+
 ## Video playback
 
 VideoPlaybackKit has no dependencies on app features. Install `.videoPlayback()` at the SwiftUI window root and open media through `@Environment(\.openVideo)`. The app supplies video metadata, optional WebVTT subtitles, and progress callbacks. The host target configures background audio for Picture in Picture and permits local HTTP playback through App Transport Security in its Info.plist.

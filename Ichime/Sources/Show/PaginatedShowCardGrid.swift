@@ -1,15 +1,17 @@
+import IchimeAnalytics
 import SwiftUI
 
 struct PaginatedShowCardGrid<Item: Hashable & Sendable, Cursor, Card: View>: View {
   // MARK: SwiftUI Properties
 
+  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
   @State private var pages = ShowCardPages<Item, Cursor>()
 
   // MARK: Properties
 
   let title: LocalizedStringKey
   let emptyDescription: LocalizedStringKey
-  let screen: AnalyticsAppDelegate.Screen
+  let screen: Screen
   let initialCursor: Cursor
   let loadPage: ShowCardPages<Item, Cursor>.LoadPage
   @ViewBuilder let renderCard: (Item) -> Card
@@ -35,7 +37,7 @@ struct PaginatedShowCardGrid<Item: Hashable & Sendable, Cursor, Card: View>: Vie
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .onAppear {
-      AnalyticsAppDelegate.report(.screenView(self.screen))
+      self.reportAnalyticsEvent(.screenView(self.screen))
     }
     .overlay {
       self.status

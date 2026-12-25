@@ -1,4 +1,5 @@
 import Foundation
+import IchimeAnalytics
 import IchimeAuthSession
 import IchimeCore
 import IchimeLibrary
@@ -69,6 +70,7 @@ struct IchimeApp: App {
           showService: self.showService,
         ),
       )
+      .analytics(profile: self.analyticsProfile)
       .videoPlayback(urlSession: Self.mediaSession)
       .environment(self.playbackPlayerRepository)
       .asyncImageURLSession(Self.mediaSession)
@@ -78,13 +80,10 @@ struct IchimeApp: App {
           self.hentai365PendingWatchedConfirmationRepository.entry = nil
         }
       }
-      .onChange(of: self.analyticsProfile, initial: true) { _, profile in
-        self.analyticsAppDelegate.updateAnalyticsProfile(profile)
-      }
     }
   }
 
-  private var analyticsProfile: AnalyticsAppDelegate.Profile? {
+  private var analyticsProfile: AnalyticsProfile? {
     self.authSession.currentUser.map { .init(userID: $0.id, hasPremium: $0.isPremium) }
   }
 }

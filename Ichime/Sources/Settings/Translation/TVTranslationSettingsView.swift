@@ -1,10 +1,15 @@
 #if os(tvOS)
+  import IchimeAnalytics
   import IchimeCore
   import IchimeSettings
   import OrderedCollections
   import SwiftUI
 
   struct TVTranslationSettingsView: View {
+    // MARK: SwiftUI Properties
+
+    @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
+
     // MARK: Properties
 
     let repository: EpisodeTranslationPreferencesRepository
@@ -44,7 +49,7 @@
         }
       }
       .onAppear {
-        AnalyticsAppDelegate.report(.screenView(.settingsEpisodeTranslations(website: self.website)))
+        self.reportAnalyticsEvent(.screenView(.settingsEpisodeTranslations(website: self.website)))
       }
       .listStyle(.grouped)
       .navigationTitle("Переводы эпизодов")

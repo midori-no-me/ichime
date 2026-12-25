@@ -1,3 +1,4 @@
+import IchimeAnalytics
 import IchimeCore
 import IchimeSettings
 import IchimeShow
@@ -9,6 +10,7 @@ import SwiftUI
 struct EpisodeListView: View {
   // MARK: SwiftUI Properties
 
+  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
   #if os(tvOS)
     @Environment(\.dismiss) private var dismiss
   #else
@@ -53,7 +55,7 @@ struct EpisodeListView: View {
       }
     }
     .onAppear {
-      AnalyticsAppDelegate.report(.screenView(.episodeList(website: self.website)))
+      self.reportAnalyticsEvent(.screenView(.episodeList(website: self.website)))
     }
     #if os(tvOS)
       .listStyle(.grouped)

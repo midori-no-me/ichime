@@ -1,9 +1,11 @@
+import IchimeAnalytics
 import IchimeSettings
 import SwiftUI
 
 struct ShikimoriBaseURLView: View {
   // MARK: SwiftUI Properties
 
+  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.dismiss) private var dismiss
   @State private var baseURLText: String
 
@@ -56,7 +58,7 @@ struct ShikimoriBaseURLView: View {
       .disabled(self.baseURLText == defaultAddress)
     }
     .onAppear {
-      AnalyticsAppDelegate.report(.screenView(.settingsShikimoriDomain))
+      self.reportAnalyticsEvent(.screenView(.settingsShikimoriDomain))
     }
     .navigationTitle("Адрес Шикимори")
     #if os(iOS)

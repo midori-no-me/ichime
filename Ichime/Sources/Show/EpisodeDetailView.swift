@@ -1,3 +1,4 @@
+import IchimeAnalytics
 import IchimeCore
 import IchimeSettings
 import IchimeShow
@@ -47,6 +48,7 @@ struct EpisodeDetailView: View {
 
   // MARK: SwiftUI Properties
 
+  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.dismiss) private var dismiss
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   @Environment(\.activeEpisodeTranslationTypes) private var activeEpisodeTranslationTypes
@@ -118,7 +120,7 @@ struct EpisodeDetailView: View {
       }
     }
     .onAppear {
-      AnalyticsAppDelegate.report(.screenView(.episodeTranslations(website: self.website)))
+      self.reportAnalyticsEvent(.screenView(.episodeTranslations(website: self.website)))
     }
     .refreshable {
       await self.loadTranslations(activeTypes: activeTypes)

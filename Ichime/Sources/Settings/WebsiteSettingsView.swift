@@ -1,7 +1,12 @@
+import IchimeAnalytics
 import IchimeCore
 import SwiftUI
 
 struct WebsiteSettingsView<AddressLink: View>: View {
+  // MARK: SwiftUI Properties
+
+  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
+
   // MARK: Properties
 
   let website: Website
@@ -45,7 +50,7 @@ struct WebsiteSettingsView<AddressLink: View>: View {
       }
     }
     .onAppear {
-      AnalyticsAppDelegate.report(.screenView(.settingsWebsite(website: self.website)))
+      self.reportAnalyticsEvent(.screenView(.settingsWebsite(website: self.website)))
     }
     .navigationTitle(Text(verbatim: self.website.title))
     #if os(iOS)
