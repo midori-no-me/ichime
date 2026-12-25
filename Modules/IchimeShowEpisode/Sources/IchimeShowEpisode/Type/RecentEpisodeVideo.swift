@@ -14,6 +14,7 @@ public struct RecentEpisodeVideo: Identifiable, Hashable, Sendable {
 
   public var id: Int { self.translation.id }
   public var episodeID: Int { self.translation.episodeID }
+  public var showID: Int? { self.translation.seriesID }
 
   // MARK: Lifecycle
 

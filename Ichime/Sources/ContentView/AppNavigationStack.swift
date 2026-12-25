@@ -78,5 +78,10 @@ struct AppNavigationStack<Content: View>: View {
           }
         }
     }
+    .environment(\.appNavigationPath, self.$path)
   }
+}
+
+extension EnvironmentValues {
+  @Entry var appNavigationPath: Binding<[AppRoute]> = .constant([])
 }

@@ -72,6 +72,7 @@ public struct CurrentlyWatchingService {
     let episodes = items.map { item in
       Episode(
         id: item.episode.id,
+        showID: item.series.id,
         showTitle: ShowTitle(ComposedSeriesTitle(item.series.title)),
         posterURL: item.series.posterUrl,
         label: item.episode.episodeFull,

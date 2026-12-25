@@ -76,5 +76,10 @@ struct RecentVideoCard: View {
     #else
       .buttonStyle(.plain)
     #endif
+    .contextMenu {
+      if let showID = self.video.showID {
+        ShowDetailsMenuButton(showID: showID, title: self.video.showTitle)
+      }
+    }
   }
 }

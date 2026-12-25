@@ -85,5 +85,8 @@ struct ShowPreviewCard: View {
     #else
       .buttonStyle(.plain)
     #endif
+    .contextMenu {
+      ShowDetailsMenuButton(showID: self.id, title: self.title)
+    }
   }
 }
