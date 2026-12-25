@@ -88,6 +88,7 @@ import UIKit
     metadata: OpenVideoAction.Metadata,
     subtitles: OpenVideoAction.Subtitles?,
     progressMilestone: OpenVideoAction.ProgressMilestone?,
+    showsSkipIntroButton: Bool,
     completion: @escaping @MainActor (Bool) -> Void,
   ) {
     guard !self.isPresenting, self.presenter != nil,
@@ -100,7 +101,13 @@ import UIKit
     self.preparationTask = nil
 
     if url.pathExtension.lowercased() == "m3u8" {
-      self.startHLS(url, metadata: metadata, progressMilestone: progressMilestone, completion: completion)
+      self.startHLS(
+        url,
+        metadata: metadata,
+        progressMilestone: progressMilestone,
+        showsSkipIntroButton: showsSkipIntroButton,
+        completion: completion,
+      )
       return
     }
 
@@ -132,6 +139,7 @@ import UIKit
           metadata: metadata,
           stream: local,
           progressMilestone: progressMilestone,
+          showsSkipIntroButton: showsSkipIntroButton,
           completion: completion,
         )
       }
@@ -197,6 +205,7 @@ import UIKit
     metadata: OpenVideoAction.Metadata,
     stream: LocalHLSStream? = nil,
     progressMilestone: OpenVideoAction.ProgressMilestone?,
+    showsSkipIntroButton: Bool,
     completion: @escaping @MainActor (Bool) -> Void,
   ) {
     guard !self.isPresenting, let presenter = self.presenter else {
@@ -215,6 +224,7 @@ import UIKit
     #if os(tvOS)
       controller.transportBarIncludesTitleView =
         metadata.title?.isEmpty == false || metadata.subtitle?.isEmpty == false || metadata.releaseYear != nil
+      controller.transportBarCustomMenuItems = showsSkipIntroButton ? [self.makeSkipIntroAction()] : []
     #endif
     self.player.replaceCurrentItem(with: item)
     self.progressMilestone = progressMilestone
@@ -355,6 +365,24 @@ import UIKit
       guard !Task.isCancelled, self.player.currentItem === item else { return }
       self.handoffPosition = nil
       if position.rate > 0 { self.player.rate = position.rate }
+    }
+  #endif
+
+  #if os(tvOS)
+    private func makeSkipIntroAction() -> UIAction {
+      UIAction(
+        title: String(localized: "+90 s", bundle: .module),
+        image: UIImage(systemName: "goforward.90"),
+      ) { [weak self] _ in
+        guard let player = self?.player, let item = player.currentItem, item.status == .readyToPlay else { return }
+        let currentTime = player.currentTime()
+        guard currentTime.isNumeric else { return }
+
+        let target = currentTime + CMTime(value: 85, timescale: 1)
+        let duration = item.duration
+        let destination = duration.isNumeric ? min(target, duration) : target
+        player.seek(to: destination, toleranceBefore: .zero, toleranceAfter: .zero)
+      }
     }
   #endif
 

@@ -22,6 +22,8 @@ IchimeAnalytics owns the AppMetrica integration. Register its application delega
 
 VideoPlaybackKit has no dependencies on app features. Install `.videoPlayback()` at the SwiftUI window root and open media through `@Environment(.openVideo)`. The app supplies video metadata, optional WebVTT subtitles, and progress callbacks. The host target configures background audio for Picture in Picture and permits local HTTP playback through App Transport Security in its Info.plist.
 
+Pass `showsSkipIntroButton: true` to `openVideo` to show the skip button for that playback session on Apple TV. The option defaults to `false`.
+
 ## Backward compatibility
 
 Ichime supports only the latest major versions of iOS, iPadOS, and tvOS.

@@ -56,11 +56,13 @@ public struct OpenVideoAction {
 
   // MARK: Properties
 
-  let open: @MainActor (URL, Metadata, Subtitles?, ProgressMilestone?, @escaping @MainActor (Bool) -> Void) -> Void
+  let open:
+    @MainActor (URL, Metadata, Subtitles?, ProgressMilestone?, Bool, @escaping @MainActor (Bool) -> Void) -> Void
 
   // MARK: Functions
 
   /// Calls `completion` with whether the player was presented.
+  /// On tvOS, pass `showsSkipIntroButton: true` to add the skip button to the playback controls.
   @MainActor
   public func callAsFunction(
     _ url: URL,
@@ -68,6 +70,7 @@ public struct OpenVideoAction {
     subtitlesVTTURL: URL? = nil,
     subtitlesLanguage: String? = nil,
     progressMilestone: ProgressMilestone? = nil,
+    showsSkipIntroButton: Bool = false,
     completion: @escaping @MainActor (Bool) -> Void = { _ in },
   ) {
     self.open(
@@ -75,13 +78,14 @@ public struct OpenVideoAction {
       metadata,
       subtitlesVTTURL.map { Subtitles(url: $0, language: subtitlesLanguage) },
       progressMilestone,
+      showsSkipIntroButton,
       completion,
     )
   }
 }
 
 extension EnvironmentValues {
-  @Entry public internal(set) var openVideo = OpenVideoAction { _, _, _, _, completion in completion(false) }
+  @Entry public internal(set) var openVideo = OpenVideoAction { _, _, _, _, _, completion in completion(false) }
 }
 
 extension KeyPath where Root == EnvironmentValues, Value == OpenVideoAction {

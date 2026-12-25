@@ -475,6 +475,7 @@ private struct QualityRow: View {
           return
         }
       },
+      showsSkipIntroButton: true,
       completion: { presented in
         self.playerOpening = nil
         if !presented {
