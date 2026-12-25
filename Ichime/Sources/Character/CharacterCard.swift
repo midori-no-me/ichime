@@ -67,7 +67,6 @@ struct CharacterCard: View {
         }
       }
       #if os(tvOS)
-        .clipped()
         .hoverEffect(.highlight)
       #else
         .overlay {

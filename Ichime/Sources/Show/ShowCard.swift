@@ -135,7 +135,6 @@ struct ShowCard<Label: View>: View {
         }
       }
       #if os(tvOS)
-        .clipped()
         .hoverEffect(.highlight)
       #else
         .overlay {
