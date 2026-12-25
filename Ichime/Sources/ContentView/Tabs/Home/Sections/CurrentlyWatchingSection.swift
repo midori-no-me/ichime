@@ -11,13 +11,19 @@ struct CurrentlyWatchingSection: View {
 
   @State private var presentedEpisode: IchimeLibrary.Episode?
 
+  // MARK: Properties
+
+  var showsGrid = false
+
   // MARK: Content Properties
 
   var body: some View {
     PaginatedShowCardSection(
       title: "Серии к просмотру",
       emptyDescription: "Похоже, вы всё посмотрели.",
+      route: .currentlyWatching,
       gridScreen: .currentlyWatchingShows(website: .anime365),
+      showsGrid: self.showsGrid,
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.currentlyWatchingService.loadPage(offset: offset)

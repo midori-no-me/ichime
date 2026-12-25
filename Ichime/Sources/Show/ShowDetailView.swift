@@ -274,12 +274,7 @@ struct ShowDetailView: View {
         self.primaryAndSecondaryTitlesView(showTitle: show.title)
 
         HStack(spacing: 24) {
-          NavigationLink {
-            EpisodeListView(
-              episodes: show.episodes,
-              title: show.title,
-            )
-          } label: {
+          NavigationLink(value: AppRoute.episodes(show.episodes, title: show.title)) {
             Label("Смотреть", systemImage: show.episodes.isEmpty ? "play.slash.fill" : "play.fill")
           }
           .buttonStyle(.glass)

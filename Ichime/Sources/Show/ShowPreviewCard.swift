@@ -72,12 +72,7 @@ struct ShowPreviewCard: View {
   // MARK: Content Properties
 
   var body: some View {
-    NavigationLink {
-      ShowDetailView(
-        showID: self.id,
-        title: self.title,
-      )
-    } label: {
+    NavigationLink(value: AppRoute.show(id: self.id, title: self.title)) {
       ShowCard(
         imageURL: self.posterURL,
         topChips: self.myAnimeListScore.map { [ShowScoreFormatter.string(for: $0)] } ?? [],

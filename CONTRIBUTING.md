@@ -10,6 +10,10 @@ Main idea is to make app feel as native as possible. Ichime is heavily inspired 
 
 Install shared services at the window root. Use shorthand environment keys for shared actions and observable dependencies, such as `@Environment(.reportAnalyticsEvent)`, `@Environment(.authSession)`, and `@Environment(.playbackPlayerRepository)`. Read immutable feature services by type, for example `@Environment(ShowDetailsService.self)`. Read the current site with `@Environment(.activeWebsite)` and set it on the destination when opening another site’s settings. Provide the environment dependencies when hosting a view in UIKit or rendering it in a standalone preview.
 
+## Tab navigation
+
+Each tab owns a separate `[AppRoute]` path. Register shared push destinations in `AppNavigationStack` and use `NavigationLink(value:)` to open them in the current tab. A show route can be created from its ID alone.
+
 ## Analytics
 
 IchimeAnalytics owns the AppMetrica integration. Register its application delegate in the SwiftUI app and install `.analytics(profile:)` at the window root. Views report screen and playback events through `@Environment(.reportAnalyticsEvent)`.

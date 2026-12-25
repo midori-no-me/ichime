@@ -11,6 +11,7 @@ struct UpcomingSeasonSection: View {
 
   // MARK: Properties
 
+  var showsGrid = false
   let season: AiringSeason
 
   // MARK: Content Properties
@@ -21,7 +22,9 @@ struct UpcomingSeasonSection: View {
     PaginatedShowCardSection(
       title: LocalizedStringKey(self.season.cardLabel),
       emptyDescription: "Ничего не нашлось.",
+      route: .upcomingSeason(self.season),
       gridScreen: .seasonShows(website: .anime365),
+      showsGrid: self.showsGrid,
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.catalogService.loadUpcomingSeason(

@@ -1,6 +1,5 @@
 import IchimeCore
 import IchimeShowCatalog
-import IchimeShowDetails
 import SwiftUI
 
 struct StudioShowsView: View {
@@ -12,7 +11,8 @@ struct StudioShowsView: View {
 
   // MARK: Properties
 
-  let studio: ShowDetails.Studio
+  let studioID: Int
+  let studioName: String
 
   // MARK: Content Properties
 
@@ -20,13 +20,13 @@ struct StudioShowsView: View {
     let baseURL = self.websiteBaseURLs[self.activeWebsite]
 
     PaginatedShowCardGrid(
-      title: "\(self.studio.name)",
+      title: "\(self.studioName)",
       emptyDescription: "Тайтлы студии не найдены.",
       screen: .studioShows(website: self.activeWebsite),
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.catalogService.loadStudioShows(
-          studioID: self.studio.id,
+          studioID: self.studioID,
           baseURL: baseURL,
           offset: offset,
         )

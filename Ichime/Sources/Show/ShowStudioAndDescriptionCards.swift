@@ -68,11 +68,7 @@ struct ShowStudioAndDescriptionCards: View {
         ScrollView(.horizontal) {
           HStack(spacing: self.spacing) {
             ForEach(self.show.studios) { studio in
-              NavigationLink {
-                StudioShowsView(
-                  studio: studio,
-                )
-              } label: {
+              NavigationLink(value: AppRoute.studio(id: studio.id, name: studio.name)) {
                 self.studioCard(studio)
                   .padding(self.cardPadding)
                   .contentShape(Rectangle())

@@ -10,6 +10,10 @@ struct RecentVideosSection: View {
   @Environment(\.activeEpisodeTranslationTypes) private var activeEpisodeTranslationTypes
   @Environment(EpisodeTranslationService.self) private var episodeTranslationService
 
+  // MARK: Properties
+
+  var showsGrid = false
+
   // MARK: Content Properties
 
   var body: some View {
@@ -19,7 +23,9 @@ struct RecentVideosSection: View {
     PaginatedShowCardSection(
       title: "Новые видео",
       emptyDescription: "Новых видео пока нет.",
+      route: .recentVideos,
       gridScreen: .recentVideos(website: .hentai365),
+      showsGrid: self.showsGrid,
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.episodeTranslationService.loadRecentVideos(

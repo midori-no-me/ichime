@@ -12,6 +12,7 @@ struct SeasonalSection: View {
 
   // MARK: Properties
 
+  var showsGrid = false
   let period: CatalogService.Period
 
   // MARK: Computed Properties
@@ -38,7 +39,9 @@ struct SeasonalSection: View {
     PaginatedShowCardSection(
       title: self.title,
       emptyDescription: "Ничего не нашлось.",
+      route: .seasonal(self.period),
       gridScreen: self.gridScreen,
+      showsGrid: self.showsGrid,
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.catalogService.loadSeasonal(baseURL: baseURL, period: self.period, offset: offset)

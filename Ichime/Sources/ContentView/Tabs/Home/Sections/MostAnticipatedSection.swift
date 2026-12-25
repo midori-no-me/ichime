@@ -10,6 +10,10 @@ struct MostAnticipatedSection: View {
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   @Environment(\.shikimoriBaseURL) private var shikimoriBaseURL
 
+  // MARK: Properties
+
+  var showsGrid = false
+
   // MARK: Content Properties
 
   var body: some View {
@@ -18,7 +22,9 @@ struct MostAnticipatedSection: View {
     PaginatedShowCardSection(
       title: "Самые ожидаемые",
       emptyDescription: "Ничего не нашлось.",
+      route: .mostAnticipated,
       gridScreen: .mostAnticipatedShows(website: self.activeWebsite),
+      showsGrid: self.showsGrid,
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.catalogService.loadMostAnticipated(

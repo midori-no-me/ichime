@@ -4,23 +4,23 @@ struct SectionHeader: View {
   // MARK: Nested Types
 
   #if !os(tvOS)
-    struct Link<Destination: View>: View {
+    struct Link<Value: Hashable>: View {
       // MARK: Properties
 
       let title: LocalizedStringKey
-      let destination: () -> Destination
+      let value: Value
 
       // MARK: Lifecycle
 
-      init(_ title: LocalizedStringKey, @ViewBuilder destination: @escaping () -> Destination) {
+      init(_ title: LocalizedStringKey, value: Value) {
         self.title = title
-        self.destination = destination
+        self.value = value
       }
 
       // MARK: Content Properties
 
       var body: some View {
-        NavigationLink(destination: self.destination) {
+        NavigationLink(value: self.value) {
           SectionHeader(self.title, showsChevron: true)
             .contentShape(Rectangle())
         }

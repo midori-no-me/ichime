@@ -24,42 +24,40 @@ struct Hentai365HomeView: View {
     let currentYear = AiringSeason.current().year
     let periods: [CatalogService.Period] = [.year(currentYear), .year(currentYear - 1)]
 
-    NavigationStack {
-      ScrollView(.vertical) {
-        VStack(spacing: LayoutSpacing.section) {
-          RecentVideosSection()
+    ScrollView(.vertical) {
+      VStack(spacing: LayoutSpacing.section) {
+        RecentVideosSection()
 
-          RandomShowsSection()
+        RandomShowsSection()
 
-          ForEach(periods, id: \.self) { period in
-            SeasonalSection(period: period)
-          }
-
-          TopScoredSection()
-
-          MostPopularSection()
-
-          MostAnticipatedSection()
+        ForEach(periods, id: \.self) { period in
+          SeasonalSection(period: period)
         }
-        .horizontalSafeAreaPadding()
-        #if !os(tvOS)
-          .safeAreaPadding(.bottom)
-        #endif
+
+        TopScoredSection()
+
+        MostPopularSection()
+
+        MostAnticipatedSection()
       }
-      #if os(tvOS)
-        .homeProfileButton(self.profileButton)
-      #else
-        .toolbar {
-          ToolbarItem {
-            self.profileButton
-          }
-        }
-        .navigationTitle(.init(verbatim: "Hentai 365"))
-        .navigationSubtitle(.init(verbatim: self.websiteBaseURLs.hentai365.host() ?? ""))
+      .horizontalSafeAreaPadding()
+      #if !os(tvOS)
+        .safeAreaPadding(.bottom)
       #endif
-      .onAppear {
-        self.reportAnalyticsEvent(.screenView(.home(website: .hentai365)))
+    }
+    #if os(tvOS)
+      .homeProfileButton(self.profileButton)
+    #else
+      .toolbar {
+        ToolbarItem {
+          self.profileButton
+        }
       }
+      .navigationTitle(.init(verbatim: "Hentai 365"))
+      .navigationSubtitle(.init(verbatim: self.websiteBaseURLs.hentai365.host() ?? ""))
+    #endif
+    .onAppear {
+      self.reportAnalyticsEvent(.screenView(.home(website: .hentai365)))
     }
   }
 }

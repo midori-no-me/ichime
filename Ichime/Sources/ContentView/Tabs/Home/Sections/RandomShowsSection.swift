@@ -8,6 +8,10 @@ struct RandomShowsSection: View {
   @Environment(\.shikimoriBaseURL) private var shikimoriBaseURL
   @Environment(CatalogService.self) private var catalogService
 
+  // MARK: Properties
+
+  var showsGrid = false
+
   // MARK: Content Properties
 
   var body: some View {
@@ -16,7 +20,9 @@ struct RandomShowsSection: View {
     PaginatedShowCardSection(
       title: "Случайные",
       emptyDescription: "Ничего не нашлось.",
+      route: .random,
       gridScreen: .randomShows(website: .hentai365),
+      showsGrid: self.showsGrid,
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.catalogService.loadRandom(baseURL: baseURL, offset: offset)

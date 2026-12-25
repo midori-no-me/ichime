@@ -14,19 +14,30 @@ struct Anime365ContentView: View {
 
   @AppStorage("lastSelectedTabAnime365") private var selectedTab: Tabs = .home
 
+  // periphery:ignore - Accessed through the projected binding.
+  @State private var homePath: [AppRoute] = []
+  // periphery:ignore - Accessed through the projected binding.
+  @State private var calendarPath: [AppRoute] = []
+  // periphery:ignore - Accessed through the projected binding.
+  @State private var myListsPath: [AppRoute] = []
+  // periphery:ignore - Accessed through the projected binding.
+  @State private var searchPath: [AppRoute] = []
+
   // MARK: Content Properties
 
   var body: some View {
     TabView(selection: self.$selectedTab) {
       Tab(value: .home) {
-        Anime365HomeView()
+        AppNavigationStack(path: self.$homePath) {
+          Anime365HomeView()
+        }
       } label: {
         Label("Anime 365", systemImage: "house")
           .tabLabelStyle()
       }
 
       Tab(value: .calendar) {
-        NavigationStack {
+        AppNavigationStack(path: self.$calendarPath) {
           Text("Календарь")
         }
       } label: {
@@ -35,7 +46,7 @@ struct Anime365ContentView: View {
       }
 
       Tab(value: .myLists) {
-        NavigationStack {
+        AppNavigationStack(path: self.$myListsPath) {
           Text("Мой список")
         }
       } label: {
@@ -44,7 +55,7 @@ struct Anime365ContentView: View {
       }
 
       Tab(value: .search, role: .search) {
-        NavigationStack {
+        AppNavigationStack(path: self.$searchPath) {
           Text("Поиск")
         }
       } label: {

@@ -10,6 +10,10 @@ struct OngoingsSection: View {
   @Environment(CatalogService.self) private var catalogService
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
 
+  // MARK: Properties
+
+  var showsGrid = false
+
   // MARK: Content Properties
 
   var body: some View {
@@ -19,7 +23,9 @@ struct OngoingsSection: View {
     PaginatedShowCardSection(
       title: "Онгоинги",
       emptyDescription: "Ничего не нашлось.",
+      route: .ongoings,
       gridScreen: .ongoingShows(website: self.activeWebsite),
+      showsGrid: self.showsGrid,
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.catalogService.loadOngoings(baseURL: baseURL, offset: offset)

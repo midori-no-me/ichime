@@ -9,7 +9,9 @@ struct PaginatedShowCardSection<Item: Hashable & Sendable, Cursor, Card: View>: 
     case paginated(
       initialCursor: Cursor,
       loadPage: ShowCardPages<Item, Cursor>.LoadPage,
+      route: AppRoute,
       gridScreen: Screen,
+      showsGrid: Bool,
     )
     case singlePage(result: Result<[Item], any Error>?, placeholderCount: Int, retry: () -> Void)
   }
@@ -40,7 +42,7 @@ struct PaginatedShowCardSection<Item: Hashable & Sendable, Cursor, Card: View>: 
 
   private var loadMoreAction: (() async -> Void)? {
     #if os(tvOS)
-      guard case .paginated(_, let loadPage, _) = self.source else { return nil }
+      guard case .paginated(_, let loadPage, _, _, _) = self.source else { return nil }
       return { await self.pages.loadMore(using: loadPage) }
     #else
       return nil
@@ -52,14 +54,22 @@ struct PaginatedShowCardSection<Item: Hashable & Sendable, Cursor, Card: View>: 
   init(
     title: LocalizedStringKey,
     emptyDescription: LocalizedStringKey,
+    route: AppRoute,
     gridScreen: Screen,
+    showsGrid: Bool,
     initialCursor: Cursor,
     loadPage: @escaping ShowCardPages<Item, Cursor>.LoadPage,
     @ViewBuilder renderCard: @escaping (Item) -> Card,
   ) {
     self.title = title
     self.emptyDescription = emptyDescription
-    self.source = .paginated(initialCursor: initialCursor, loadPage: loadPage, gridScreen: gridScreen)
+    self.source = .paginated(
+      initialCursor: initialCursor,
+      loadPage: loadPage,
+      route: route,
+      gridScreen: gridScreen,
+      showsGrid: showsGrid,
+    )
     self.renderCard = renderCard
   }
 
@@ -80,9 +90,25 @@ struct PaginatedShowCardSection<Item: Hashable & Sendable, Cursor, Card: View>: 
   // MARK: Content Properties
 
   var body: some View {
+    if case .paginated(let initialCursor, let loadPage, _, let gridScreen, true) = self.source {
+      PaginatedShowCardGrid(
+        title: self.title,
+        emptyDescription: self.emptyDescription,
+        screen: gridScreen,
+        initialCursor: initialCursor,
+        loadPage: loadPage,
+        renderCard: self.renderCard,
+      )
+    }
+    else {
+      self.section
+    }
+  }
+
+  private var section: some View {
     let state = self.state
 
-    VStack(alignment: .leading) {
+    return VStack(alignment: .leading) {
       Section(header: self.header) {
         ScrollView(.horizontal) {
           switch state {
@@ -130,17 +156,8 @@ struct PaginatedShowCardSection<Item: Hashable & Sendable, Cursor, Card: View>: 
     #if os(tvOS)
       SectionHeader(self.title)
     #else
-      if case .paginated(let initialCursor, let loadPage, let gridScreen) = self.source {
-        SectionHeader.Link(self.title) {
-          PaginatedShowCardGrid(
-            title: self.title,
-            emptyDescription: self.emptyDescription,
-            screen: gridScreen,
-            initialCursor: initialCursor,
-            loadPage: loadPage,
-            renderCard: self.renderCard,
-          )
-        }
+      if case .paginated(_, _, let route, _, _) = self.source {
+        SectionHeader.Link(self.title, value: route)
       }
       else {
         SectionHeader(self.title)
@@ -174,7 +191,7 @@ struct PaginatedShowCardSection<Item: Hashable & Sendable, Cursor, Card: View>: 
   }
 
   private func reload() async {
-    guard case .paginated(let initialCursor, let loadPage, _) = self.source else { return }
+    guard case .paginated(let initialCursor, let loadPage, _, _, _) = self.source else { return }
     await self.pages.reload(from: initialCursor, using: loadPage)
   }
 }

@@ -30,46 +30,44 @@ struct Anime365HomeView: View {
       .season(currentSeason.shifted(by: -1)),
     ]
 
-    NavigationStack {
-      ScrollView(.vertical) {
-        VStack(spacing: LayoutSpacing.section) {
-          if self.authSession.currentUser != nil {
-            CurrentlyWatchingSection()
-          }
-
-          OngoingsSection()
-
-          ForEach(periods, id: \.self) { period in
-            SeasonalSection(period: period)
-          }
-
-          TopScoredSection()
-
-          MostPopularSection()
-
-          UpcomingSeasonSection(season: nextSeason)
-
-          MostAnticipatedSection()
+    ScrollView(.vertical) {
+      VStack(spacing: LayoutSpacing.section) {
+        if self.authSession.currentUser != nil {
+          CurrentlyWatchingSection()
         }
-        .horizontalSafeAreaPadding()
-        #if !os(tvOS)
-          .safeAreaPadding(.bottom)
-        #endif
+
+        OngoingsSection()
+
+        ForEach(periods, id: \.self) { period in
+          SeasonalSection(period: period)
+        }
+
+        TopScoredSection()
+
+        MostPopularSection()
+
+        UpcomingSeasonSection(season: nextSeason)
+
+        MostAnticipatedSection()
       }
-      #if os(tvOS)
-        .homeProfileButton(self.profileButton)
-      #else
-        .toolbar {
-          ToolbarItem {
-            self.profileButton
-          }
-        }
-        .navigationTitle(.init(verbatim: "Anime 365"))
-        .navigationSubtitle(.init(verbatim: self.websiteBaseURLs.anime365.host() ?? ""))
+      .horizontalSafeAreaPadding()
+      #if !os(tvOS)
+        .safeAreaPadding(.bottom)
       #endif
-      .onAppear {
-        self.reportAnalyticsEvent(.screenView(.home(website: .anime365)))
+    }
+    #if os(tvOS)
+      .homeProfileButton(self.profileButton)
+    #else
+      .toolbar {
+        ToolbarItem {
+          self.profileButton
+        }
       }
+      .navigationTitle(.init(verbatim: "Anime 365"))
+      .navigationSubtitle(.init(verbatim: self.websiteBaseURLs.anime365.host() ?? ""))
+    #endif
+    .onAppear {
+      self.reportAnalyticsEvent(.screenView(.home(website: .anime365)))
     }
   }
 }
