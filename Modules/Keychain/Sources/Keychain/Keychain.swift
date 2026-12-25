@@ -5,6 +5,7 @@ public struct Keychain: Sendable {
   // MARK: Nested Types
 
   public struct Failure: Error {
+    // periphery:ignore - Preserves the original Security status for diagnostics.
     public let status: OSStatus
   }
 

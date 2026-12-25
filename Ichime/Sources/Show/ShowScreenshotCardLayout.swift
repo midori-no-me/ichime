@@ -5,7 +5,6 @@ struct ShowScreenshotCardLayout: DynamicProperty {
 
   #if !os(tvOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
   #endif
 
   // MARK: Computed Properties

@@ -8,6 +8,8 @@ index_exclude:
 
 report_exclude:
   - Derived/Sources/TuistAssets+Ichime.swift
+  - Modules/Anime365Kit/Sources/Anime365Kit/Generated/*.swift
 
+retain_encodable_properties: true
 retain_swift_ui_previews: true
 clean_build: true # rule out a stale index store after the destination change

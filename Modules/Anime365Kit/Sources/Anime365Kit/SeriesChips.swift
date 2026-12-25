@@ -6,16 +6,19 @@ public struct SeriesChips: Sendable {
   public struct Field: RawRepresentable, Hashable, Sendable {
     // MARK: Static Properties
 
+    // periphery:ignore - Used by SeriesChipsTests in the standalone package.
     public static let genre: Self = .init(rawValue: "genre")
     public static let type: Self = .init(rawValue: "type")
     public static let studio: Self = .init(rawValue: "studio")
+    // periphery:ignore - Used by SeriesChipsTests in the standalone package.
     public static let rating: Self = .init(rawValue: "rating")
     public static let yearSeason: Self = .init(rawValue: "yearseason")
+    // periphery:ignore - Used by SeriesChipsTests in the standalone package.
     public static let isAiring: Self = .init(rawValue: "isAiring")
+    // periphery:ignore - Used by SeriesChipsTests in the standalone package.
     public static let isActive: Self = .init(rawValue: "isActive")
-    /// List status IDs, including `-1` for any status and `-2` for watched.
-    public static let status: Self = .init(rawValue: "status")
     /// The website sends `and` or `or` here when it selects multiple genres.
+    // periphery:ignore - Used by SeriesChipsTests in the standalone package.
     public static let genreOperator: Self = .init(rawValue: "genre_op")
 
     // MARK: Properties

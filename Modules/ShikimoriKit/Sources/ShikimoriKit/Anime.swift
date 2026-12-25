@@ -52,13 +52,6 @@ extension ShikimoriClient {
       }
     }
 
-    public enum Status: String, ShikimoriResponseEnum, Sendable {
-      case announced = "anons"
-      case ongoing
-      case released
-      case unrecognized
-    }
-
     public enum Rating: String, ShikimoriResponseEnum, Sendable {
       case none
       case g
@@ -158,7 +151,6 @@ extension ShikimoriClient {
 
     public let id: String?
     public let malId: String?
-    public let status: Status?
     public let airedOn: IncompleteDate?
     public let studios: [Studio]?
     public let nextEpisodeAt: String?

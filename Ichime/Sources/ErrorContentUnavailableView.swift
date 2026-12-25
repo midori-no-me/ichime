@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-public struct ErrorContentUnavailableView<Actions: View>: View {
+struct ErrorContentUnavailableView<Actions: View>: View {
   // MARK: Properties
 
   private let title: String
@@ -30,7 +30,7 @@ public struct ErrorContentUnavailableView<Actions: View>: View {
 
   // MARK: Content Properties
 
-  public var body: some View {
+  var body: some View {
     ContentUnavailableView {
       Label(self.title, systemImage: self.systemImage)
     } description: {

@@ -1,12 +1,12 @@
 import Foundation
 
-public enum BaseURLValidationError: LocalizedError {
+enum BaseURLValidationError: LocalizedError {
   case unsupportedScheme
   case missingHost
 
   // MARK: Computed Properties
 
-  public var errorDescription: String? {
+  var errorDescription: String? {
     switch self {
     case .unsupportedScheme:
       .init(localized: "Адрес сайта должен начинаться с http:// или https://.")

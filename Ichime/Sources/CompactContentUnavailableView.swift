@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-public struct CompactContentUnavailableView<Actions: View>: View {
+struct CompactContentUnavailableView<Actions: View>: View {
   // MARK: Properties
 
   private let title: Text
@@ -19,7 +19,7 @@ public struct CompactContentUnavailableView<Actions: View>: View {
 
   // MARK: Lifecycle
 
-  public init(
+  init(
     _ title: LocalizedStringKey,
     systemImage: String,
     description: Text? = nil,
@@ -47,7 +47,7 @@ public struct CompactContentUnavailableView<Actions: View>: View {
 
   // MARK: Content Properties
 
-  public var body: some View {
+  var body: some View {
     HStack(alignment: .top, spacing: 18) {
       Image(systemName: self.systemImage)
         .font(.title)

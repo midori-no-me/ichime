@@ -1,27 +1,21 @@
 import Anime365Kit
 import Foundation
 
-public struct EpisodeService: Sendable {
+struct EpisodeService: Sendable {
   // MARK: Nested Types
 
-  public enum Field: String, CaseIterable, Sendable {
-    case id
+  enum Field: String, CaseIterable, Sendable {
     case seriesID = "seriesId"
     case label = "episodeFull"
     case title = "episodeTitle"
-    case number = "episodeInt"
-    case type = "episodeType"
-    case uploadedAt = "firstUploadedDateTime"
-    case isActive
-    case isFirstUploaded
   }
 
-  public enum LookupError: LocalizedError {
+  private enum LookupError: LocalizedError {
     case notFound
 
     // MARK: Computed Properties
 
-    public var errorDescription: String? { String(localized: "Эпизод не найден.") }
+    var errorDescription: String? { String(localized: "Эпизод не найден.") }
   }
 
   private struct UnexpectedAPIErrorCode: LocalizedError {
@@ -47,10 +41,6 @@ public struct EpisodeService: Sendable {
     var failureReason: String? { String(localized: "Статус-код \(self.code).") }
   }
 
-  // MARK: Lifecycle
-
-  public init() {}
-
   // MARK: Static Functions
 
   private static func requestedFields(_ fields: Set<Field>?) -> String? {
@@ -61,7 +51,7 @@ public struct EpisodeService: Sendable {
   // MARK: Functions
 
   /// Omitting `fields` uses the server's default field selection.
-  public func get(id: Int, baseURL: URL, fields: Set<Field>? = nil) async throws -> Episode {
+  func get(id: Int, baseURL: URL, fields: Set<Field>? = nil) async throws -> Episode {
     let client = Client.anime365(baseURL: baseURL)
     let response = try await client.getEpisode(
       path: .init(id: id),
