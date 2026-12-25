@@ -6,7 +6,7 @@ import SwiftUI
 struct Anime365BaseURLSettingNavigationLink: View {
   // MARK: SwiftUI Properties
 
-  @Environment(Anime365BaseURLRepository.self) private var anime365BaseURLRepository
+  @Environment(.anime365BaseURLRepository) private var anime365BaseURLRepository
 
   // MARK: Content Properties
 

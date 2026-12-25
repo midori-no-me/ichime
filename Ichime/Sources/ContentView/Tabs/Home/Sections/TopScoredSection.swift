@@ -5,7 +5,7 @@ import SwiftUI
 struct TopScoredSection: View {
   // MARK: SwiftUI Properties
 
-  @Environment(\.catalogService) private var catalogService
+  @Environment(CatalogService.self) private var catalogService
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
 
   // MARK: Properties

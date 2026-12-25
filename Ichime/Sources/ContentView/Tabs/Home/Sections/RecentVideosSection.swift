@@ -8,7 +8,7 @@ struct RecentVideosSection: View {
 
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   @Environment(\.activeEpisodeTranslationTypes) private var activeEpisodeTranslationTypes
-  @Environment(\.episodeTranslationService) private var episodeTranslationService
+  @Environment(EpisodeTranslationService.self) private var episodeTranslationService
 
   // MARK: Content Properties
 

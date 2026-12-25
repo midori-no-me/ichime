@@ -5,8 +5,8 @@ import SwiftUI
 struct WebsiteSettingsView<AddressLink: View>: View {
   // MARK: SwiftUI Properties
 
-  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
-  @Environment(WebsitePreferences.self) private var websitePreferences
+  @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
+  @Environment(.websitePreferences) private var websitePreferences
 
   // MARK: Properties
 

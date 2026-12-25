@@ -6,7 +6,7 @@ struct RandomShowsSection: View {
 
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   @Environment(\.shikimoriBaseURL) private var shikimoriBaseURL
-  @Environment(\.catalogService) private var catalogService
+  @Environment(CatalogService.self) private var catalogService
 
   // MARK: Content Properties
 

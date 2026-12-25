@@ -19,6 +19,10 @@ extension EnvironmentValues {
   @Entry public var reportAnalyticsEvent: @MainActor (AnalyticsEvent) -> Void = { _ in }
 }
 
+extension KeyPath where Root == EnvironmentValues, Value == @MainActor (AnalyticsEvent) -> Void {
+  public static var reportAnalyticsEvent: KeyPath<EnvironmentValues, Value> { \.reportAnalyticsEvent }
+}
+
 extension View {
   public func analytics(profile: AnalyticsProfile?) -> some View {
     self.environment(\.reportAnalyticsEvent, Analytics.report)

@@ -6,8 +6,8 @@ struct CurrentlyWatchingSection: View {
   // MARK: SwiftUI Properties
 
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
-  @Environment(PendingWatchedConfirmationRepository.self) private var pendingWatchedConfirmationRepository
-  @Environment(\.currentlyWatchingService) private var currentlyWatchingService
+  @Environment(.pendingWatchedConfirmationRepository) private var pendingWatchedConfirmationRepository
+  @Environment(CurrentlyWatchingService.self) private var currentlyWatchingService
 
   @State private var presentedEpisode: IchimeLibrary.Episode?
 

@@ -4,7 +4,7 @@ import SwiftUI
 struct PaginatedShowCardGrid<Item: Hashable & Sendable, Cursor, Card: View>: View {
   // MARK: SwiftUI Properties
 
-  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
+  @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
   @State private var pages = ShowCardPages<Item, Cursor>()
 
   // MARK: Properties

@@ -4,7 +4,7 @@ import SwiftUI
 struct MarkAsWatchedPicker: View {
   // MARK: SwiftUI Properties
 
-  @Environment(MarkAsWatchedPreferenceRepository.self) private var repository
+  @Environment(.markAsWatchedPreferenceRepository) private var repository
 
   // MARK: Content Properties
 

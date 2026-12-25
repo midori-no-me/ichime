@@ -4,7 +4,7 @@ import SwiftUI
 struct PlayerPicker: View {
   // MARK: SwiftUI Properties
 
-  @Environment(PlaybackPlayerRepository.self) private var playbackPlayerRepository
+  @Environment(.playbackPlayerRepository) private var playbackPlayerRepository
 
   // MARK: Content Properties
 

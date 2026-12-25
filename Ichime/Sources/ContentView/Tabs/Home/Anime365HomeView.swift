@@ -10,11 +10,11 @@ struct Anime365HomeView: View {
 
   @Binding var selectedWebsite: Website
 
-  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
+  @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
   #if os(iOS)
     @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   #endif
-  @Environment(AuthSession.self) private var authSession
+  @Environment(.authSession) private var authSession
 
   // MARK: Computed Properties
 

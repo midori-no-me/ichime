@@ -5,9 +5,9 @@ import SwiftUI
 struct ShikimoriBaseURLView: View {
   // MARK: SwiftUI Properties
 
-  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
+  @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.dismiss) private var dismiss
-  @Environment(ShikimoriBaseURLRepository.self) private var repository
+  @Environment(.shikimoriBaseURLRepository) private var repository
   @State private var baseURLText: String
 
   // MARK: Lifecycle

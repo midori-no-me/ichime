@@ -8,8 +8,8 @@
   struct TitleLanguageOrderView: View {
     // MARK: SwiftUI Properties
 
-    @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
-    @Environment(PreferredTitleLanguageRepository.self) private var repository
+    @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
+    @Environment(.preferredTitleLanguageRepository) private var repository
 
     // MARK: Properties
 

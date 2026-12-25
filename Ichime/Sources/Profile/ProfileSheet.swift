@@ -6,8 +6,8 @@ import SwiftUI
 struct ProfileSheet: View {
   // MARK: SwiftUI Properties
 
-  @Environment(AuthSession.self) private var authSession
-  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
+  @Environment(.authSession) private var authSession
+  @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.dismiss) private var dismiss
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
 

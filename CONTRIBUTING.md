@@ -8,15 +8,15 @@ Main idea is to make app feel as native as possible. Ichime is heavily inspired 
 
 ## SwiftUI dependencies
 
-Install shared services at the window root and read each service through its own SwiftUI environment key. Use typed environment values for observable dependencies such as the auth session and repositories. Provide the environment dependencies when hosting a view in UIKit or rendering it in a standalone preview.
+Install shared services at the window root. Use shorthand environment keys for shared actions and observable dependencies, such as `@Environment(.reportAnalyticsEvent)`, `@Environment(.authSession)`, and `@Environment(.playbackPlayerRepository)`. Read immutable feature services by type, for example `@Environment(ShowDetailsService.self)`. Provide the environment dependencies when hosting a view in UIKit or rendering it in a standalone preview.
 
 ## Analytics
 
-IchimeAnalytics owns the AppMetrica integration. Register its application delegate in the SwiftUI app and install `.analytics(profile:)` at the window root. Views report screen and playback events through `@Environment(\.reportAnalyticsEvent)`.
+IchimeAnalytics owns the AppMetrica integration. Register its application delegate in the SwiftUI app and install `.analytics(profile:)` at the window root. Views report screen and playback events through `@Environment(.reportAnalyticsEvent)`.
 
 ## Video playback
 
-VideoPlaybackKit has no dependencies on app features. Install `.videoPlayback()` at the SwiftUI window root and open media through `@Environment(\.openVideo)`. The app supplies video metadata, optional WebVTT subtitles, and progress callbacks. The host target configures background audio for Picture in Picture and permits local HTTP playback through App Transport Security in its Info.plist.
+VideoPlaybackKit has no dependencies on app features. Install `.videoPlayback()` at the SwiftUI window root and open media through `@Environment(.openVideo)`. The app supplies video metadata, optional WebVTT subtitles, and progress callbacks. The host target configures background audio for Picture in Picture and permits local HTTP playback through App Transport Security in its Info.plist.
 
 ## Backward compatibility
 

@@ -6,11 +6,11 @@ import SwiftUI
 struct ContentView: View {
   // MARK: SwiftUI Properties
 
-  @Environment(AuthSession.self) private var authSession
-  @Environment(Anime365BaseURLRepository.self) private var anime365BaseURLRepository
-  @Environment(Hentai365BaseURLRepository.self) private var hentai365BaseURLRepository
-  @Environment(ShikimoriBaseURLRepository.self) private var shikimoriBaseURLRepository
-  @Environment(WebsitePreferences.self) private var websitePreferences
+  @Environment(.authSession) private var authSession
+  @Environment(.anime365BaseURLRepository) private var anime365BaseURLRepository
+  @Environment(.hentai365BaseURLRepository) private var hentai365BaseURLRepository
+  @Environment(.shikimoriBaseURLRepository) private var shikimoriBaseURLRepository
+  @Environment(.websitePreferences) private var websitePreferences
   @AppStorage("lastSelectedWebsite") private var selectedWebsite: Website = .anime365
 
   // MARK: Content Properties

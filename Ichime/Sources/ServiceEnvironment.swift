@@ -4,36 +4,48 @@ import IchimeShowDetails
 import IchimeShowEpisode
 import SwiftUI
 
+protocol EnvironmentService {
+  static var environmentKeyPath: WritableKeyPath<EnvironmentValues, Self?> { get }
+}
+
+extension Environment {
+  init(_ service: Value.Type) where Value: EnvironmentService {
+    self.init(\.[requiredService: service.environmentKeyPath])
+  }
+}
+
+extension View {
+  func environment<Service: EnvironmentService>(_ service: Service) -> some View {
+    self.environment(Service.environmentKeyPath, service)
+  }
+}
+
 extension EnvironmentValues {
-  @Entry private var injectedCurrentlyWatchingService: CurrentlyWatchingService?
-  @Entry private var injectedShowDetailsService: ShowDetailsService?
-  @Entry private var injectedEpisodeTranslationService: EpisodeTranslationService?
-  @Entry private var injectedCatalogService: CatalogService?
+  @Entry fileprivate var currentlyWatchingService: CurrentlyWatchingService?
+  @Entry fileprivate var showDetailsService: ShowDetailsService?
+  @Entry fileprivate var episodeTranslationService: EpisodeTranslationService?
+  @Entry fileprivate var catalogService: CatalogService?
 
-  var currentlyWatchingService: CurrentlyWatchingService {
-    get { Self.require(self.injectedCurrentlyWatchingService) }
-    set { self.injectedCurrentlyWatchingService = newValue }
-  }
-
-  var showDetailsService: ShowDetailsService {
-    get { Self.require(self.injectedShowDetailsService) }
-    set { self.injectedShowDetailsService = newValue }
-  }
-
-  var episodeTranslationService: EpisodeTranslationService {
-    get { Self.require(self.injectedEpisodeTranslationService) }
-    set { self.injectedEpisodeTranslationService = newValue }
-  }
-
-  var catalogService: CatalogService {
-    get { Self.require(self.injectedCatalogService) }
-    set { self.injectedCatalogService = newValue }
-  }
-
-  private static func require<Service>(_ service: Service?) -> Service {
-    guard let service else {
+  fileprivate subscript<Service>(requiredService keyPath: KeyPath<Self, Service?>) -> Service {
+    guard let service = self[keyPath: keyPath] else {
       preconditionFailure("Missing \(Service.self) in the SwiftUI environment")
     }
     return service
   }
+}
+
+extension CurrentlyWatchingService: EnvironmentService {
+  nonisolated static var environmentKeyPath: WritableKeyPath<EnvironmentValues, Self?> { \.currentlyWatchingService }
+}
+
+extension ShowDetailsService: EnvironmentService {
+  nonisolated static var environmentKeyPath: WritableKeyPath<EnvironmentValues, Self?> { \.showDetailsService }
+}
+
+extension EpisodeTranslationService: EnvironmentService {
+  nonisolated static var environmentKeyPath: WritableKeyPath<EnvironmentValues, Self?> { \.episodeTranslationService }
+}
+
+extension CatalogService: EnvironmentService {
+  nonisolated static var environmentKeyPath: WritableKeyPath<EnvironmentValues, Self?> { \.catalogService }
 }

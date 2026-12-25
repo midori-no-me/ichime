@@ -16,8 +16,8 @@ import VideoPlaybackKit
 struct TranslationQualityView: View {
   // MARK: SwiftUI Properties
 
-  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
-  @Environment(AuthSession.self) private var authSession
+  @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
+  @Environment(.authSession) private var authSession
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
 
   // MARK: Properties
@@ -66,8 +66,8 @@ extension TranslationQualityView {
 
     // MARK: SwiftUI Properties
 
-    @Environment(\.episodeTranslationService) private var episodeTranslationService
-    @Environment(PlaybackPlayerRepository.self) private var playbackPlayerRepository
+    @Environment(EpisodeTranslationService.self) private var episodeTranslationService
+    @Environment(.playbackPlayerRepository) private var playbackPlayerRepository
     #if os(tvOS)
       @Environment(\.dismiss) private var dismiss
     #endif
@@ -259,14 +259,14 @@ private struct QualityRow: View {
 
   // MARK: SwiftUI Properties
 
-  @Environment(\.episodeTranslationService) private var episodeTranslationService
-  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
-  @Environment(AuthSession.self) private var authSession
-  @Environment(PlaybackPlayerRepository.self) private var playbackPlayerRepository
-  @Environment(MarkAsWatchedPreferenceRepository.self) private var markAsWatchedPreferenceRepository
-  @Environment(PendingWatchedConfirmationRepository.self) private var pendingWatchedConfirmationRepository
+  @Environment(EpisodeTranslationService.self) private var episodeTranslationService
+  @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
+  @Environment(.authSession) private var authSession
+  @Environment(.playbackPlayerRepository) private var playbackPlayerRepository
+  @Environment(.markAsWatchedPreferenceRepository) private var markAsWatchedPreferenceRepository
+  @Environment(.pendingWatchedConfirmationRepository) private var pendingWatchedConfirmationRepository
   @Environment(\.openURL) private var openURL
-  @Environment(\.openVideo) private var openVideo
+  @Environment(.openVideo) private var openVideo
   @Environment(\.preferredTitleLanguageOrder) private var preferredTitleLanguageOrder
   #if !os(tvOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass

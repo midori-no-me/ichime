@@ -5,9 +5,9 @@ import SwiftUI
 struct Hentai365BaseURLView: View {
   // MARK: SwiftUI Properties
 
-  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
+  @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.dismiss) private var dismiss
-  @Environment(Hentai365BaseURLRepository.self) private var repository
+  @Environment(.hentai365BaseURLRepository) private var repository
   @State private var baseURLText: String
 
   // MARK: Properties

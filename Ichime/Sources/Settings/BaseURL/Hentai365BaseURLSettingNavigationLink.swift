@@ -6,7 +6,7 @@ import SwiftUI
 struct Hentai365BaseURLSettingNavigationLink: View {
   // MARK: SwiftUI Properties
 
-  @Environment(Hentai365BaseURLRepository.self) private var hentai365BaseURLRepository
+  @Environment(.hentai365BaseURLRepository) private var hentai365BaseURLRepository
 
   // MARK: Content Properties
 

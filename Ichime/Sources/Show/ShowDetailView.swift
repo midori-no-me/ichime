@@ -37,8 +37,8 @@ struct ShowDetailView: View {
 
   // MARK: SwiftUI Properties
 
-  @Environment(\.showDetailsService) private var showDetailsService
-  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
+  @Environment(ShowDetailsService.self) private var showDetailsService
+  @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   @Environment(\.preferredTitleLanguageOrder) private var preferredTitleLanguageOrder
 

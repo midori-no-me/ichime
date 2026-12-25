@@ -9,7 +9,7 @@ import SwiftUI
 struct EpisodeListView: View {
   // MARK: SwiftUI Properties
 
-  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
+  @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
   #if os(tvOS)
     @Environment(\.dismiss) private var dismiss
   #else

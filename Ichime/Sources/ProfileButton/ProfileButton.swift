@@ -25,7 +25,7 @@ struct ProfileButton: View {
 
   @Binding var selectedWebsite: Website
 
-  @Environment(AuthSession.self) private var authSession
+  @Environment(.authSession) private var authSession
   @State private var sheet: Sheet?
 
   // MARK: Content Properties

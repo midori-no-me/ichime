@@ -45,8 +45,8 @@ struct EpisodeDetailView: View {
 
   // MARK: SwiftUI Properties
 
-  @Environment(\.episodeTranslationService) private var episodeTranslationService
-  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
+  @Environment(EpisodeTranslationService.self) private var episodeTranslationService
+  @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.dismiss) private var dismiss
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   @Environment(\.activeEpisodeTranslationTypes) private var activeEpisodeTranslationTypes

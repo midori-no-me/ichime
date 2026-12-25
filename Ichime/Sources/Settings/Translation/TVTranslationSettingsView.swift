@@ -8,8 +8,8 @@
   struct TVTranslationSettingsView: View {
     // MARK: SwiftUI Properties
 
-    @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
-    @Environment(EpisodeTranslationPreferencesRepository.self) private var repository
+    @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
+    @Environment(.episodeTranslationPreferencesRepository) private var repository
 
     // MARK: Properties
 

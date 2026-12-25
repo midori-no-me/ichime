@@ -14,7 +14,7 @@ Add this directory as a local Swift package and link the `VideoPlaybackKit` prod
 
 ## Usage
 
-Attach `.videoPlayback()` once at the SwiftUI window root. Descendant views can open a URL through `@Environment(\.openVideo)`.
+Attach `.videoPlayback()` once at the SwiftUI window root. Descendant views can open a URL through `@Environment(.openVideo)`.
 
 ```swift
 import SwiftUI
@@ -31,7 +31,7 @@ struct ExampleApp: App {
 }
 
 struct VideoButton: View {
-  @Environment(\.openVideo) private var openVideo
+  @Environment(.openVideo) private var openVideo
 
   let url: URL
 

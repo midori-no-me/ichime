@@ -7,10 +7,10 @@ import SwiftUI
 struct SettingsView: View {
   // MARK: SwiftUI Properties
 
-  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
+  @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.dismiss) private var dismiss
 
-  @Environment(ShikimoriBaseURLRepository.self) private var shikimoriBaseURLRepository
+  @Environment(.shikimoriBaseURLRepository) private var shikimoriBaseURLRepository
 
   // MARK: Content Properties
 

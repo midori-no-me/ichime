@@ -83,3 +83,7 @@ public struct OpenVideoAction {
 extension EnvironmentValues {
   @Entry public internal(set) var openVideo = OpenVideoAction { _, _, _, _, completion in completion(false) }
 }
+
+extension KeyPath where Root == EnvironmentValues, Value == OpenVideoAction {
+  public static var openVideo: KeyPath<EnvironmentValues, OpenVideoAction> { \.openVideo }
+}

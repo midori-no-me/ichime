@@ -9,7 +9,7 @@ struct Hentai365HomeView: View {
 
   @Binding var selectedWebsite: Website
 
-  @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
+  @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
   #if os(iOS)
     @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   #endif
