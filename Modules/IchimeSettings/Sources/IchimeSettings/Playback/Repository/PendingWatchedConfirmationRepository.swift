@@ -41,4 +41,11 @@ import ObservableDefaults
     }
     self.watchProgressRevision = UUID()
   }
+
+  public func complete(translationID: Int) {
+    if self.entry?.translationID == translationID {
+      self.entry = nil
+    }
+    self.watchProgressRevision = UUID()
+  }
 }

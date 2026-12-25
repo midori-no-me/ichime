@@ -74,6 +74,8 @@ public struct EpisodeTranslation: Identifiable, Sendable {
   public let height: Int
   public let isBluRay: Bool
 
+  let episodeID: Int
+  let seriesID: Int?
   let priority: Int
 
   // MARK: Computed Properties
@@ -82,7 +84,7 @@ public struct EpisodeTranslation: Identifiable, Sendable {
 
   // MARK: Lifecycle
 
-  init(_ translation: Components.Schemas.TranslationWithOptionalFields) throws {
+  init(_ translation: Components.Schemas.TranslationWithOptionalFields, episodeID: Int) throws {
     guard let id = translation.id, let type = translation._type,
       let height = translation.height, let priority = translation.priority
     else { throw MissingFields() }
@@ -95,6 +97,8 @@ public struct EpisodeTranslation: Identifiable, Sendable {
     self.author = author.isEmpty ? String(localized: "Неизвестный") : author
     self.height = height
     self.isBluRay = translation.qualityType == "bd"
+    self.episodeID = episodeID
+    self.seriesID = translation.seriesId
     self.priority = priority
   }
 }

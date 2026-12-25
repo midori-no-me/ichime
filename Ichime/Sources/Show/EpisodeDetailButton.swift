@@ -34,21 +34,12 @@ struct EpisodeDetailButton<Label: View>: View {
       self.label()
     }
     .adaptiveSheet(item: self.$presentation) { presentation in
-      NavigationStack {
-        EpisodeDetailView(
-          episodeID: presentation.id,
-          episodeLabel: self.episodeLabel,
-          showTitle: self.showTitle,
-          website: self.website,
-          episodeTranslationService: self.episodeTranslationService,
-        )
-      }
-      .modifier(
-        WatchedConfirmationAlert(
-          source: .live,
-          website: self.website,
-          episodeTranslationService: self.episodeTranslationService,
-        )
+      EpisodeDetailSheet(
+        episodeID: presentation.id,
+        episodeLabel: self.episodeLabel,
+        showTitle: self.showTitle,
+        website: self.website,
+        episodeTranslationService: self.episodeTranslationService,
       )
     }
   }

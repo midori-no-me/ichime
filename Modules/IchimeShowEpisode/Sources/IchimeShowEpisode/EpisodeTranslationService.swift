@@ -2,6 +2,7 @@ import Anime365Kit
 import Foundation
 import IchimeAuthSession
 import IchimeSettings
+import IchimeShow
 
 public struct EpisodeTranslationService: Sendable {
   // MARK: Nested Types
@@ -105,6 +106,27 @@ public struct EpisodeTranslationService: Sendable {
     }
   }
 
+  public func metadata(for translation: EpisodeTranslation, baseURL: URL) async -> EpisodeTranslationMetadata? {
+    let episodeService = EpisodeService()
+    let fields: Set<EpisodeService.Field> = [.label, .title, .seriesID]
+
+    if let seriesID = translation.seriesID {
+      async let episode = try? episodeService.get(id: translation.episodeID, baseURL: baseURL, fields: fields)
+      async let show = self.playbackShow(id: seriesID, baseURL: baseURL)
+      return await EpisodeTranslationMetadata(episode: episode, show: show)
+    }
+
+    let episode = try? await episodeService.get(id: translation.episodeID, baseURL: baseURL, fields: fields)
+    let show: Show?
+    if let seriesID = episode?.seriesID {
+      show = await self.playbackShow(id: seriesID, baseURL: baseURL)
+    }
+    else {
+      show = nil
+    }
+    return EpisodeTranslationMetadata(episode: episode, show: show)
+  }
+
   public func list(
     episodeID: Int,
     baseURL: URL,
@@ -118,7 +140,9 @@ public struct EpisodeTranslationService: Sendable {
         .keys.sorted()
     let client = Client.anime365(baseURL: baseURL)
     let pageSize = 100
-    let fields = ["id", "type", "typeKind", "typeLang", "authorsSummary", "height", "qualityType", "priority"]
+    let fields = [
+      "id", "type", "typeKind", "typeLang", "authorsSummary", "height", "qualityType", "priority", "seriesId",
+    ]
     var translations: [EpisodeTranslation] = []
     var seenIDs: Set<Int> = []
     var offset = 0
@@ -143,7 +167,7 @@ public struct EpisodeTranslationService: Sendable {
         throw UnexpectedStatusCode(code: statusCode)
       }
 
-      let pageTranslations = try page.map(EpisodeTranslation.init)
+      let pageTranslations = try page.map { try EpisodeTranslation($0, episodeID: episodeID) }
       translations.append(contentsOf: pageTranslations.filter { seenIDs.insert($0.id).inserted })
 
       guard page.count == pageSize else { break }
@@ -151,5 +175,14 @@ public struct EpisodeTranslationService: Sendable {
     }
 
     return translations.sorted { $0.priority > $1.priority }
+  }
+
+  @MainActor
+  private func playbackShow(id: Int, baseURL: URL) async -> Show? {
+    try? await ShowService().get(
+      id: id,
+      baseURL: baseURL,
+      fields: [.titles, .posterURL, .smallPosterURL, .descriptions, .genres, .year],
+    )
   }
 }

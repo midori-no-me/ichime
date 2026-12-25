@@ -159,6 +159,21 @@ extension Components {
                 case data
             }
         }
+        /// - Remark: Generated from `#/components/schemas/GetEpisodeResponseBody`.
+        public struct GetEpisodeResponseBody: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/GetEpisodeResponseBody/data`.
+            public var data: Components.Schemas.EpisodeWithOptionalFields
+            /// Creates a new `GetEpisodeResponseBody`.
+            ///
+            /// - Parameters:
+            ///   - data:
+            public init(data: Components.Schemas.EpisodeWithOptionalFields) {
+                self.data = data
+            }
+            public enum CodingKeys: String, CodingKey {
+                case data
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/GetTranslationEmbedResponseBody`.
         public struct GetTranslationEmbedResponseBody: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/GetTranslationEmbedResponseBody/data`.
@@ -222,6 +237,8 @@ extension Components {
             public var qualityType: Swift.String?
             /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/priority`.
             public var priority: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/seriesId`.
+            public var seriesId: Swift.Int?
             /// Creates a new `TranslationWithOptionalFields`.
             ///
             /// - Parameters:
@@ -233,6 +250,7 @@ extension Components {
             ///   - height:
             ///   - qualityType:
             ///   - priority:
+            ///   - seriesId:
             public init(
                 id: Swift.Int? = nil,
                 _type: Swift.String? = nil,
@@ -241,7 +259,8 @@ extension Components {
                 authorsSummary: Swift.String? = nil,
                 height: Swift.Int? = nil,
                 qualityType: Swift.String? = nil,
-                priority: Swift.Int? = nil
+                priority: Swift.Int? = nil,
+                seriesId: Swift.Int? = nil
             ) {
                 self.id = id
                 self._type = _type
@@ -251,6 +270,7 @@ extension Components {
                 self.height = height
                 self.qualityType = qualityType
                 self.priority = priority
+                self.seriesId = seriesId
             }
             public enum CodingKeys: String, CodingKey {
                 case id
@@ -261,6 +281,72 @@ extension Components {
                 case height
                 case qualityType
                 case priority
+                case seriesId
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/EpisodeWithOptionalFields`.
+        public struct EpisodeWithOptionalFields: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/EpisodeWithOptionalFields/id`.
+            public var id: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/EpisodeWithOptionalFields/episodeFull`.
+            public var episodeFull: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/EpisodeWithOptionalFields/episodeInt`.
+            public var episodeInt: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/EpisodeWithOptionalFields/episodeTitle`.
+            public var episodeTitle: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/EpisodeWithOptionalFields/episodeType`.
+            public var episodeType: Components.Schemas.EpisodeType?
+            /// - Remark: Generated from `#/components/schemas/EpisodeWithOptionalFields/firstUploadedDateTime`.
+            public var firstUploadedDateTime: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/EpisodeWithOptionalFields/isActive`.
+            public var isActive: Components.Schemas.BooleanInt?
+            /// - Remark: Generated from `#/components/schemas/EpisodeWithOptionalFields/isFirstUploaded`.
+            public var isFirstUploaded: Components.Schemas.BooleanInt?
+            /// - Remark: Generated from `#/components/schemas/EpisodeWithOptionalFields/seriesId`.
+            public var seriesId: Swift.Int?
+            /// Creates a new `EpisodeWithOptionalFields`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - episodeFull:
+            ///   - episodeInt:
+            ///   - episodeTitle:
+            ///   - episodeType:
+            ///   - firstUploadedDateTime:
+            ///   - isActive:
+            ///   - isFirstUploaded:
+            ///   - seriesId:
+            public init(
+                id: Swift.Int? = nil,
+                episodeFull: Swift.String? = nil,
+                episodeInt: Swift.Double? = nil,
+                episodeTitle: Swift.String? = nil,
+                episodeType: Components.Schemas.EpisodeType? = nil,
+                firstUploadedDateTime: Swift.String? = nil,
+                isActive: Components.Schemas.BooleanInt? = nil,
+                isFirstUploaded: Components.Schemas.BooleanInt? = nil,
+                seriesId: Swift.Int? = nil
+            ) {
+                self.id = id
+                self.episodeFull = episodeFull
+                self.episodeInt = episodeInt
+                self.episodeTitle = episodeTitle
+                self.episodeType = episodeType
+                self.firstUploadedDateTime = firstUploadedDateTime
+                self.isActive = isActive
+                self.isFirstUploaded = isFirstUploaded
+                self.seriesId = seriesId
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case episodeFull
+                case episodeInt
+                case episodeTitle
+                case episodeType
+                case firstUploadedDateTime
+                case isActive
+                case isFirstUploaded
+                case seriesId
             }
         }
         /// - Remark: Generated from `#/components/schemas/TranslationEmbed`.

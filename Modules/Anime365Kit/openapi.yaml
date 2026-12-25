@@ -148,6 +148,26 @@ paths:
                   - $ref: '#/components/schemas/GetSeriesResponseBody'
                   - $ref: '#/components/schemas/ErrorResponseBody'
 
+  /episodes/{id}:
+    get:
+      operationId: getEpisode
+      summary: 'Получение данных об эпизоде'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - $ref: '#/components/parameters/Fields'
+      responses:
+        '200':
+          description: 'Данные эпизода или ошибка API.'
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/GetEpisodeResponseBody'
+                  - $ref: '#/components/schemas/ErrorResponseBody'
+
   /translations:
     get:
       operationId: listTranslations
@@ -291,6 +311,12 @@ components:
       properties:
         data: { $ref: '#/components/schemas/SeriesWithOptionalFields' }
 
+    GetEpisodeResponseBody:
+      type: object
+      required: [data]
+      properties:
+        data: { $ref: '#/components/schemas/EpisodeWithOptionalFields' }
+
     GetTranslationEmbedResponseBody:
       type: object
       required: [data]
@@ -324,6 +350,20 @@ components:
         height: { type: integer }
         qualityType: { type: string }
         priority: { type: integer }
+        seriesId: { type: integer }
+
+    EpisodeWithOptionalFields:
+      type: object
+      properties:
+        id: { type: integer }
+        episodeFull: { type: string }
+        episodeInt: { type: number }
+        episodeTitle: { type: string }
+        episodeType: { $ref: '#/components/schemas/EpisodeType' }
+        firstUploadedDateTime: { type: string }
+        isActive: { $ref: '#/components/schemas/BooleanInt' }
+        isFirstUploaded: { $ref: '#/components/schemas/BooleanInt' }
+        seriesId: { type: integer }
 
     TranslationEmbed:
       type: object

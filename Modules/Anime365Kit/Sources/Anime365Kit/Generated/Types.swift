@@ -37,6 +37,11 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /series/{id}`.
     /// - Remark: Generated from `#/paths//series/{id}/get(getSeries)`.
     func getSeries(_ input: Operations.GetSeries.Input) async throws -> Operations.GetSeries.Output
+    /// Получение данных об эпизоде
+    ///
+    /// - Remark: HTTP `GET /episodes/{id}`.
+    /// - Remark: Generated from `#/paths//episodes/{id}/get(getEpisode)`.
+    func getEpisode(_ input: Operations.GetEpisode.Input) async throws -> Operations.GetEpisode.Output
     /// Переводы эпизода
     ///
     /// - Remark: HTTP `GET /translations`.
@@ -118,6 +123,21 @@ extension APIProtocol {
         headers: Operations.GetSeries.Input.Headers = .init()
     ) async throws -> Operations.GetSeries.Output {
         try await getSeries(Operations.GetSeries.Input(
+            path: path,
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Получение данных об эпизоде
+    ///
+    /// - Remark: HTTP `GET /episodes/{id}`.
+    /// - Remark: Generated from `#/paths//episodes/{id}/get(getEpisode)`.
+    public func getEpisode(
+        path: Operations.GetEpisode.Input.Path,
+        query: Operations.GetEpisode.Input.Query = .init(),
+        headers: Operations.GetEpisode.Input.Headers = .init()
+    ) async throws -> Operations.GetEpisode.Output {
+        try await getEpisode(Operations.GetEpisode.Input(
             path: path,
             query: query,
             headers: headers

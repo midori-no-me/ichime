@@ -8,6 +8,7 @@ struct CurrentlyWatchingSection: View {
 
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   @Environment(PendingWatchedConfirmationRepository.self) private var pendingWatchedConfirmationRepository
+  @State private var presentedEpisode: IchimeLibrary.Episode?
 
   // MARK: Properties
 
@@ -26,13 +27,11 @@ struct CurrentlyWatchingSection: View {
         return (page.episodes, page.nextOffset)
       },
     ) { episode in
-      EpisodeDetailButton(
-        episodeID: episode.id,
-        episodeLabel: episode.label,
-        showTitle: episode.showTitle,
-        website: .anime365,
-        episodeTranslationService: self.episodeTranslationService,
-      ) {
+      Button {
+        withAnimation {
+          self.presentedEpisode = episode
+        }
+      } label: {
         ShowCard(
           imageURL: episode.posterURL,
           topChips: [],
@@ -48,5 +47,14 @@ struct CurrentlyWatchingSection: View {
     }
     .id(self.websiteBaseURLs.anime365)
     .id(self.pendingWatchedConfirmationRepository.watchProgressRevision)
+    .adaptiveSheet(item: self.$presentedEpisode) { episode in
+      EpisodeDetailSheet(
+        episodeID: episode.id,
+        episodeLabel: episode.label,
+        showTitle: episode.showTitle,
+        website: .anime365,
+        episodeTranslationService: self.episodeTranslationService,
+      )
+    }
   }
 }

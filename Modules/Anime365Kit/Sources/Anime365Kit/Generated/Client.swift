@@ -520,6 +520,75 @@ public struct Client: APIProtocol {
             }
         )
     }
+    /// Получение данных об эпизоде
+    ///
+    /// - Remark: HTTP `GET /episodes/{id}`.
+    /// - Remark: Generated from `#/paths//episodes/{id}/get(getEpisode)`.
+    public func getEpisode(_ input: Operations.GetEpisode.Input) async throws -> Operations.GetEpisode.Output {
+        try await client.send(
+            input: input,
+            forOperation: Operations.GetEpisode.id,
+            serializer: { input in
+                let path = try converter.renderedPath(
+                    template: "/episodes/{}",
+                    parameters: [
+                        input.path.id
+                    ]
+                )
+                var request: HTTPTypes.HTTPRequest = .init(
+                    soar_path: path,
+                    method: .get
+                )
+                suppressMutabilityWarning(&request)
+                try converter.setQueryItemAsURI(
+                    in: &request,
+                    style: .form,
+                    explode: true,
+                    name: "fields",
+                    value: input.query.fields
+                )
+                converter.setAcceptHeader(
+                    in: &request.headerFields,
+                    contentTypes: input.headers.accept
+                )
+                return (request, nil)
+            },
+            deserializer: { response, responseBody in
+                switch response.status.code {
+                case 200:
+                    let contentType = converter.extractContentTypeIfPresent(in: response.headerFields)
+                    let body: Operations.GetEpisode.Output.Ok.Body
+                    let chosenContentType = try converter.bestContentType(
+                        received: contentType,
+                        options: [
+                            "application/json"
+                        ]
+                    )
+                    switch chosenContentType {
+                    case "application/json":
+                        body = try await converter.getResponseBodyAsJSON(
+                            Operations.GetEpisode.Output.Ok.Body.JsonPayload.self,
+                            from: responseBody,
+                            transforming: { value in
+                                .json(value)
+                            }
+                        )
+                    default:
+                        preconditionFailure("bestContentType chose an invalid content type.")
+                    }
+                    return .ok(.init(body: body))
+                default:
+                    return .undocumented(
+                        statusCode: response.status.code,
+                        .init(
+                            headerFields: response.headerFields,
+                            body: responseBody
+                        )
+                    )
+                }
+            }
+        )
+    }
     /// Переводы эпизода
     ///
     /// - Remark: HTTP `GET /translations`.

@@ -9,12 +9,13 @@ import IchimeShowDetails
 import IchimeShowEpisode
 import IchimeUtils
 import SwiftUI
+import VideoPlaybackKit
 
 @main
 struct IchimeApp: App {
   // MARK: Static Properties
 
-  private static let imageSession: URLSession = {
+  private static let mediaSession: URLSession = {
     let configuration = URLSessionConfiguration.default
     configuration.httpAdditionalHeaders = ["User-Agent": AppInfo.userAgent]
     return URLSession(configuration: configuration)
@@ -84,8 +85,9 @@ struct IchimeApp: App {
           showService: self.showService,
         ),
       )
+      .videoPlayback(urlSession: Self.mediaSession)
       .environment(self.playbackPlayerRepository)
-      .asyncImageURLSession(Self.imageSession)
+      .asyncImageURLSession(Self.mediaSession)
       .onChange(of: self.authSession.currentUser?.id, initial: true) { previousUserID, userID in
         if userID == nil || previousUserID != userID {
           self.anime365PendingWatchedConfirmationRepository.entry = nil

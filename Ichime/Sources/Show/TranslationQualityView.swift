@@ -3,13 +3,13 @@ import Foundation
 import IchimeAuthSession
 import IchimeCore
 import IchimeSettings
-import IchimeShow
 import IchimeShowEpisode
 import InfuseKit
 import SenPlayerKit
 import SwiftUI
 import VLCKit
 import VidHubKit
+import VideoPlaybackKit
 
 struct TranslationQualityView: View {
   // MARK: SwiftUI Properties
@@ -20,7 +20,6 @@ struct TranslationQualityView: View {
   // MARK: Properties
 
   let translation: EpisodeTranslation
-  let showTitle: ShowTitle
   let episodeLabel: String
   let website: Website
   let episodeTranslationService: EpisodeTranslationService
@@ -32,7 +31,6 @@ struct TranslationQualityView: View {
 
     QualityList(
       translation: self.translation,
-      showTitle: self.showTitle,
       episodeLabel: self.episodeLabel,
       baseURL: baseURL,
       website: self.website,
@@ -73,11 +71,11 @@ extension TranslationQualityView {
     #endif
     @State private var state: LoadState = .loading
     @State private var playerOpening: PlayerOpening?
+    @State private var metadata: EpisodeTranslationMetadata?
 
     // MARK: Properties
 
     let translation: EpisodeTranslation
-    let showTitle: ShowTitle
     let episodeLabel: String
     let baseURL: URL
     let website: Website
@@ -99,10 +97,11 @@ extension TranslationQualityView {
                 quality: quality,
                 playback: playback,
                 translation: self.translation,
-                showTitle: self.showTitle,
                 episodeLabel: self.episodeLabel,
                 baseURL: self.baseURL,
                 website: self.website,
+                episodeTranslationService: self.episodeTranslationService,
+                loadMetadata: self.loadMetadata,
                 playerOpening: self.$playerOpening,
               )
             }
@@ -132,10 +131,10 @@ extension TranslationQualityView {
               case .browser:
                 Text("Плеер с сайта будет открыт в браузере. Может потребоваться авторизация на сайте.")
             #endif
-            case .system:
-              Text(
-                "Системный плеер может работать нестабильно: с зависаниями видео и рассинхроном видео- и аудио-дорожек."
-              )
+            case .system where playback.subtitlesVTTURL != nil:
+              Text("Будут использоваться субтитры в формате WebVTT.")
+            default:
+              EmptyView()
             }
           }
         }
@@ -214,6 +213,17 @@ extension TranslationQualityView {
 
     // MARK: Functions
 
+    private func loadMetadata() async -> EpisodeTranslationMetadata? {
+      if let metadata = self.metadata {
+        return metadata
+      }
+
+      let metadata = await self.episodeTranslationService.metadata(for: self.translation, baseURL: self.baseURL)
+      guard !Task.isCancelled else { return nil }
+      self.metadata = metadata
+      return metadata
+    }
+
     private func load() async {
       let state: LoadState
       do {
@@ -244,6 +254,12 @@ private struct PlayerOpening {
 }
 
 private struct QualityRow: View {
+  // MARK: Nested Types
+
+  private struct SystemPlayerOpenError: LocalizedError {
+    var errorDescription: String? { String(localized: "Не удалось подготовить видео к воспроизведению.") }
+  }
+
   // MARK: SwiftUI Properties
 
   @Environment(AuthSession.self) private var authSession
@@ -251,6 +267,7 @@ private struct QualityRow: View {
   @Environment(MarkAsWatchedPreferenceRepository.self) private var markAsWatchedPreferenceRepository
   @Environment(PendingWatchedConfirmationRepository.self) private var pendingWatchedConfirmationRepository
   @Environment(\.openURL) private var openURL
+  @Environment(\.openVideo) private var openVideo
   @Environment(\.preferredTitleLanguage) private var preferredTitleLanguage
   #if !os(tvOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -262,10 +279,12 @@ private struct QualityRow: View {
   let quality: EpisodeTranslationPlayback.Quality
   let playback: EpisodeTranslationPlayback
   let translation: EpisodeTranslation
-  let showTitle: ShowTitle
   let episodeLabel: String
   let baseURL: URL
   let website: Website
+  let episodeTranslationService: EpisodeTranslationService
+
+  let loadMetadata: @MainActor () async -> EpisodeTranslationMetadata?
 
   @Binding var playerOpening: PlayerOpening?
 
@@ -280,8 +299,6 @@ private struct QualityRow: View {
   }
 
   private var isOpeningPlayer: Bool { self.playerOpening?.qualityID == self.quality.id }
-
-  private var preferredShowTitle: String { self.showTitle.preferredTitle(using: self.preferredTitleLanguage) }
 
   // MARK: Content Properties
 
@@ -326,6 +343,7 @@ private struct QualityRow: View {
   // MARK: Functions
 
   private func openPlayback() {
+    guard self.playerOpening == nil else { return }
     let player = self.playbackPlayerRepository.get()
     AnalyticsAppDelegate.reportTranslationPlay(
       player,
@@ -334,69 +352,113 @@ private struct QualityRow: View {
       translationKind: self.translation.typeKind,
       videoHeight: self.quality.height,
     )
-    guard self.playerOpening == nil else { return }
 
-    let subtitlesURL = self.playback.subtitlesURL ?? self.playback.subtitlesVTTURL
-    switch player {
-    case .infuse:
-      self.beginOpening { await self.openInInfuse() }
-    case .vlc:
-      self.beginOpening {
-        self.openExternalPlayer(
-          VLCURLBuilder.playbackURL(videoURL: self.quality.videoURL, subtitlesURL: subtitlesURL),
-          appStoreURL: VLCURLBuilder.appStoreURL,
-          errorTitle: String(localized: "Не удалось открыть VLC"),
-        )
-      }
-    case .vidHub:
-      self.beginOpening {
-        self.openExternalPlayer(
-          VidHubURLBuilder.playbackURL(
-            videoURL: self.quality.videoURL,
-            subtitlesURL: subtitlesURL,
-            filename: self.playbackTitle(for: self.preferredShowTitle),
-          ),
-          appStoreURL: VidHubURLBuilder.appStoreURL,
-          errorTitle: String(localized: "Не удалось открыть VidHub"),
-        )
-      }
-    case .senPlayer:
-      self.beginOpening {
-        self.openExternalPlayer(
-          SenPlayerURLBuilder.playbackURL(
-            videoURL: self.quality.videoURL,
-            subtitlesURL: subtitlesURL,
-            name: self.playbackTitle(for: self.preferredShowTitle),
-          ),
-          appStoreURL: SenPlayerURLBuilder.appStoreURL,
-          errorTitle: String(localized: "Не удалось открыть SenPlayer"),
-        )
-      }
-    case .system:
-      break
-    #if os(iOS)
-      case .browser:
-        self.beginOpening { self.openInBrowser() }
-    #endif
-    }
-  }
-
-  private func beginOpening(_ open: @escaping @MainActor () async -> Void) {
+    let sessionID = self.authSession.sessionID
     let task = Task {
-      guard !Task.isCancelled else {
+      #if os(iOS)
+        let metadata = player == .browser ? nil : await self.loadMetadata()
+      #else
+        let metadata = await self.loadMetadata()
+      #endif
+      guard !Task.isCancelled, self.authSession.sessionID == sessionID else {
         self.playerOpening = nil
         return
       }
-      await open()
+
+      await self.openPlayback(in: player, metadata: metadata)
     }
     withAnimation {
       self.playerOpening = PlayerOpening(qualityID: self.quality.id, task: task)
     }
   }
 
-  private func openInInfuse() async {
+  private func openPlayback(in player: PlaybackPlayer, metadata: EpisodeTranslationMetadata?) async {
+    let title = metadata?.preferredShowTitle(using: self.preferredTitleLanguage)
+    let episodeLabel = metadata?.episodeLabel ?? self.episodeLabel
+    let filename = title.map { "\(episodeLabel) • \($0)" } ?? episodeLabel
+    let subtitlesURL = self.playback.subtitlesURL ?? self.playback.subtitlesVTTURL
+
+    switch player {
+    case .infuse:
+      await self.openInInfuse(filename: filename, showTitle: title, episodeLabel: episodeLabel)
+    case .vlc:
+      self.openExternalPlayer(
+        VLCURLBuilder.playbackURL(videoURL: self.quality.videoURL, subtitlesURL: subtitlesURL),
+        appStoreURL: VLCURLBuilder.appStoreURL,
+        errorTitle: String(localized: "Не удалось открыть VLC"),
+        showTitle: title,
+        episodeLabel: episodeLabel,
+      )
+    case .vidHub:
+      self.openExternalPlayer(
+        VidHubURLBuilder.playbackURL(videoURL: self.quality.videoURL, subtitlesURL: subtitlesURL, filename: filename),
+        appStoreURL: VidHubURLBuilder.appStoreURL,
+        errorTitle: String(localized: "Не удалось открыть VidHub"),
+        showTitle: title,
+        episodeLabel: episodeLabel,
+      )
+    case .senPlayer:
+      self.openExternalPlayer(
+        SenPlayerURLBuilder.playbackURL(videoURL: self.quality.videoURL, subtitlesURL: subtitlesURL, name: filename),
+        appStoreURL: SenPlayerURLBuilder.appStoreURL,
+        errorTitle: String(localized: "Не удалось открыть SenPlayer"),
+        showTitle: title,
+        episodeLabel: episodeLabel,
+      )
+    case .system:
+      self.openInSystemPlayer(
+        metadata: .init(
+          title: title,
+          subtitle: metadata?.episodeSubtitle(fallbackLabel: self.episodeLabel) ?? self.episodeLabel,
+          artworkURL: metadata?.posterURL,
+          description: metadata?.description,
+          genre: metadata.flatMap { $0.genres.isEmpty ? nil : $0.genres.joined(separator: ", ") },
+          releaseYear: metadata?.year,
+        ),
+      )
+    #if os(iOS)
+      case .browser:
+        self.openInBrowser()
+    #endif
+    }
+  }
+
+  private func openInSystemPlayer(metadata: OpenVideoAction.Metadata) {
+    let sessionID = self.authSession.sessionID
+    let authSession = self.authSession
+    let preference = self.markAsWatchedPreferenceRepository
+    let service = self.episodeTranslationService
+    let repository = self.pendingWatchedConfirmationRepository
+    let translationID = self.translation.id
+    let baseURL = self.baseURL
+
+    self.openVideo(
+      self.quality.videoURL,
+      metadata: metadata,
+      subtitlesVTTURL: self.playback.subtitlesVTTURL,
+      subtitlesLanguage: self.translation.typeLang,
+      progressMilestone: .init(fraction: 0.8) {
+        guard authSession.sessionID == sessionID, preference.get() == .automatic else { return }
+        do {
+          try await service.markWatched(translationID: translationID, baseURL: baseURL)
+          guard authSession.sessionID == sessionID else { return }
+          repository.complete(translationID: translationID)
+        }
+        catch {
+          return
+        }
+      },
+      completion: { presented in
+        self.playerOpening = nil
+        if !presented {
+          self.playerOpenError = (String(localized: "Не удалось открыть системный плеер"), SystemPlayerOpenError())
+        }
+      },
+    )
+  }
+
+  private func openInInfuse(filename: String, showTitle: String?, episodeLabel: String) async {
     var hostedSubtitle: (server: InfuseSubtitleServer, url: URL)?
-    let title = self.preferredShowTitle
     let errorTitle = String(localized: "Не удалось открыть Infuse")
 
     let url: URL
@@ -416,7 +478,7 @@ private struct QualityRow: View {
         let playbackURL = InfuseURLBuilder.playbackURL(
           videoURL: self.quality.videoURL,
           subtitlesURL: hostedSubtitle?.url,
-          filename: self.playbackTitle(for: title),
+          filename: filename,
         )
       else { throw URLError(.badURL) }
       url = playbackURL
@@ -434,7 +496,7 @@ private struct QualityRow: View {
       self.playerOpening = nil
 
       if accepted {
-        self.saveWatchedConfirmation(showTitle: title)
+        self.saveWatchedConfirmation(showTitle: showTitle, episodeLabel: episodeLabel)
       }
       else {
         subtitleServer?.stop()
@@ -443,18 +505,23 @@ private struct QualityRow: View {
     }
   }
 
-  private func openExternalPlayer(_ url: URL?, appStoreURL: URL, errorTitle: String) {
+  private func openExternalPlayer(
+    _ url: URL?,
+    appStoreURL: URL,
+    errorTitle: String,
+    showTitle: String?,
+    episodeLabel: String,
+  ) {
     guard let url else {
       self.playerOpening = nil
       self.playerOpenError = (errorTitle, URLError(.badURL))
       return
     }
 
-    let title = self.preferredShowTitle
     self.openURL(url) { accepted in
       self.playerOpening = nil
       if accepted {
-        self.saveWatchedConfirmation(showTitle: title)
+        self.saveWatchedConfirmation(showTitle: showTitle, episodeLabel: episodeLabel)
       }
       else {
         self.openPlayerAppStore(appStoreURL, errorTitle: errorTitle)
@@ -471,15 +538,11 @@ private struct QualityRow: View {
     }
   #endif
 
-  private func playbackTitle(for showTitle: String) -> String {
-    "\(self.episodeLabel) • \(showTitle)"
-  }
-
-  private func saveWatchedConfirmation(showTitle: String) {
+  private func saveWatchedConfirmation(showTitle: String?, episodeLabel: String) {
     guard self.markAsWatchedPreferenceRepository.get() == .automatic else { return }
     self.pendingWatchedConfirmationRepository.entry = .init(
-      showTitle: showTitle,
-      episodeLabel: self.episodeLabel,
+      showTitle: showTitle ?? String(localized: "Отметить серию просмотренной?"),
+      episodeLabel: episodeLabel,
       translationID: self.translation.id,
     )
   }

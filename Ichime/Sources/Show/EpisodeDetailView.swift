@@ -4,6 +4,37 @@ import IchimeShow
 import IchimeShowEpisode
 import SwiftUI
 
+struct EpisodeDetailSheet: View {
+  // MARK: Properties
+
+  let episodeID: Int
+  let episodeLabel: String
+  let showTitle: ShowTitle
+  let website: Website
+  let episodeTranslationService: EpisodeTranslationService
+
+  // MARK: Content Properties
+
+  var body: some View {
+    NavigationStack {
+      EpisodeDetailView(
+        episodeID: self.episodeID,
+        episodeLabel: self.episodeLabel,
+        showTitle: self.showTitle,
+        website: self.website,
+        episodeTranslationService: self.episodeTranslationService,
+      )
+    }
+    .modifier(
+      WatchedConfirmationAlert(
+        source: .live,
+        website: self.website,
+        episodeTranslationService: self.episodeTranslationService,
+      )
+    )
+  }
+}
+
 struct EpisodeDetailView: View {
   // MARK: Nested Types
 
@@ -60,7 +91,6 @@ struct EpisodeDetailView: View {
               NavigationLink {
                 TranslationQualityView(
                   translation: translation,
-                  showTitle: self.showTitle,
                   episodeLabel: self.episodeLabel,
                   website: self.website,
                   episodeTranslationService: self.episodeTranslationService,
