@@ -90,7 +90,7 @@ private struct ArtworkBackdrop: View {
   }
 }
 
-struct ArtworkScrollView<Content: View>: View {
+struct ArtworkScrollView<Content: View, Footer: View>: View {
   // MARK: SwiftUI Properties
 
   @State private var contentHeight: CGFloat = 0
@@ -104,16 +104,58 @@ struct ArtworkScrollView<Content: View>: View {
   let showsArtwork: Bool
   let content: Content
 
+  private let footer: Footer?
+  private let footerSpacing: CGFloat
+
   private let artworkAspectRatio: CGFloat = 0.7123
   private let artworkOverlayHeight: CGFloat = 240
 
   // MARK: Lifecycle
 
-  init(posterURL: URL?, backgroundURL: URL?, showsArtwork: Bool = true, @ViewBuilder content: () -> Content) {
+  init(posterURL: URL?, backgroundURL: URL?, showsArtwork: Bool = true, @ViewBuilder content: () -> Content)
+  where Footer == EmptyView {
+    self.init(
+      posterURL: posterURL,
+      backgroundURL: backgroundURL,
+      showsArtwork: showsArtwork,
+      content: content(),
+      footer: nil,
+      footerSpacing: 0,
+    )
+  }
+
+  init(
+    posterURL: URL?,
+    backgroundURL: URL?,
+    showsArtwork: Bool = true,
+    spacing: CGFloat,
+    @ViewBuilder content: () -> Content,
+    @ViewBuilder footer: () -> Footer,
+  ) {
+    self.init(
+      posterURL: posterURL,
+      backgroundURL: backgroundURL,
+      showsArtwork: showsArtwork,
+      content: content(),
+      footer: footer(),
+      footerSpacing: spacing,
+    )
+  }
+
+  private init(
+    posterURL: URL?,
+    backgroundURL: URL?,
+    showsArtwork: Bool,
+    content: Content,
+    footer: Footer?,
+    footerSpacing: CGFloat,
+  ) {
     self.posterURL = posterURL
     self.backgroundURL = backgroundURL ?? posterURL
     self.showsArtwork = showsArtwork
-    self.content = content()
+    self.content = content
+    self.footer = footer
+    self.footerSpacing = footerSpacing
   }
 
   // MARK: Content Properties
@@ -127,7 +169,7 @@ struct ArtworkScrollView<Content: View>: View {
       let contentPadding = max(0, artworkHeight - transitionHeight - insets.top)
 
       ScrollView {
-        self.content
+        self.scrollContent(insets: insets)
           .frame(maxWidth: .infinity)
           .padding(.top, self.showsArtwork && self.posterURL != nil ? contentPadding : 0)
           .frame(minHeight: viewport.size.height, alignment: .top)
@@ -153,10 +195,32 @@ struct ArtworkScrollView<Content: View>: View {
         self.scrollDistance = current.contentOffset.y + restingTopInset
         self.contentHeight = current.contentSize.height
       }
+      .ignoresSafeArea(.container, edges: self.footer == nil ? [] : [.horizontal, .bottom])
     }
   }
 
   // MARK: Content Methods
+
+  @ViewBuilder
+  private func scrollContent(insets: EdgeInsets) -> some View {
+    if let footer = self.footer {
+      let horizontalInsets = EdgeInsets(top: 0, leading: insets.leading, bottom: 0, trailing: insets.trailing)
+
+      VStack(spacing: self.footerSpacing) {
+        self.content.safeAreaPadding(horizontalInsets)
+
+        footer
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .padding(.vertical, self.footerSpacing)
+          .safeAreaPadding(horizontalInsets)
+          .safeAreaPadding(.bottom, insets.bottom)
+          .background(.thinMaterial, ignoresSafeAreaEdges: [])
+      }
+    }
+    else {
+      self.content
+    }
+  }
 
   private func artworkBackground(viewportHeight: CGFloat, insets: EdgeInsets, transitionHeight: CGFloat) -> some View {
     AsyncImage(url: self.backgroundURL, transaction: .init(animation: .default)) { backgroundPhase in

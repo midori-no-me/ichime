@@ -160,74 +160,86 @@ struct ShowDetailView: View {
       let relatedShowsLoadID = self.relatedShowsLoadID
 
       GeometryReader { viewport in
-        ArtworkScrollView(posterURL: show.posterURL, backgroundURL: show.smallPosterURL, showsArtwork: !usesColumns) {
-          VStack(spacing: LayoutSpacing.section) {
-            if usesColumns {
-              self.wideHeader(for: show, maximumHeight: viewport.size.height)
-                #if os(tvOS)
-                  .focusSection()
-                #endif
-            }
-            else {
-              self.metadata(for: show)
-                .padding(.top, 100)
-            }
+        let sections = VStack(spacing: LayoutSpacing.section) {
+          if usesColumns {
+            self.wideHeader(for: show, maximumHeight: viewport.size.height)
+              #if os(tvOS)
+                .focusSection()
+              #endif
+          }
+          else {
+            self.metadata(for: show)
+              .padding(.top, 100)
+          }
 
-            if !show.episodes.isEmpty {
-              EpisodeCardsSection(
-                episodes: show.episodes,
-                title: show.title,
-              )
-            }
+          if !show.episodes.isEmpty {
+            EpisodeCardsSection(
+              episodes: show.episodes,
+              title: show.title,
+            )
+          }
 
-            if !show.screenshotURLs.isEmpty {
-              ShowScreenshotsSection(screenshots: show.screenshotURLs) { index in
-                self.screenshotGallery = .init(screenshots: show.screenshotURLs, selectedIndex: index)
-              }
+          if !show.screenshotURLs.isEmpty {
+            ShowScreenshotsSection(screenshots: show.screenshotURLs) { index in
+              self.screenshotGallery = .init(screenshots: show.screenshotURLs, selectedIndex: index)
             }
+          }
 
-            if !show.characterRoles.isEmpty {
-              ShowCharactersSection(characters: show.characterRoles)
+          if !show.characterRoles.isEmpty {
+            ShowCharactersSection(characters: show.characterRoles)
+          }
+
+          if !show.personRoles.isEmpty {
+            ShowPeopleSection(people: show.personRoles)
+          }
+
+          ForEach(show.relatedShowGroups) { group in
+            RelatedShowsSection(
+              group: group,
+              result: self.relatedShowsResult,
+              retry: self.resetRelatedShows,
+            )
+          }
+
+          if !show.studios.isEmpty || !show.descriptions.isEmpty {
+            ShowStudioAndDescriptionCards(
+              show: show,
+            ) { description in
+              self.descriptionPresentation = .init(description: description)
             }
+          }
 
-            if !show.personRoles.isEmpty {
-              ShowPeopleSection(people: show.personRoles)
-            }
-
-            ForEach(show.relatedShowGroups) { group in
-              RelatedShowsSection(
-                group: group,
-                result: self.relatedShowsResult,
-                retry: self.resetRelatedShows,
-              )
-            }
-
-            if !show.studios.isEmpty || !show.descriptions.isEmpty {
-              ShowStudioAndDescriptionCards(
-                show: show,
-              ) { description in
-                self.descriptionPresentation = .init(description: description)
-              }
-            }
-
+          #if os(iOS)
             ShowInformationSection(show: show)
 
-            #if os(iOS)
-              if !show.links.isEmpty {
-                ExternalLinksSection(links: show.links.map { .init(title: $0.title, url: $0.url) })
-              }
-            #endif
-          }
-          // Keep horizontal carousels at their ideal height so they don't inflate the gaps between sections.
-          .fixedSize(horizontal: false, vertical: true)
-          .horizontalSafeAreaPadding()
-          .task(id: relatedShowsLoadID) {
-            await self.loadRelatedShows(for: show, baseURL: baseURL, loadID: relatedShowsLoadID)
-          }
-          #if !os(tvOS)
-            .safeAreaPadding(.bottom)
+            if !show.links.isEmpty {
+              ExternalLinksSection(links: show.links.map { .init(title: $0.title, url: $0.url) })
+            }
           #endif
         }
+        // Keep horizontal carousels at their ideal height so they don't inflate the gaps between sections.
+        .fixedSize(horizontal: false, vertical: true)
+        .horizontalSafeAreaPadding()
+        .task(id: relatedShowsLoadID) {
+          await self.loadRelatedShows(for: show, baseURL: baseURL, loadID: relatedShowsLoadID)
+        }
+
+        #if os(tvOS)
+          ArtworkScrollView(
+            posterURL: show.posterURL,
+            backgroundURL: show.smallPosterURL,
+            showsArtwork: !usesColumns,
+            spacing: LayoutSpacing.section,
+          ) {
+            sections
+          } footer: {
+            ShowInformationSection(show: show)
+          }
+        #else
+          ArtworkScrollView(posterURL: show.posterURL, backgroundURL: show.smallPosterURL, showsArtwork: !usesColumns) {
+            sections.safeAreaPadding(.bottom)
+          }
+        #endif
       }
     }
     else {
