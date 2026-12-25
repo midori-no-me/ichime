@@ -4,6 +4,14 @@ import IchimeShowEpisode
 import SwiftUI
 
 struct RecentVideosSection: View {
+  var body: some View {
+    RecentVideosFeed { configuration in
+      PaginatedShowCardSection(configuration: configuration, route: .recentVideos)
+    }
+  }
+}
+
+struct RecentVideosFeed<Content: View>: View {
   // MARK: SwiftUI Properties
 
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
@@ -12,7 +20,7 @@ struct RecentVideosSection: View {
 
   // MARK: Properties
 
-  var showsGrid = false
+  @ViewBuilder let content: (PaginatedShowCardConfiguration<RecentEpisodeVideo, Int, RecentVideoCard>) -> Content
 
   // MARK: Content Properties
 
@@ -20,12 +28,10 @@ struct RecentVideosSection: View {
     let baseURL = self.websiteBaseURLs.hentai365
     let activeTypes = self.activeEpisodeTranslationTypes[.hentai365] ?? EpisodeTranslationType.allCases
 
-    PaginatedShowCardSection(
+    let configuration = PaginatedShowCardConfiguration(
       title: "Новые видео",
       emptyDescription: "Новых видео пока нет.",
-      route: .recentVideos,
-      gridScreen: .recentVideos(website: .hentai365),
-      showsGrid: self.showsGrid,
+      screen: .recentVideos(website: .hentai365),
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.episodeTranslationService.loadRecentVideos(
@@ -36,25 +42,39 @@ struct RecentVideosSection: View {
         return (page.videos, page.nextOffset)
       },
     ) { video in
-      EpisodeDetailButton(
-        episodeID: video.episodeID,
-        episodeLabel: video.episodeLabel,
-        showTitle: video.showTitle,
-      ) {
-        ShowCard(
-          imageURL: video.posterURL,
-          topChips: [],
-          bottomChips: [video.translation.author, video.episodeTitle],
-          label: ShowTitleView(title: video.showTitle),
-        )
-      }
-      #if os(tvOS)
-        .buttonStyle(.borderless)
-      #else
-        .buttonStyle(.plain)
-      #endif
+      RecentVideoCard(video: video)
     }
-    .id(Set(activeTypes))
-    .id(baseURL)
+
+    return self.content(configuration)
+      .id(Set(activeTypes))
+      .id(baseURL)
+  }
+}
+
+struct RecentVideoCard: View {
+  // MARK: Properties
+
+  let video: RecentEpisodeVideo
+
+  // MARK: Content Properties
+
+  var body: some View {
+    EpisodeDetailButton(
+      episodeID: self.video.episodeID,
+      episodeLabel: self.video.episodeLabel,
+      showTitle: self.video.showTitle,
+    ) {
+      ShowCard(
+        imageURL: self.video.posterURL,
+        topChips: [],
+        bottomChips: [self.video.translation.author, self.video.episodeTitle],
+        label: ShowTitleView(title: self.video.showTitle),
+      )
+    }
+    #if os(tvOS)
+      .buttonStyle(.borderless)
+    #else
+      .buttonStyle(.plain)
+    #endif
   }
 }

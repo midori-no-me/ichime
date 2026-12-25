@@ -19,7 +19,7 @@ struct StudioShowsView: View {
   var body: some View {
     let baseURL = self.websiteBaseURLs[self.activeWebsite]
 
-    PaginatedShowCardGrid(
+    let configuration = PaginatedShowCardConfiguration(
       title: "\(self.studioName)",
       emptyDescription: "Тайтлы студии не найдены.",
       screen: .studioShows(website: self.activeWebsite),
@@ -37,6 +37,8 @@ struct StudioShowsView: View {
         show: show,
       )
     }
-    .id(baseURL)
+
+    return PaginatedShowCardGrid(configuration: configuration)
+      .id(baseURL)
   }
 }

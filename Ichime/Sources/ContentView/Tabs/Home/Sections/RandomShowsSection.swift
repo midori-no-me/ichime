@@ -2,6 +2,14 @@ import IchimeShowCatalog
 import SwiftUI
 
 struct RandomShowsSection: View {
+  var body: some View {
+    RandomShowsFeed { configuration in
+      PaginatedShowCardSection(configuration: configuration, route: .random)
+    }
+  }
+}
+
+struct RandomShowsFeed<Content: View>: View {
   // MARK: SwiftUI Properties
 
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
@@ -10,19 +18,17 @@ struct RandomShowsSection: View {
 
   // MARK: Properties
 
-  var showsGrid = false
+  @ViewBuilder let content: (PaginatedShowCardConfiguration<ShowPreview, Int, ShowPreviewCard>) -> Content
 
   // MARK: Content Properties
 
   var body: some View {
     let baseURL = self.websiteBaseURLs.hentai365
 
-    PaginatedShowCardSection(
+    let configuration = PaginatedShowCardConfiguration(
       title: "Случайные",
       emptyDescription: "Ничего не нашлось.",
-      route: .random,
-      gridScreen: .randomShows(website: .hentai365),
-      showsGrid: self.showsGrid,
+      screen: .randomShows(website: .hentai365),
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.catalogService.loadRandom(baseURL: baseURL, offset: offset)
@@ -31,7 +37,9 @@ struct RandomShowsSection: View {
     ) { show in
       ShowPreviewCard(show: show)
     }
-    .id(self.shikimoriBaseURL)
-    .id(baseURL)
+
+    return self.content(configuration)
+      .id(self.shikimoriBaseURL)
+      .id(baseURL)
   }
 }

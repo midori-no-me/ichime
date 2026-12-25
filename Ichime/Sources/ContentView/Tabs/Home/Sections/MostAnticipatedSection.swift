@@ -3,6 +3,14 @@ import IchimeShowCatalog
 import SwiftUI
 
 struct MostAnticipatedSection: View {
+  var body: some View {
+    MostAnticipatedFeed { configuration in
+      PaginatedShowCardSection(configuration: configuration, route: .mostAnticipated)
+    }
+  }
+}
+
+struct MostAnticipatedFeed<Content: View>: View {
   // MARK: SwiftUI Properties
 
   @Environment(.activeWebsite) private var activeWebsite
@@ -12,19 +20,17 @@ struct MostAnticipatedSection: View {
 
   // MARK: Properties
 
-  var showsGrid = false
+  @ViewBuilder let content: (PaginatedShowCardConfiguration<ShowPreview, Int, ShowPreviewCard>) -> Content
 
   // MARK: Content Properties
 
   var body: some View {
     let baseURL = self.websiteBaseURLs[self.activeWebsite]
 
-    PaginatedShowCardSection(
+    let configuration = PaginatedShowCardConfiguration(
       title: "Самые ожидаемые",
       emptyDescription: "Ничего не нашлось.",
-      route: .mostAnticipated,
-      gridScreen: .mostAnticipatedShows(website: self.activeWebsite),
-      showsGrid: self.showsGrid,
+      screen: .mostAnticipatedShows(website: self.activeWebsite),
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.catalogService.loadMostAnticipated(
@@ -37,7 +43,9 @@ struct MostAnticipatedSection: View {
     ) { show in
       ShowPreviewCard(show: show)
     }
-    .id(self.shikimoriBaseURL)
-    .id(baseURL)
+
+    return self.content(configuration)
+      .id(self.shikimoriBaseURL)
+      .id(baseURL)
   }
 }

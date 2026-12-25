@@ -39,15 +39,42 @@ struct AppNavigationStack<Content: View>: View {
             StudioShowsView(studioID: id, studioName: name)
           case .episodes(let episodes, let title):
             EpisodeListView(episodes: episodes, title: title)
-          case .currentlyWatching: CurrentlyWatchingSection(showsGrid: true)
-          case .mostAnticipated: MostAnticipatedSection(showsGrid: true)
-          case .mostPopular: MostPopularSection(showsGrid: true)
-          case .ongoings: OngoingsSection(showsGrid: true)
-          case .random: RandomShowsSection(showsGrid: true)
-          case .recentVideos: RecentVideosSection(showsGrid: true)
-          case .seasonal(let period): SeasonalSection(showsGrid: true, period: period)
-          case .topScored: TopScoredSection(showsGrid: true)
-          case .upcomingSeason(let season): UpcomingSeasonSection(showsGrid: true, season: season)
+          case .currentlyWatching:
+            CurrentlyWatchingFeed { configuration in
+              PaginatedShowCardGrid(configuration: configuration)
+            }
+          case .mostAnticipated:
+            MostAnticipatedFeed { configuration in
+              PaginatedShowCardGrid(configuration: configuration)
+            }
+          case .mostPopular:
+            MostPopularFeed { configuration in
+              PaginatedShowCardGrid(configuration: configuration)
+            }
+          case .ongoings:
+            OngoingsFeed { configuration in
+              PaginatedShowCardGrid(configuration: configuration)
+            }
+          case .random:
+            RandomShowsFeed { configuration in
+              PaginatedShowCardGrid(configuration: configuration)
+            }
+          case .recentVideos:
+            RecentVideosFeed { configuration in
+              PaginatedShowCardGrid(configuration: configuration)
+            }
+          case .seasonal(let period):
+            SeasonalFeed(period: period) { configuration in
+              PaginatedShowCardGrid(configuration: configuration)
+            }
+          case .topScored:
+            TopScoredFeed { configuration in
+              PaginatedShowCardGrid(configuration: configuration)
+            }
+          case .upcomingSeason(let season):
+            UpcomingSeasonFeed(season: season) { configuration in
+              PaginatedShowCardGrid(configuration: configuration)
+            }
           }
         }
     }

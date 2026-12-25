@@ -4,6 +4,20 @@ import IchimeShowCatalog
 import SwiftUI
 
 struct SeasonalSection: View {
+  // MARK: Properties
+
+  let period: CatalogService.Period
+
+  // MARK: Content Properties
+
+  var body: some View {
+    SeasonalFeed(period: self.period) { configuration in
+      PaginatedShowCardSection(configuration: configuration, route: .seasonal(self.period))
+    }
+  }
+}
+
+struct SeasonalFeed<Content: View>: View {
   // MARK: SwiftUI Properties
 
   @Environment(.activeWebsite) private var activeWebsite
@@ -12,8 +26,8 @@ struct SeasonalSection: View {
 
   // MARK: Properties
 
-  var showsGrid = false
   let period: CatalogService.Period
+  @ViewBuilder let content: (PaginatedShowCardConfiguration<ShowPreview, Int, ShowPreviewCard>) -> Content
 
   // MARK: Computed Properties
 
@@ -36,12 +50,10 @@ struct SeasonalSection: View {
   var body: some View {
     let baseURL = self.websiteBaseURLs[self.activeWebsite]
 
-    PaginatedShowCardSection(
+    let configuration = PaginatedShowCardConfiguration(
       title: self.title,
       emptyDescription: "Ничего не нашлось.",
-      route: .seasonal(self.period),
-      gridScreen: self.gridScreen,
-      showsGrid: self.showsGrid,
+      screen: self.gridScreen,
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.catalogService.loadSeasonal(baseURL: baseURL, period: self.period, offset: offset)
@@ -53,7 +65,9 @@ struct SeasonalSection: View {
         showsSeason: self.activeWebsite == .hentai365,
       )
     }
-    .id(self.period)
-    .id(baseURL)
+
+    return self.content(configuration)
+      .id(self.period)
+      .id(baseURL)
   }
 }

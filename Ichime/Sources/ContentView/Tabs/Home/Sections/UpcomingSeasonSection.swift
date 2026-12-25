@@ -3,6 +3,20 @@ import IchimeShowCatalog
 import SwiftUI
 
 struct UpcomingSeasonSection: View {
+  // MARK: Properties
+
+  let season: AiringSeason
+
+  // MARK: Content Properties
+
+  var body: some View {
+    UpcomingSeasonFeed(season: self.season) { configuration in
+      PaginatedShowCardSection(configuration: configuration, route: .upcomingSeason(self.season))
+    }
+  }
+}
+
+struct UpcomingSeasonFeed<Content: View>: View {
   // MARK: SwiftUI Properties
 
   @Environment(CatalogService.self) private var catalogService
@@ -11,20 +25,18 @@ struct UpcomingSeasonSection: View {
 
   // MARK: Properties
 
-  var showsGrid = false
   let season: AiringSeason
+  @ViewBuilder let content: (PaginatedShowCardConfiguration<ShowPreview, Int, ShowPreviewCard>) -> Content
 
   // MARK: Content Properties
 
   var body: some View {
     let baseURL = self.websiteBaseURLs.anime365
 
-    PaginatedShowCardSection(
+    let configuration = PaginatedShowCardConfiguration(
       title: LocalizedStringKey(self.season.cardLabel),
       emptyDescription: "Ничего не нашлось.",
-      route: .upcomingSeason(self.season),
-      gridScreen: .seasonShows(website: .anime365),
-      showsGrid: self.showsGrid,
+      screen: .seasonShows(website: .anime365),
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.catalogService.loadUpcomingSeason(
@@ -40,8 +52,10 @@ struct UpcomingSeasonSection: View {
         showsSeason: false,
       )
     }
-    .id(self.season)
-    .id(self.shikimoriBaseURL)
-    .id(baseURL)
+
+    return self.content(configuration)
+      .id(self.season)
+      .id(self.shikimoriBaseURL)
+      .id(baseURL)
   }
 }

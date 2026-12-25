@@ -18,6 +18,17 @@ struct PaginatedShowCardGrid<Item: Hashable & Sendable, Cursor, Card: View>: Vie
 
   private var layout = ShowCardLayout()
 
+  // MARK: Lifecycle
+
+  init(configuration: PaginatedShowCardConfiguration<Item, Cursor, Card>) {
+    self.title = configuration.title
+    self.emptyDescription = configuration.emptyDescription
+    self.screen = configuration.screen
+    self.initialCursor = configuration.initialCursor
+    self.loadPage = configuration.loadPage
+    self.renderCard = configuration.renderCard
+  }
+
   // MARK: Content Properties
 
   var body: some View {

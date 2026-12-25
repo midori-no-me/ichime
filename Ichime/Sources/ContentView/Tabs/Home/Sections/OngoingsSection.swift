@@ -4,6 +4,14 @@ import IchimeShowCatalog
 import SwiftUI
 
 struct OngoingsSection: View {
+  var body: some View {
+    OngoingsFeed { configuration in
+      PaginatedShowCardSection(configuration: configuration, route: .ongoings)
+    }
+  }
+}
+
+struct OngoingsFeed<Content: View>: View {
   // MARK: SwiftUI Properties
 
   @Environment(.activeWebsite) private var activeWebsite
@@ -12,7 +20,7 @@ struct OngoingsSection: View {
 
   // MARK: Properties
 
-  var showsGrid = false
+  @ViewBuilder let content: (PaginatedShowCardConfiguration<ShowPreview, Int, ShowPreviewCard>) -> Content
 
   // MARK: Content Properties
 
@@ -20,12 +28,10 @@ struct OngoingsSection: View {
     let baseURL = self.websiteBaseURLs[self.activeWebsite]
     let currentSeason = AiringSeason.current()
 
-    PaginatedShowCardSection(
+    let configuration = PaginatedShowCardConfiguration(
       title: "Онгоинги",
       emptyDescription: "Ничего не нашлось.",
-      route: .ongoings,
-      gridScreen: .ongoingShows(website: self.activeWebsite),
-      showsGrid: self.showsGrid,
+      screen: .ongoingShows(website: self.activeWebsite),
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.catalogService.loadOngoings(baseURL: baseURL, offset: offset)
@@ -37,6 +43,8 @@ struct OngoingsSection: View {
         showsSeason: show.airingSeason != currentSeason,
       )
     }
-    .id(baseURL)
+
+    return self.content(configuration)
+      .id(baseURL)
   }
 }

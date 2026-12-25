@@ -3,6 +3,14 @@ import IchimeShowCatalog
 import SwiftUI
 
 struct MostPopularSection: View {
+  var body: some View {
+    MostPopularFeed { configuration in
+      PaginatedShowCardSection(configuration: configuration, route: .mostPopular)
+    }
+  }
+}
+
+struct MostPopularFeed<Content: View>: View {
   // MARK: SwiftUI Properties
 
   @Environment(.activeWebsite) private var activeWebsite
@@ -12,19 +20,17 @@ struct MostPopularSection: View {
 
   // MARK: Properties
 
-  var showsGrid = false
+  @ViewBuilder let content: (PaginatedShowCardConfiguration<ShowPreview, Int, ShowPreviewCard>) -> Content
 
   // MARK: Content Properties
 
   var body: some View {
     let baseURL = self.websiteBaseURLs[self.activeWebsite]
 
-    PaginatedShowCardSection(
+    let configuration = PaginatedShowCardConfiguration(
       title: "Наиболее популярные",
       emptyDescription: "Ничего не нашлось.",
-      route: .mostPopular,
-      gridScreen: .mostPopularShows(website: self.activeWebsite),
-      showsGrid: self.showsGrid,
+      screen: .mostPopularShows(website: self.activeWebsite),
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.catalogService.loadMostPopular(
@@ -37,7 +43,9 @@ struct MostPopularSection: View {
     ) { show in
       ShowPreviewCard(show: show)
     }
-    .id(self.shikimoriBaseURL)
-    .id(baseURL)
+
+    return self.content(configuration)
+      .id(self.shikimoriBaseURL)
+      .id(baseURL)
   }
 }
