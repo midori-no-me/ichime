@@ -1,12 +1,13 @@
 import Foundation
 import IchimeSettings
 import IchimeShow
+import OrderedCollections
 import SwiftUI
 
 struct ShowTitleView: View {
   // MARK: SwiftUI Properties
 
-  @Environment(\.preferredTitleLanguage) private var preferredTitleLanguage
+  @Environment(\.preferredTitleLanguageOrder) private var preferredTitleLanguageOrder
 
   // MARK: Properties
 
@@ -15,7 +16,7 @@ struct ShowTitleView: View {
   // MARK: Content Properties
 
   var body: some View {
-    let displayTitle = self.title.preferredTitle(using: self.preferredTitleLanguage)
+    let displayTitle = self.title.preferredTitle(using: self.preferredTitleLanguageOrder)
 
     Text(verbatim: displayTitle.isEmpty ? " " : displayTitle)
       .accessibilityHidden(displayTitle.isEmpty)
@@ -23,12 +24,19 @@ struct ShowTitleView: View {
 }
 
 #Preview {
-  @Previewable @State var repository = PreferredTitleLanguageRepository()
+  @Previewable @State var repository = PreferredTitleLanguageRepository(
+    userDefaults: UserDefaults(suiteName: "ShowTitlePreview")
+  )
 
   NavigationStack {
     List {
-      PreferredTitleLanguagePicker(preferredTitleLanguageRepository: repository)
-        .pickerStyle(.inline)
+      NavigationLink("Язык названий тайтлов") {
+        #if os(tvOS)
+          TVTitleLanguageOrderView(repository: repository)
+        #else
+          TitleLanguageOrderView(repository: repository)
+        #endif
+      }
 
       Section("Чёрный клевер / Burakku Kurōbā") {
         ShowTitleView(title: ShowTitle(.init(romaji: "Burakku Kurōbā", ru: "Чёрный клевер", en: "Black Clover")))
@@ -39,5 +47,5 @@ struct ShowTitleView: View {
       }
     }
   }
-  .environment(\.preferredTitleLanguage, repository.get())
+  .environment(\.preferredTitleLanguageOrder, repository.order)
 }

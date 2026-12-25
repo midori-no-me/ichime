@@ -17,8 +17,15 @@ struct LocalizationSettingsView: View {
         self.episodeTranslationLink("Hentai 365", repository: self.hentai365EpisodeTranslationRepository)
       }
 
-      PreferredTitleLanguagePicker(preferredTitleLanguageRepository: self.preferredTitleLanguageRepository)
-        .pickerStyle(.inline)
+      Section {
+        NavigationLink("Названия тайтлов") {
+          #if os(tvOS)
+            TVTitleLanguageOrderView(repository: self.preferredTitleLanguageRepository)
+          #else
+            TitleLanguageOrderView(repository: self.preferredTitleLanguageRepository)
+          #endif
+        }
+      }
 
       Section {
         Button("Открыть настройки") {

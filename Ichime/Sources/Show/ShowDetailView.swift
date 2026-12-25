@@ -6,6 +6,7 @@ import IchimeShowCatalog
 import IchimeShowDetails
 import IchimeShowEpisode
 import IchimeUtils
+import OrderedCollections
 import SwiftUI
 
 struct ShowDetailView: View {
@@ -38,7 +39,7 @@ struct ShowDetailView: View {
   // MARK: SwiftUI Properties
 
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
-  @Environment(\.preferredTitleLanguage) private var preferredTitleLanguage
+  @Environment(\.preferredTitleLanguageOrder) private var preferredTitleLanguageOrder
   @State private var state: LoadState = .loading
   @State private var isLoading = false
   @State private var relatedShowsResult: Result<[Int: ShowDetails.RelatedShowPreview], any Error>?
@@ -122,8 +123,8 @@ struct ShowDetailView: View {
       }
     }
     #if os(iOS)
-      .navigationTitle(Text(verbatim: showTitle?.preferredTitle(using: self.preferredTitleLanguage) ?? ""))
-      .navigationSubtitle(Text(verbatim: showTitle?.secondaryTitle(using: self.preferredTitleLanguage) ?? ""))
+      .navigationTitle(Text(verbatim: showTitle?.preferredTitle(using: self.preferredTitleLanguageOrder) ?? ""))
+      .navigationSubtitle(Text(verbatim: showTitle?.secondaryTitle(using: self.preferredTitleLanguageOrder) ?? ""))
       .toolbar {
         ToolbarItemGroup {
           Button("Добавить в список", systemImage: "rectangle.stack.badge.plus.fill") {
@@ -336,9 +337,9 @@ struct ShowDetailView: View {
 
   private func primaryAndSecondaryTitlesView(showTitle: ShowTitle) -> some View {
     VStack(alignment: .leading, spacing: 4) {
-      self.primaryTitleView(title: showTitle.preferredTitle(using: self.preferredTitleLanguage))
+      self.primaryTitleView(title: showTitle.preferredTitle(using: self.preferredTitleLanguageOrder))
 
-      if let secondaryTitle = showTitle.secondaryTitle(using: self.preferredTitleLanguage) {
+      if let secondaryTitle = showTitle.secondaryTitle(using: self.preferredTitleLanguageOrder) {
         self.secondaryTitleView(title: secondaryTitle)
       }
     }

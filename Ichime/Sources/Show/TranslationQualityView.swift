@@ -5,6 +5,7 @@ import IchimeCore
 import IchimeSettings
 import IchimeShowEpisode
 import InfuseKit
+import OrderedCollections
 import SenPlayerKit
 import SwiftUI
 import VLCKit
@@ -268,7 +269,7 @@ private struct QualityRow: View {
   @Environment(PendingWatchedConfirmationRepository.self) private var pendingWatchedConfirmationRepository
   @Environment(\.openURL) private var openURL
   @Environment(\.openVideo) private var openVideo
-  @Environment(\.preferredTitleLanguage) private var preferredTitleLanguage
+  @Environment(\.preferredTitleLanguageOrder) private var preferredTitleLanguageOrder
   #if !os(tvOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
   #endif
@@ -373,7 +374,7 @@ private struct QualityRow: View {
   }
 
   private func openPlayback(in player: PlaybackPlayer, metadata: EpisodeTranslationMetadata?) async {
-    let title = metadata?.preferredShowTitle(using: self.preferredTitleLanguage)
+    let title = metadata?.preferredShowTitle(using: self.preferredTitleLanguageOrder)
     let episodeLabel = metadata?.episodeLabel ?? self.episodeLabel
     let filename = title.map { "\(episodeLabel) • \($0)" } ?? episodeLabel
     let subtitlesURL = self.playback.subtitlesURL ?? self.playback.subtitlesVTTURL

@@ -85,7 +85,7 @@ struct ContentView: View {
     .environment(self.hentai365BaseURLRepository)
     .environment(\.websiteBaseURLs, websiteBaseURLs)
     .environment(\.shikimoriBaseURL, self.shikimoriBaseURLRepository.baseURL)
-    .environment(\.preferredTitleLanguage, self.preferredTitleLanguageRepository.get())
+    .environment(\.preferredTitleLanguageOrder, self.preferredTitleLanguageRepository.order)
     .environment(
       \.activeEpisodeTranslationTypes,
       [
@@ -121,6 +121,6 @@ extension EnvironmentValues {
     hentai365: Hentai365BaseURLRepository.defaultValue,
   )
   @Entry var shikimoriBaseURL: URL = ShikimoriBaseURLRepository.defaultValue
-  @Entry var preferredTitleLanguage: PreferredTitleLanguage = PreferredTitleLanguageRepository.defaultValue
+  @Entry var preferredTitleLanguageOrder = PreferredTitleLanguageRepository.defaultOrder
   @Entry var activeEpisodeTranslationTypes: [Website: [EpisodeTranslationType]] = [:]
 }

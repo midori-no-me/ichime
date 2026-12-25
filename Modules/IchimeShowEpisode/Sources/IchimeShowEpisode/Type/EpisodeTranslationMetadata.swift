@@ -1,6 +1,7 @@
 import Foundation
 import IchimeSettings
 import IchimeShow
+import OrderedCollections
 
 public struct EpisodeTranslationMetadata: Sendable {
   // MARK: Properties
@@ -36,7 +37,7 @@ public struct EpisodeTranslationMetadata: Sendable {
     return "\(label) • \(episodeTitle)"
   }
 
-  public func preferredShowTitle(using language: PreferredTitleLanguage) -> String? {
-    self.localizedShowTitle?.orderedTitles(preferredLanguage: language).first?.title
+  public func preferredShowTitle(using order: OrderedSet<PreferredTitleLanguage>) -> String? {
+    self.localizedShowTitle?.orderedTitles(using: order).values.first
   }
 }

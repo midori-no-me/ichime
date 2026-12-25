@@ -2,6 +2,7 @@ import IchimeCore
 import IchimeSettings
 import IchimeShow
 import IchimeShowEpisode
+import OrderedCollections
 import SwiftUI
 
 struct EpisodeDetailSheet: View {
@@ -49,7 +50,7 @@ struct EpisodeDetailView: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   @Environment(\.activeEpisodeTranslationTypes) private var activeEpisodeTranslationTypes
-  @Environment(\.preferredTitleLanguage) private var preferredTitleLanguage
+  @Environment(\.preferredTitleLanguageOrder) private var preferredTitleLanguageOrder
   @State private var state: LoadState = .loading
 
   // MARK: Properties
@@ -127,7 +128,7 @@ struct EpisodeDetailView: View {
       .listStyle(.grouped)
     #else
       .listStyle(.insetGrouped)
-      .navigationSubtitle(Text(verbatim: self.showTitle.preferredTitle(using: self.preferredTitleLanguage)))
+      .navigationSubtitle(Text(verbatim: self.showTitle.preferredTitle(using: self.preferredTitleLanguageOrder)))
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

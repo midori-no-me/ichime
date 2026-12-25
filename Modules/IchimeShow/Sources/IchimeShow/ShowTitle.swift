@@ -1,13 +1,7 @@
 import Anime365Kit
 import Foundation
 import IchimeSettings
-
-public enum TitleLanguage: String, Sendable {
-  case japanese = "на японском"
-  case romaji = "ромадзи"
-  case english = "на английском"
-  case russian = "на русском"
-}
+import OrderedCollections
 
 public struct ShowTitle: Sendable {
   // MARK: Properties
@@ -52,28 +46,20 @@ public struct ShowTitle: Sendable {
 
   // MARK: Functions
 
-  public func preferredTitle(using language: PreferredTitleLanguage) -> String {
-    self.orderedTitles(preferredLanguage: language).first?.title ?? self.fallbackTitle ?? "???"
+  public func preferredTitle(using order: OrderedSet<PreferredTitleLanguage>) -> String {
+    self.orderedTitles(using: order).values.first ?? self.fallbackTitle ?? "???"
   }
 
-  public func secondaryTitle(using language: PreferredTitleLanguage) -> String? {
-    self.orderedTitles(preferredLanguage: language).dropFirst().first?.title
+  public func secondaryTitle(using order: OrderedSet<PreferredTitleLanguage>) -> String? {
+    self.orderedTitles(using: order).values.dropFirst().first
   }
 
-  public func orderedTitles(preferredLanguage: PreferredTitleLanguage) -> [(language: TitleLanguage, title: String)] {
-    let preferred: TitleLanguage =
-      switch preferredLanguage {
-      case .romaji: .romaji
-      case .english: .english
-      case .russian: .russian
-      }
-
-    let systemLanguage = Locale.preferredLanguages.first.flatMap { Locale.Language(identifier: $0).languageCode }
-    let system: TitleLanguage = systemLanguage == .russian ? .russian : .english
-    let priority: [TitleLanguage] = [preferred, .romaji, system, .english, .russian, .japanese]
-
+  public func orderedTitles(
+    using order: OrderedSet<PreferredTitleLanguage>
+  ) -> OrderedDictionary<PreferredTitleLanguage, String> {
+    var titles: OrderedDictionary<PreferredTitleLanguage, String> = [:]
     var seenTitles: Set<String> = []
-    return priority.compactMap { language in
+    for language in order {
       let title =
         switch language {
         case .japanese: self.japanese
@@ -81,8 +67,9 @@ public struct ShowTitle: Sendable {
         case .english: self.english
         case .russian: self.russian
         }
-      guard let title, seenTitles.insert(title).inserted else { return nil }
-      return (language, title)
+      guard let title, seenTitles.insert(title).inserted else { continue }
+      titles[language] = title
     }
+    return titles
   }
 }

@@ -2,6 +2,7 @@ import IchimeSettings
 import IchimeShow
 import IchimeShowDetails
 import IchimeUtils
+import OrderedCollections
 import SwiftUI
 
 struct ShowInformationSection: View {
@@ -14,7 +15,7 @@ struct ShowInformationSection: View {
 
   // MARK: SwiftUI Properties
 
-  @Environment(\.preferredTitleLanguage) private var preferredTitleLanguage
+  @Environment(\.preferredTitleLanguageOrder) private var preferredTitleLanguageOrder
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
   // MARK: Properties
@@ -89,8 +90,10 @@ struct ShowInformationSection: View {
   }
 
   private var catalogRows: [Row] {
-    let titles = self.show.title.orderedTitles(preferredLanguage: self.preferredTitleLanguage).map { language, title in
-      "\(title) (\(language.rawValue))"
+    let titles = self.show.title.orderedTitles(using: self.preferredTitleLanguageOrder).elements.map {
+      language,
+      title in
+      "\(title) (\(language.titleQualifier))"
     }
     let genres = self.show.genres
 

@@ -1,19 +1,26 @@
 import Foundation
 import ObservableDefaults
+import OrderedCollections
 
 @ObservableDefaults @MainActor public final class PreferredTitleLanguageRepository {
   // MARK: Static Properties
 
-  nonisolated public static let defaultValue: PreferredTitleLanguage = .romaji
+  nonisolated public static let defaultOrder = OrderedSet(PreferredTitleLanguage.allCases)
 
   // MARK: Properties
 
-  @DefaultsKey(userDefaultsKey: "preferredTitleLanguage")
-  private var value: PreferredTitleLanguage = PreferredTitleLanguageRepository.defaultValue
+  @DefaultsKey(userDefaultsKey: "preferredTitleLanguageOrder")
+  private var languageIDs: [String]? = nil
 
-  // MARK: Functions
+  // MARK: Computed Properties
 
-  public func get() -> PreferredTitleLanguage { self.value }
+  public var order: OrderedSet<PreferredTitleLanguage> {
+    get {
+      guard let languageIDs = self.languageIDs else { return Self.defaultOrder }
 
-  public func update(_ value: PreferredTitleLanguage) { self.value = value }
+      let languages = OrderedSet(languageIDs.compactMap(PreferredTitleLanguage.init(rawValue:)))
+      return languages.union(Self.defaultOrder)
+    }
+    set { self.languageIDs = newValue.map(\.rawValue) }
+  }
 }

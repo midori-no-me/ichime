@@ -3,6 +3,7 @@ import IchimeSettings
 import IchimeShow
 import IchimeShowEpisode
 import IchimeUtils
+import OrderedCollections
 import SwiftUI
 
 struct EpisodeListView: View {
@@ -11,7 +12,7 @@ struct EpisodeListView: View {
   #if os(tvOS)
     @Environment(\.dismiss) private var dismiss
   #else
-    @Environment(\.preferredTitleLanguage) private var preferredTitleLanguage
+    @Environment(\.preferredTitleLanguageOrder) private var preferredTitleLanguageOrder
   #endif
 
   // MARK: Properties
@@ -55,7 +56,7 @@ struct EpisodeListView: View {
       .listStyle(.grouped)
     #else
       .listStyle(.insetGrouped)
-      .navigationTitle(Text(verbatim: self.title.preferredTitle(using: self.preferredTitleLanguage)))
+      .navigationTitle(Text(verbatim: self.title.preferredTitle(using: self.preferredTitleLanguageOrder)))
     #endif
     .overlay {
       if self.episodes.isEmpty {
