@@ -52,6 +52,21 @@ struct RecentVideosFeed<Content: View>: View {
 }
 
 struct RecentVideoCard: View {
+  // MARK: Nested Types
+
+  private enum Sheet: Identifiable {
+    case episode
+    case translation
+
+    // MARK: Computed Properties
+
+    var id: Self { self }
+  }
+
+  // MARK: SwiftUI Properties
+
+  @State private var presentedSheet: Sheet?
+
   // MARK: Properties
 
   let video: RecentEpisodeVideo
@@ -59,11 +74,9 @@ struct RecentVideoCard: View {
   // MARK: Content Properties
 
   var body: some View {
-    EpisodeDetailButton(
-      episodeID: self.video.episodeID,
-      episodeLabel: self.video.episodeLabel,
-      showTitle: self.video.showTitle,
-    ) {
+    Button {
+      self.present(.episode)
+    } label: {
       ShowCard(
         imageURL: self.video.posterURL,
         topChips: [],
@@ -80,6 +93,42 @@ struct RecentVideoCard: View {
       if let showID = self.video.showID {
         ShowDetailsMenuButton(showID: showID, title: self.video.showTitle)
       }
+
+      Button {
+        self.present(.episode)
+      } label: {
+        Text(verbatim: self.video.episodeTitle)
+      }
+
+      Button {
+        self.present(.translation)
+      } label: {
+        Text(verbatim: self.video.translation.author)
+        Text(verbatim: self.video.translation.kind.title)
+      }
+    }
+    .adaptiveSheet(item: self.$presentedSheet) { sheet in
+      switch sheet {
+      case .episode:
+        EpisodeDetailSheet(
+          episodeID: self.video.episodeID,
+          episodeLabel: self.video.episodeLabel,
+          showTitle: self.video.showTitle,
+        )
+      case .translation:
+        TranslationQualitySheet(
+          translation: self.video.translation,
+          episodeLabel: self.video.episodeLabel,
+        )
+      }
+    }
+  }
+
+  // MARK: Functions
+
+  private func present(_ sheet: Sheet) {
+    withAnimation {
+      self.presentedSheet = sheet
     }
   }
 }

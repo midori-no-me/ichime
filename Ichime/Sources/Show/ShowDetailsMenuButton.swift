@@ -20,7 +20,7 @@ struct ShowDetailsMenuButton: View {
     Button {
       self.appNavigationPath.wrappedValue.append(.show(id: self.showID, title: self.title))
     } label: {
-      Label(self.title.preferredTitle(using: self.preferredTitleLanguageOrder), systemImage: "info.circle")
+      Text(verbatim: self.title.preferredTitle(using: self.preferredTitleLanguageOrder))
       if let secondaryTitle = self.title.secondaryTitle(using: self.preferredTitleLanguageOrder) {
         Text(verbatim: secondaryTitle)
       }

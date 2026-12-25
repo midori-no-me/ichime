@@ -83,6 +83,7 @@ struct CurrentlyWatchingCard: View {
     #endif
     .contextMenu {
       ShowDetailsMenuButton(showID: self.episode.showID, title: self.episode.showTitle)
+      Button(self.episode.label, action: self.onSelect)
     }
   }
 }

@@ -13,6 +13,37 @@ import VLCKit
 import VidHubKit
 import VideoPlaybackKit
 
+struct TranslationQualitySheet: View {
+  // MARK: SwiftUI Properties
+
+  #if !os(tvOS)
+    @Environment(\.dismiss) private var dismiss
+  #endif
+
+  // MARK: Properties
+
+  let translation: EpisodeTranslation
+  let episodeLabel: String
+
+  // MARK: Content Properties
+
+  var body: some View {
+    NavigationStack {
+      TranslationQualityView(translation: self.translation, episodeLabel: self.episodeLabel)
+        #if !os(tvOS)
+          .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+              Button(role: .close) {
+                self.dismiss()
+              }
+            }
+          }
+        #endif
+    }
+    .modifier(WatchedConfirmationAlert(source: .live))
+  }
+}
+
 struct TranslationQualityView: View {
   // MARK: SwiftUI Properties
 
