@@ -239,6 +239,62 @@ extension Components {
             public var priority: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/seriesId`.
             public var seriesId: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/episode`.
+            public struct EpisodePayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/episode/id`.
+                public var id: Swift.Int
+                /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/episode/episodeFull`.
+                public var episodeFull: Swift.String
+                /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/episode/episodeTitle`.
+                public var episodeTitle: Swift.String
+                /// Creates a new `EpisodePayload`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                ///   - episodeFull:
+                ///   - episodeTitle:
+                public init(
+                    id: Swift.Int,
+                    episodeFull: Swift.String,
+                    episodeTitle: Swift.String
+                ) {
+                    self.id = id
+                    self.episodeFull = episodeFull
+                    self.episodeTitle = episodeTitle
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case id
+                    case episodeFull
+                    case episodeTitle
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/episode`.
+            public var episode: Components.Schemas.TranslationWithOptionalFields.EpisodePayload?
+            /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/series`.
+            public struct SeriesPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/series/titles`.
+                public var titles: Components.Schemas.SeriesTitles
+                /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/series/posterUrlSmall`.
+                public var posterUrlSmall: Components.Schemas.Url
+                /// Creates a new `SeriesPayload`.
+                ///
+                /// - Parameters:
+                ///   - titles:
+                ///   - posterUrlSmall:
+                public init(
+                    titles: Components.Schemas.SeriesTitles,
+                    posterUrlSmall: Components.Schemas.Url
+                ) {
+                    self.titles = titles
+                    self.posterUrlSmall = posterUrlSmall
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case titles
+                    case posterUrlSmall
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/series`.
+            public var series: Components.Schemas.TranslationWithOptionalFields.SeriesPayload?
             /// Creates a new `TranslationWithOptionalFields`.
             ///
             /// - Parameters:
@@ -251,6 +307,8 @@ extension Components {
             ///   - qualityType:
             ///   - priority:
             ///   - seriesId:
+            ///   - episode:
+            ///   - series:
             public init(
                 id: Swift.Int? = nil,
                 _type: Swift.String? = nil,
@@ -260,7 +318,9 @@ extension Components {
                 height: Swift.Int? = nil,
                 qualityType: Swift.String? = nil,
                 priority: Swift.Int? = nil,
-                seriesId: Swift.Int? = nil
+                seriesId: Swift.Int? = nil,
+                episode: Components.Schemas.TranslationWithOptionalFields.EpisodePayload? = nil,
+                series: Components.Schemas.TranslationWithOptionalFields.SeriesPayload? = nil
             ) {
                 self.id = id
                 self._type = _type
@@ -271,6 +331,8 @@ extension Components {
                 self.qualityType = qualityType
                 self.priority = priority
                 self.seriesId = seriesId
+                self.episode = episode
+                self.series = series
             }
             public enum CodingKeys: String, CodingKey {
                 case id
@@ -282,6 +344,8 @@ extension Components {
                 case qualityType
                 case priority
                 case seriesId
+                case episode
+                case series
             }
         }
         /// - Remark: Generated from `#/components/schemas/EpisodeWithOptionalFields`.

@@ -42,7 +42,7 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /episodes/{id}`.
     /// - Remark: Generated from `#/paths//episodes/{id}/get(getEpisode)`.
     func getEpisode(_ input: Operations.GetEpisode.Input) async throws -> Operations.GetEpisode.Output
-    /// Переводы эпизода
+    /// Переводы эпизода или лента переводов
     ///
     /// - Remark: HTTP `GET /translations`.
     /// - Remark: Generated from `#/paths//translations/get(listTranslations)`.
@@ -143,12 +143,12 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Переводы эпизода
+    /// Переводы эпизода или лента переводов
     ///
     /// - Remark: HTTP `GET /translations`.
     /// - Remark: Generated from `#/paths//translations/get(listTranslations)`.
     public func listTranslations(
-        query: Operations.ListTranslations.Input.Query,
+        query: Operations.ListTranslations.Input.Query = .init(),
         headers: Operations.ListTranslations.Input.Headers = .init()
     ) async throws -> Operations.ListTranslations.Output {
         try await listTranslations(Operations.ListTranslations.Input(

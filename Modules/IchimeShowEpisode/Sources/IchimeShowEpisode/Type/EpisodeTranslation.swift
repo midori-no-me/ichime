@@ -1,4 +1,3 @@
-import Anime365Kit
 import Foundation
 import IchimeSettings
 
@@ -18,7 +17,7 @@ public struct EpisodeTranslation: Identifiable, Sendable {
 
     // MARK: Static Properties
 
-    static let knownAPITypes: [String: Self] = [
+    private static let knownAPITypes: [String: Self] = [
       "subRu": .russianSubtitles,
       "voiceRu": .russianDub,
       "subEn": .englishSubtitles,
@@ -58,6 +57,13 @@ public struct EpisodeTranslation: Identifiable, Sendable {
     init(apiType: String) {
       self = Self.knownAPITypes[apiType] ?? .other(apiType)
     }
+
+    // MARK: Static Functions
+
+    static func apiTypes(for preferences: [EpisodeTranslationType]) -> [String]? {
+      guard !preferences.isEmpty, !preferences.contains(.other) else { return nil }
+      return Self.knownAPITypes.filter { preferences.contains($0.value.preference) }.keys.sorted()
+    }
   }
 
   private struct MissingFields: LocalizedError {
@@ -84,21 +90,20 @@ public struct EpisodeTranslation: Identifiable, Sendable {
 
   // MARK: Lifecycle
 
-  init(_ translation: Components.Schemas.TranslationWithOptionalFields, episodeID: Int) throws {
-    guard let id = translation.id, let type = translation._type,
+  init(_ translation: Translation, episodeID: Int) throws {
+    guard let id = translation.id, let kind = translation.kind,
       let height = translation.height, let priority = translation.priority
     else { throw MissingFields() }
 
     self.id = id
-    self.kind = Kind(apiType: type)
+    self.kind = kind
     self.typeKind = translation.typeKind
     self.typeLang = translation.typeLang
-    let author = (translation.authorsSummary ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-    self.author = author.isEmpty ? String(localized: "Неизвестный") : author
+    self.author = translation.author ?? String(localized: "Неизвестный")
     self.height = height
-    self.isBluRay = translation.qualityType == "bd"
+    self.isBluRay = translation.isBluRay ?? false
     self.episodeID = episodeID
-    self.seriesID = translation.seriesId
+    self.seriesID = translation.seriesID
     self.priority = priority
   }
 }

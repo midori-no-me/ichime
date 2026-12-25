@@ -171,12 +171,17 @@ paths:
   /translations:
     get:
       operationId: listTranslations
-      summary: 'Переводы эпизода'
+      summary: 'Переводы эпизода или лента переводов'
       parameters:
         - name: episodeId
           in: query
-          required: true
           schema: { type: integer }
+        - name: feed
+          in: query
+          schema: { type: string, enum: [recent] }
+        - name: isActive
+          in: query
+          schema: { $ref: '#/components/schemas/BooleanInt' }
         - name: 'type[]'
           in: query
           description: 'Фильтр по нескольким типам переводов.'
@@ -351,6 +356,19 @@ components:
         qualityType: { type: string }
         priority: { type: integer }
         seriesId: { type: integer }
+        episode:
+          type: object
+          required: [id, episodeFull, episodeTitle]
+          properties:
+            id: { type: integer }
+            episodeFull: { type: string }
+            episodeTitle: { type: string }
+        series:
+          type: object
+          required: [titles, posterUrlSmall]
+          properties:
+            titles: { $ref: '#/components/schemas/SeriesTitles' }
+            posterUrlSmall: { $ref: '#/components/schemas/URL' }
 
     EpisodeWithOptionalFields:
       type: object

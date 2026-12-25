@@ -589,7 +589,7 @@ public struct Client: APIProtocol {
             }
         )
     }
-    /// Переводы эпизода
+    /// Переводы эпизода или лента переводов
     ///
     /// - Remark: HTTP `GET /translations`.
     /// - Remark: Generated from `#/paths//translations/get(listTranslations)`.
@@ -613,6 +613,20 @@ public struct Client: APIProtocol {
                     explode: true,
                     name: "episodeId",
                     value: input.query.episodeId
+                )
+                try converter.setQueryItemAsURI(
+                    in: &request,
+                    style: .form,
+                    explode: true,
+                    name: "feed",
+                    value: input.query.feed
+                )
+                try converter.setQueryItemAsURI(
+                    in: &request,
+                    style: .form,
+                    explode: true,
+                    name: "isActive",
+                    value: input.query.isActive
                 )
                 try converter.setQueryItemAsURI(
                     in: &request,

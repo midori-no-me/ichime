@@ -7,6 +7,20 @@ import IchimeShow
 public struct EpisodeTranslationService: Sendable {
   // MARK: Nested Types
 
+  public enum Field: String, Sendable {
+    case id
+    case kind = "type"
+    case typeKind
+    case typeLang
+    case authorsSummary
+    case height
+    case qualityType
+    case priority
+    case seriesID = "seriesId"
+    case episode
+    case series
+  }
+
   public enum PlaybackError: LocalizedError {
     case authenticationRequired
 
@@ -54,6 +68,13 @@ public struct EpisodeTranslationService: Sendable {
 
   public init(authSession: AuthSession) {
     self.authSession = authSession
+  }
+
+  // MARK: Static Functions
+
+  private static func requestedFields(_ fields: Set<Field>?) -> String? {
+    guard let fields, !fields.isEmpty else { return nil }
+    return fields.map(\.rawValue).sorted().joined(separator: ",")
   }
 
   // MARK: Functions
@@ -132,16 +153,11 @@ public struct EpisodeTranslationService: Sendable {
     baseURL: URL,
     activeTypes: [EpisodeTranslationType],
   ) async throws -> [EpisodeTranslation] {
-    let types =
-      activeTypes.isEmpty || activeTypes.contains(.other)
-      ? nil
-      : EpisodeTranslation.Kind.knownAPITypes
-        .filter { activeTypes.contains($0.value.preference) }
-        .keys.sorted()
+    let types = EpisodeTranslation.Kind.apiTypes(for: activeTypes)
     let client = Client.anime365(baseURL: baseURL)
     let pageSize = 100
-    let fields = [
-      "id", "type", "typeKind", "typeLang", "authorsSummary", "height", "qualityType", "priority", "seriesId",
+    let fields: Set<Field> = [
+      .id, .kind, .typeKind, .typeLang, .authorsSummary, .height, .qualityType, .priority, .seriesID,
     ]
     var translations: [EpisodeTranslation] = []
     var seenIDs: Set<Int> = []
@@ -156,7 +172,7 @@ public struct EpisodeTranslationService: Sendable {
           types: types,
           limit: pageSize,
           offset: offset,
-          fields: fields.joined(separator: ","),
+          fields: Self.requestedFields(fields),
         ),
       )
       let page: [Components.Schemas.TranslationWithOptionalFields]
@@ -167,7 +183,7 @@ public struct EpisodeTranslationService: Sendable {
         throw UnexpectedStatusCode(code: statusCode)
       }
 
-      let pageTranslations = try page.map { try EpisodeTranslation($0, episodeID: episodeID) }
+      let pageTranslations = try page.map { try EpisodeTranslation(Translation($0), episodeID: episodeID) }
       translations.append(contentsOf: pageTranslations.filter { seenIDs.insert($0.id).inserted })
 
       guard page.count == pageSize else { break }
@@ -175,6 +191,58 @@ public struct EpisodeTranslationService: Sendable {
     }
 
     return translations.sorted { $0.priority > $1.priority }
+  }
+
+  public func loadRecentVideos(
+    baseURL: URL,
+    offset: Int,
+    activeTypes: [EpisodeTranslationType],
+  ) async throws -> (videos: [RecentEpisodeVideo], nextOffset: Int?) {
+    let page = try await self.loadRecent(
+      baseURL: baseURL,
+      offset: offset,
+      activeTypes: activeTypes,
+      fields: [
+        .id, .kind, .typeKind, .typeLang, .authorsSummary, .height, .qualityType, .priority, .seriesID, .episode,
+        .series,
+      ],
+    )
+    return (page.translations.compactMap(RecentEpisodeVideo.init), page.nextOffset)
+  }
+
+  /// Omitting `fields` uses the server's default field selection.
+  public func loadRecent(
+    baseURL: URL,
+    offset: Int,
+    activeTypes: [EpisodeTranslationType],
+    fields: Set<Field>? = nil,
+  ) async throws -> (translations: [Translation], nextOffset: Int?) {
+    guard !activeTypes.isEmpty else { return ([], nil) }
+
+    let types = EpisodeTranslation.Kind.apiTypes(for: activeTypes)
+    let pageSize = 24
+    let client = Client.anime365(baseURL: baseURL)
+    let response = try await client.listTranslations(
+      query: .init(
+        feed: .recent,
+        isActive: ._1,
+        types: types,
+        limit: pageSize,
+        offset: offset,
+        fields: Self.requestedFields(fields),
+      ),
+    )
+
+    switch response {
+    case .ok(let payload):
+      let page = try payload.body.json.data
+      return (
+        translations: page.map(Translation.init),
+        nextOffset: page.count == pageSize ? offset + page.count : nil,
+      )
+    case .undocumented(let statusCode, _):
+      throw UnexpectedStatusCode(code: statusCode)
+    }
   }
 
   @MainActor

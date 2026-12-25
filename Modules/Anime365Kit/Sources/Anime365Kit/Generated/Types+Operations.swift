@@ -1092,7 +1092,7 @@ public enum Operations {
             }
         }
     }
-    /// Переводы эпизода
+    /// Переводы эпизода или лента переводов
     ///
     /// - Remark: HTTP `GET /translations`.
     /// - Remark: Generated from `#/paths//translations/get(listTranslations)`.
@@ -1102,7 +1102,15 @@ public enum Operations {
             /// - Remark: Generated from `#/paths/translations/GET/query`.
             public struct Query: Sendable, Hashable {
                 /// - Remark: Generated from `#/paths/translations/GET/query/episodeId`.
-                public var episodeId: Swift.Int
+                public var episodeId: Swift.Int?
+                /// - Remark: Generated from `#/paths/translations/GET/query/feed`.
+                @frozen public enum FeedPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case recent = "recent"
+                }
+                /// - Remark: Generated from `#/paths/translations/GET/query/feed`.
+                public var feed: Operations.ListTranslations.Input.Query.FeedPayload?
+                /// - Remark: Generated from `#/paths/translations/GET/query/isActive`.
+                public var isActive: Components.Schemas.BooleanInt?
                 /// Фильтр по нескольким типам переводов.
                 ///
                 /// - Remark: Generated from `#/paths/translations/GET/query/type[]`.
@@ -1119,18 +1127,24 @@ public enum Operations {
                 ///
                 /// - Parameters:
                 ///   - episodeId:
+                ///   - feed:
+                ///   - isActive:
                 ///   - types: Фильтр по нескольким типам переводов.
                 ///   - limit:
                 ///   - offset:
                 ///   - fields: Список полей, которые необходимо оставить в ответе. Строка со значениями, разделенными запятой.
                 public init(
-                    episodeId: Swift.Int,
+                    episodeId: Swift.Int? = nil,
+                    feed: Operations.ListTranslations.Input.Query.FeedPayload? = nil,
+                    isActive: Components.Schemas.BooleanInt? = nil,
                     types: [Swift.String]? = nil,
                     limit: Components.Parameters.PaginationLimit? = nil,
                     offset: Components.Parameters.PaginationOffset? = nil,
                     fields: Components.Parameters.Fields? = nil
                 ) {
                     self.episodeId = episodeId
+                    self.feed = feed
+                    self.isActive = isActive
                     self.types = types
                     self.limit = limit
                     self.offset = offset
@@ -1156,7 +1170,7 @@ public enum Operations {
             ///   - query:
             ///   - headers:
             public init(
-                query: Operations.ListTranslations.Input.Query,
+                query: Operations.ListTranslations.Input.Query = .init(),
                 headers: Operations.ListTranslations.Input.Headers = .init()
             ) {
                 self.query = query

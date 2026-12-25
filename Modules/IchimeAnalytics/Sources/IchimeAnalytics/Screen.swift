@@ -21,6 +21,7 @@ public enum Screen {
   case mostPopularShows(website: Website)
   case mostAnticipatedShows(website: Website)
   case randomShows(website: Website)
+  case recentVideos(website: Website)
   case showsByYear(website: Website)
   case studioShows(website: Website)
 
@@ -49,6 +50,7 @@ public enum Screen {
       case .mostPopularShows(let website): ("most_popular_shows", website)
       case .mostAnticipatedShows(let website): ("most_anticipated_shows", website)
       case .randomShows(let website): ("random_shows", website)
+      case .recentVideos(let website): ("recent_videos", website)
       case .showsByYear(let website): ("shows_by_year", website)
       case .studioShows(let website): ("studio_shows", website)
       }

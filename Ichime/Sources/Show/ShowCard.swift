@@ -116,8 +116,8 @@ struct ShowCard<Label: View>: View {
 
                 if !self.bottomChips.isEmpty {
                   VStack(alignment: .trailing) {
-                    ForEach(self.bottomChips, id: \.self) { chip in
-                      self.metadataView(text: chip)
+                    ForEach(self.bottomChips.indices, id: \.self) { index in
+                      self.metadataView(text: self.bottomChips[index])
                     }
                   }
                   .foregroundStyle(.primary)

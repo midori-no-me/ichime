@@ -54,6 +54,8 @@ struct Hentai365HomeView: View {
     NavigationStack {
       ScrollView(.vertical) {
         VStack(spacing: LayoutSpacing.section) {
+          RecentVideosSection(episodeTranslationService: self.episodeTranslationService)
+
           RandomShowsSection(
             service: self.catalogService,
             showDetailsService: self.showDetailsService,
