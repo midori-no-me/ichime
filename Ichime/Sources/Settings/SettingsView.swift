@@ -74,6 +74,9 @@ struct SettingsView: View {
       }
 
       Section {
+        #if !os(tvOS)
+          Link("GitHub", destination: URL(string: "https://github.com/midori-no-me/ichime")!)
+        #endif
       } header: {
         Text("О приложении")
       } footer: {
