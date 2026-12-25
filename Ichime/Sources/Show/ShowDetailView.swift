@@ -101,6 +101,9 @@ struct ShowDetailView: View {
       switch self.state {
       case .loading:
         ProgressView()
+          #if os(tvOS)
+            .focusable()
+          #endif
       case .notFound:
         ContentUnavailableView(
           "Тайтл не найден",

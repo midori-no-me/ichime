@@ -60,7 +60,9 @@ struct PaginatedShowCardGrid<Item: Hashable & Sendable, Cursor, Card: View>: Vie
     switch self.pages.state {
     case .loading:
       ProgressView()
-        .allowsHitTesting(false)
+        #if os(tvOS)
+          .focusable()
+        #endif
     case .failed(let error):
       ErrorContentUnavailableView(error) {
         Button("Обновить", action: self.retry)
