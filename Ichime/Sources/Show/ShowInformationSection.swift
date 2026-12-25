@@ -9,8 +9,19 @@ struct ShowInformationSection: View {
   // MARK: Nested Types
 
   private struct Row {
+    // MARK: Properties
+
     let title: LocalizedStringKey
     let value: Text?
+    let route: AppRoute?
+
+    // MARK: Lifecycle
+
+    init(title: LocalizedStringKey, value: Text?, route: AppRoute? = nil) {
+      self.title = title
+      self.value = value
+      self.route = route
+    }
   }
 
   // MARK: SwiftUI Properties
@@ -58,7 +69,7 @@ struct ShowInformationSection: View {
   }
 
   private var episodeRows: [Row] {
-    let season = self.show.airingSeason.map { Text(verbatim: $0.cardLabel) }
+    let season = self.show.airingSeason
     let year = self.show.year.map { Text(verbatim: String($0)) }
     let premiereDate = self.show.premiereDate.map {
       Text($0, format: PremiereDateFormatter(.long))
@@ -75,7 +86,11 @@ struct ShowInformationSection: View {
 
     var rows = [
       Row(title: "Дата премьеры", value: premiereDate),
-      Row(title: season == nil && year != nil ? "Год" : "Сезон", value: season ?? year),
+      Row(
+        title: season == nil && year != nil ? "Год" : "Сезон",
+        value: season.map { Text(verbatim: $0.cardLabel) } ?? year,
+        route: season.map { .seasonal(.season($0)) },
+      ),
       Row(title: "Эпизоды", value: episodeCount),
     ]
 
@@ -110,17 +125,13 @@ struct ShowInformationSection: View {
 
   var body: some View {
     VStack(alignment: .leading) {
-      SectionHeader("Информация")
-
-      #if os(tvOS)
-        Button(action: {}) {
-          self.columns
-        }
-        .buttonStyle(.plain)
-      #else
+      Section(header: SectionHeader("Информация")) {
         self.columns
-      #endif
+      }
     }
+    #if os(tvOS)
+      .focusSection()
+    #endif
   }
 
   @ViewBuilder
@@ -143,20 +154,41 @@ struct ShowInformationSection: View {
       ForEach(rows.indices, id: \.self) { index in
         let row = rows[index]
 
-        VStack(alignment: .leading, spacing: self.titleAndValueSpacing) {
-          Text(row.title)
-            .font(.caption)
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-          (row.value ?? Text(verbatim: "???"))
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        if let route = row.route {
+          NavigationLink(value: route) {
+            self.rowLabel(row)
+              .contentShape(Rectangle())
+          }
+          .buttonStyle(.plain)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+        else {
+          self.rowLabel(row)
+        }
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  private func rowLabel(_ row: Row) -> some View {
+    VStack(alignment: .leading, spacing: self.titleAndValueSpacing) {
+      HStack(spacing: 4) {
+        Text(row.title)
+          .font(.caption)
+
+        #if os(iOS)
+          if row.route != nil {
+            Image(systemName: "chevron.forward")
+              .font(.caption2.weight(.semibold))
+              .foregroundStyle(.secondary)
+              .accessibilityHidden(true)
+          }
+        #endif
+      }
+
+      (row.value ?? Text(verbatim: "???"))
+        .font(.caption)
+        .foregroundStyle(.secondary)
+    }
+    .accessibilityElement(children: .combine)
   }
 }
