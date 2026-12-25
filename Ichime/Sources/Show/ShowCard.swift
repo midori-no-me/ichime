@@ -36,69 +36,95 @@ struct ShowCard<Label: View>: View {
 
   // MARK: Computed Properties
 
-  var chipCornerRadius: CGFloat {
+  private var chipCornerRadius: CGFloat {
     self.cornerRadius - self.metadataChipsPadding
+  }
+
+  private var metadataItems: [String] {
+    var metadata: [String] = []
+    metadata.append(contentsOf: self.topChips)
+    metadata.append(contentsOf: self.bottomChips)
+
+    return metadata
   }
 
   // MARK: Content Properties
 
   var body: some View {
     #if os(tvOS)
-      if !self.isPlaceholder {
-        self.poster
-        self.caption()
+      if self.isPlaceholder {
+        VStack {
+          self.posterView
+
+          self.captionView
+        }
       }
       else {
-        self.stackedContent
+        self.posterView
+
+        self.captionView
       }
     #else
-      self.stackedContent
-        .contentShape(Rectangle())
+      VStack {
+        self.posterView
+
+        self.captionView
+      }
+      .contentShape(Rectangle())
     #endif
   }
 
   fileprivate var contextMenuPreview: some View {
-    let outline = ConcentricRectangle(corners: .concentric(minimum: .fixed(self.cornerRadius)), isUniform: true)
+    VStack(alignment: .leading, spacing: 8) {
+      self.posterForContextMenuView
 
-    return VStack {
-      self.posterArtwork
+      self.captionForContextMenuView
+        .frame(maxWidth: .infinity, alignment: .leading)
+
+      if !self.metadataItems.isEmpty {
+        self.metadataLineForContextMenuView(self.metadataItems)
+          .frame(maxWidth: .infinity, alignment: .leading)
+      }
+    }
+    .frame(width: self.menuPreviewWidth)
+    .padding(16)
+    .background(.background)
+  }
+
+  @ViewBuilder
+  private var posterView: some View {
+    let artwork = self.posterArtworkView.overlay {
+      self.posterMetadataView
+    }
+
+    #if os(tvOS)
+      artwork
+        .hoverEffect(.highlight)
+    #else
+      let outline = ConcentricRectangle(corners: .concentric(minimum: .fixed(self.cornerRadius)), isUniform: true)
+
+      artwork
         .overlay {
           // Clipping a centered stroke leaves a one-point border inside the outline.
           outline.stroke(.quinary, lineWidth: 2)
         }
         .clipShape(outline)
-      self.caption(reservesSpace: false)
-    }
-    .frame(width: self.menuPreviewWidth)
-    .padding(12)
-    .background(.background)
-  }
-
-  private var stackedContent: some View {
-    VStack {
-      self.poster
-      self.caption()
-    }
-    .accessibilityHidden(self.isPlaceholder)
-  }
-
-  @ViewBuilder
-  private var poster: some View {
-    #if os(tvOS)
-      self.posterArtwork
-        .hoverEffect(.highlight)
-    #else
-      let outline = RoundedRectangle(cornerRadius: self.cornerRadius, style: .circular)
-
-      self.posterArtwork
-        .overlay {
-          outline.strokeBorder(.quinary, lineWidth: 1)
-        }
-        .clipShape(outline)
     #endif
   }
 
-  private var posterArtwork: some View {
+  @ViewBuilder
+  private var posterForContextMenuView: some View {
+    let outline = ConcentricRectangle(corners: .concentric(minimum: .fixed(self.cornerRadius)), isUniform: true)
+
+    self.posterArtworkView
+      .overlay {
+        // Clipping a centered stroke leaves a one-point border inside the outline.
+        outline.stroke(.quinary, lineWidth: 2)
+      }
+      .clipShape(outline)
+  }
+
+  private var posterArtworkView: some View {
     Color.clear
       .aspectRatio(self.imageAspectRatio, contentMode: .fit)
       .fixedSize(horizontal: false, vertical: true)
@@ -139,45 +165,13 @@ struct ShowCard<Label: View>: View {
                 EmptyView()
               }
             }
-            .overlay {
-              VStack(spacing: 0) {
-                HStack(spacing: self.chipSpacing) {
-                  ForEach(self.topChips, id: \.self) { chip in
-                    self.chipView(text: chip)
-                  }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(self.metadataChipsPadding)
-
-                Spacer(minLength: 0)
-
-                if !self.bottomChips.isEmpty {
-                  VStack(alignment: .trailing) {
-                    ForEach(self.bottomChips.indices, id: \.self) { index in
-                      self.metadataView(text: self.bottomChips[index])
-                    }
-                  }
-                  .foregroundStyle(.primary)
-                  .colorScheme(.dark)
-                  .padding(self.metadataChipsPadding)
-                }
-              }
-              .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-              .background {
-                if !self.bottomChips.isEmpty {
-                  ArtworkShade()
-                }
-              }
-            }
         }
       }
   }
 
-  // MARK: Content Methods
-
-  private func caption(reservesSpace: Bool = true) -> some View {
+  private var captionView: some View {
     self.label
-      .lineLimit(2, reservesSpace: reservesSpace)
+      .lineLimit(2, reservesSpace: true)
       .multilineTextAlignment(.center)
       .font(.caption)
       #if os(tvOS)
@@ -188,19 +182,66 @@ struct ShowCard<Label: View>: View {
       .redacted(reason: self.isPlaceholder ? .placeholder : [])
   }
 
+  private var captionForContextMenuView: some View {
+    self.label
+      .multilineTextAlignment(.leading)
+      .font(.subheadline)
+  }
+
+  private var posterMetadataView: some View {
+    VStack(spacing: 0) {
+      HStack(spacing: self.chipSpacing) {
+        ForEach(self.topChips, id: \.self) { chip in
+          self.chipView(text: chip)
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+
+      Spacer(minLength: 0)
+
+      if !self.bottomChips.isEmpty {
+        VStack(alignment: .trailing) {
+          ForEach(self.bottomChips.indices, id: \.self) { index in
+            self.metadataItemView(text: self.bottomChips[index])
+          }
+        }
+        .foregroundStyle(.primary)
+        .colorScheme(.dark)
+      }
+    }
+    .padding(self.metadataChipsPadding)
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    .background {
+      if !self.bottomChips.isEmpty {
+        ArtworkShade()
+      }
+    }
+  }
+
+  // MARK: Content Methods
+
   private func chipView(text: String) -> some View {
     Text(text)
       .font(.caption2)
       .padding(self.textInsideChipPadding)
-      .background(.thinMaterial)
-      .clipShape(.rect(cornerRadius: self.chipCornerRadius, style: .circular))
+      .background(
+        .thinMaterial,
+        in: .rect(corners: .concentric(minimum: .fixed(self.chipCornerRadius)), isUniform: true),
+      )
   }
 
-  private func metadataView(text: String) -> some View {
+  private func metadataItemView(text: String) -> some View {
     Text(text)
       .font(.caption2)
       .frame(maxWidth: .infinity, alignment: .trailing)
       .lineLimit(1)
+  }
+
+  private func metadataLineForContextMenuView(_ items: [String]) -> some View {
+    Text(items.joined(separator: " • "))
+      .multilineTextAlignment(.leading)
+      .font(.subheadline)
+      .foregroundStyle(.secondary)
   }
 }
 
