@@ -91,9 +91,7 @@ struct PaginatedShowCardSection<Item: Hashable & Sendable, Cursor, Card: View>: 
           }
         }
         .scrollIndicators(.hidden)
-        #if os(tvOS)
-          .scrollClipDisabled()
-        #endif
+        .scrollClipDisabled()
         .overlay {
           switch state {
           case .loaded(let items, _) where items.isEmpty:

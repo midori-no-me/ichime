@@ -66,15 +66,17 @@ struct CurrentlyWatchingCard: View {
   // MARK: Content Properties
 
   var body: some View {
+    let card = ShowCard(
+      imageURL: self.episode.posterURL,
+      topChips: [],
+      bottomChips: [self.episode.label],
+      label: ShowTitleView(title: self.episode.showTitle),
+    )
+
     Button {
       self.onSelect()
     } label: {
-      ShowCard(
-        imageURL: self.episode.posterURL,
-        topChips: [],
-        bottomChips: [self.episode.label],
-        label: ShowTitleView(title: self.episode.showTitle),
-      )
+      card
     }
     #if os(tvOS)
       .buttonStyle(.borderless)
@@ -84,6 +86,8 @@ struct CurrentlyWatchingCard: View {
     .contextMenu {
       ShowDetailsMenuButton(showID: self.episode.showID, title: self.episode.showTitle)
       Button(self.episode.label, action: self.onSelect)
+    } preview: {
+      card.contextMenuPreview
     }
   }
 }

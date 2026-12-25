@@ -72,13 +72,15 @@ struct ShowPreviewCard: View {
   // MARK: Content Properties
 
   var body: some View {
+    let card = ShowCard(
+      imageURL: self.posterURL,
+      topChips: self.myAnimeListScore.map { [ShowScoreFormatter.string(for: $0)] } ?? [],
+      bottomChips: self.bottomChips,
+      label: ShowTitleView(title: self.title),
+    )
+
     NavigationLink(value: AppRoute.show(id: self.id, title: self.title)) {
-      ShowCard(
-        imageURL: self.posterURL,
-        topChips: self.myAnimeListScore.map { [ShowScoreFormatter.string(for: $0)] } ?? [],
-        bottomChips: self.bottomChips,
-        label: ShowTitleView(title: self.title),
-      )
+      card
     }
     #if os(tvOS)
       .buttonStyle(.borderless)
@@ -87,6 +89,8 @@ struct ShowPreviewCard: View {
     #endif
     .contextMenu {
       ShowDetailsMenuButton(showID: self.id, title: self.title)
+    } preview: {
+      card.contextMenuPreview
     }
   }
 }

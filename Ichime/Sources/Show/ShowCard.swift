@@ -21,11 +21,13 @@ struct ShowCard<Label: View>: View {
     private let textInsideChipPadding: CGFloat = 6
     // Match the borderless button's image corner radius when calculating the chip corner radius.
     private let cornerRadius: CGFloat = 24
+    private let menuPreviewWidth: CGFloat = 280
   #else
     private let metadataChipsPadding: CGFloat = 6
     private let chipSpacing: CGFloat = 4
     private let textInsideChipPadding: CGFloat = 4
     private let cornerRadius: CGFloat = 12
+    private let menuPreviewWidth: CGFloat = 210
   #endif
 
   private let imageAspectRatio: CGFloat = 0.7123
@@ -42,7 +44,7 @@ struct ShowCard<Label: View>: View {
     #if os(tvOS)
       if !self.isPlaceholder {
         self.poster
-        self.caption
+        self.caption()
       }
       else {
         self.stackedContent
@@ -53,15 +55,48 @@ struct ShowCard<Label: View>: View {
     #endif
   }
 
+  var contextMenuPreview: some View {
+    let outline = ConcentricRectangle(corners: .concentric(minimum: .fixed(self.cornerRadius)), isUniform: true)
+
+    return VStack {
+      self.posterArtwork
+        .overlay {
+          // Clipping a centered stroke leaves a one-point border inside the outline.
+          outline.stroke(.quinary, lineWidth: 2)
+        }
+        .clipShape(outline)
+      self.caption(reservesSpace: false)
+    }
+    .frame(width: self.menuPreviewWidth)
+    .padding(12)
+    .background(.background)
+  }
+
   private var stackedContent: some View {
     VStack {
       self.poster
-      self.caption
+      self.caption()
     }
     .accessibilityHidden(self.isPlaceholder)
   }
 
+  @ViewBuilder
   private var poster: some View {
+    #if os(tvOS)
+      self.posterArtwork
+        .hoverEffect(.highlight)
+    #else
+      let outline = RoundedRectangle(cornerRadius: self.cornerRadius, style: .circular)
+
+      self.posterArtwork
+        .overlay {
+          outline.strokeBorder(.quinary, lineWidth: 1)
+        }
+        .clipShape(outline)
+    #endif
+  }
+
+  private var posterArtwork: some View {
     Color.clear
       .aspectRatio(self.imageAspectRatio, contentMode: .fit)
       .fixedSize(horizontal: false, vertical: true)
@@ -134,20 +169,13 @@ struct ShowCard<Label: View>: View {
             }
         }
       }
-      #if os(tvOS)
-        .hoverEffect(.highlight)
-      #else
-        .overlay {
-          RoundedRectangle(cornerRadius: self.cornerRadius, style: .circular)
-          .strokeBorder(.quinary, lineWidth: 1)
-        }
-        .clipShape(.rect(cornerRadius: self.cornerRadius, style: .circular))
-      #endif
   }
 
-  private var caption: some View {
+  // MARK: Content Methods
+
+  private func caption(reservesSpace: Bool = true) -> some View {
     self.label
-      .lineLimit(2, reservesSpace: true)
+      .lineLimit(2, reservesSpace: reservesSpace)
       .multilineTextAlignment(.center)
       .font(.caption)
       #if os(tvOS)
@@ -157,8 +185,6 @@ struct ShowCard<Label: View>: View {
       #endif
       .redacted(reason: self.isPlaceholder ? .placeholder : [])
   }
-
-  // MARK: Content Methods
 
   private func chipView(text: String) -> some View {
     Text(text)

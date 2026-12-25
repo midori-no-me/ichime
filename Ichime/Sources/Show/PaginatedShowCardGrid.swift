@@ -46,6 +46,9 @@ struct PaginatedShowCardGrid<Item: Hashable & Sendable, Cursor, Card: View>: Vie
         Color.clear
       }
     }
+    #if os(tvOS)
+      .scrollClipDisabled()
+    #endif
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .onAppear {
       self.reportAnalyticsEvent(.screenView(self.screen))

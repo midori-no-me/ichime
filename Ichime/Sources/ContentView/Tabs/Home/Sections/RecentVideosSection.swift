@@ -74,15 +74,17 @@ struct RecentVideoCard: View {
   // MARK: Content Properties
 
   var body: some View {
+    let card = ShowCard(
+      imageURL: self.video.posterURL,
+      topChips: [],
+      bottomChips: [self.video.translation.author, self.video.episodeTitle],
+      label: ShowTitleView(title: self.video.showTitle),
+    )
+
     Button {
       self.present(.episode)
     } label: {
-      ShowCard(
-        imageURL: self.video.posterURL,
-        topChips: [],
-        bottomChips: [self.video.translation.author, self.video.episodeTitle],
-        label: ShowTitleView(title: self.video.showTitle),
-      )
+      card
     }
     #if os(tvOS)
       .buttonStyle(.borderless)
@@ -106,6 +108,8 @@ struct RecentVideoCard: View {
         Text(verbatim: self.video.translation.author)
         Text(verbatim: self.video.translation.kind.title)
       }
+    } preview: {
+      card.contextMenuPreview
     }
     .adaptiveSheet(item: self.$presentedSheet) { sheet in
       switch sheet {
