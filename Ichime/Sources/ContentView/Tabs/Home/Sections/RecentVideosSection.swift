@@ -91,7 +91,7 @@ struct RecentVideoCard: View {
     #else
       .buttonStyle(.plain)
     #endif
-    .contextMenu {
+    .showCardContextMenu(preview: card) {
       if let showID = self.video.showID {
         ShowDetailsMenuButton(showID: showID, title: self.video.showTitle)
       }
@@ -108,8 +108,6 @@ struct RecentVideoCard: View {
         Text(verbatim: self.video.translation.author)
         Text(verbatim: self.video.translation.kind.title)
       }
-    } preview: {
-      card.contextMenuPreview
     }
     .adaptiveSheet(item: self.$presentedSheet) { sheet in
       switch sheet {

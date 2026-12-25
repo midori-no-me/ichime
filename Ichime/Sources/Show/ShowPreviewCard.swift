@@ -87,10 +87,8 @@ struct ShowPreviewCard: View {
     #else
       .buttonStyle(.plain)
     #endif
-    .contextMenu {
+    .showCardContextMenu(preview: card) {
       ShowDetailsMenuButton(showID: self.id, title: self.title)
-    } preview: {
-      card.contextMenuPreview
     }
   }
 }

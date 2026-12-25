@@ -1,3 +1,5 @@
+import IchimeSettings
+import OrderedCollections
 import SwiftUI
 
 struct ShowCard<Label: View>: View {
@@ -55,7 +57,7 @@ struct ShowCard<Label: View>: View {
     #endif
   }
 
-  var contextMenuPreview: some View {
+  fileprivate var contextMenuPreview: some View {
     let outline = ConcentricRectangle(corners: .concentric(minimum: .fixed(self.cornerRadius)), isUniform: true)
 
     return VStack {
@@ -199,6 +201,37 @@ struct ShowCard<Label: View>: View {
       .font(.caption2)
       .frame(maxWidth: .infinity, alignment: .trailing)
       .lineLimit(1)
+  }
+}
+
+extension View {
+  func showCardContextMenu<Label: View, MenuItems: View>(
+    preview card: ShowCard<Label>,
+    @ViewBuilder menuItems: @escaping () -> MenuItems,
+  ) -> some View {
+    self.modifier(ShowCardContextMenu(card: card, menuItems: menuItems))
+  }
+}
+
+private struct ShowCardContextMenu<Label: View, MenuItems: View>: ViewModifier {
+  // MARK: SwiftUI Properties
+
+  @Environment(\.preferredTitleLanguageOrder) private var preferredTitleLanguageOrder:
+    OrderedSet<PreferredTitleLanguage>
+
+  // MARK: Properties
+
+  let card: ShowCard<Label>
+  @ViewBuilder let menuItems: () -> MenuItems
+
+  // MARK: Content Methods
+
+  func body(content: Content) -> some View {
+    content.contextMenu(menuItems: self.menuItems) {
+      // The system hosts the preview separately from the source card.
+      self.card.contextMenuPreview
+        .environment(\.preferredTitleLanguageOrder, self.preferredTitleLanguageOrder)
+    }
   }
 }
 

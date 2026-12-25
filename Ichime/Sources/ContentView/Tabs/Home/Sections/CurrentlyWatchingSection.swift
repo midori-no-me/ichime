@@ -83,11 +83,9 @@ struct CurrentlyWatchingCard: View {
     #else
       .buttonStyle(.plain)
     #endif
-    .contextMenu {
+    .showCardContextMenu(preview: card) {
       ShowDetailsMenuButton(showID: self.episode.showID, title: self.episode.showTitle)
       Button(self.episode.label, action: self.onSelect)
-    } preview: {
-      card.contextMenuPreview
     }
   }
 }
