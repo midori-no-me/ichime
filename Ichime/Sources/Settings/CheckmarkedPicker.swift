@@ -67,10 +67,11 @@ import SwiftUI
           HStack {
             option
 
-            if self.selection.wrappedValue == tag {
-              Image(systemName: "checkmark")
-                .accessibilityHidden(true)
-            }
+            Spacer()
+
+            Image(systemName: "checkmark")
+              .accessibilityHidden(true)
+              .opacity(self.selection.wrappedValue == tag ? 1 : 0)
           }
           .tag(tag)
         }
