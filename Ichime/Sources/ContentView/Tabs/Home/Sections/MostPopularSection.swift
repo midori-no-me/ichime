@@ -25,6 +25,7 @@ struct MostPopularSection: View {
     PaginatedShowCardSection(
       title: "Наиболее популярные",
       emptyDescription: "Ничего не нашлось.",
+      gridScreen: .mostPopularShows(website: self.website),
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.service.loadMostPopular(website: self.website, baseURL: baseURL, offset: offset)

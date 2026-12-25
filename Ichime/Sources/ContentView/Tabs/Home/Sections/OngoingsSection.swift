@@ -26,6 +26,7 @@ struct OngoingsSection: View {
     PaginatedShowCardSection(
       title: "Онгоинги",
       emptyDescription: "Ничего не нашлось.",
+      gridScreen: .ongoingShows(website: self.website),
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.service.loadOngoings(baseURL: baseURL, offset: offset)

@@ -1,4 +1,5 @@
 #if os(tvOS)
+  import IchimeCore
   import IchimeSettings
   import OrderedCollections
   import SwiftUI
@@ -7,6 +8,7 @@
     // MARK: Properties
 
     let repository: PreferredTitleLanguageRepository
+    let website: Website
 
     // MARK: Content Properties
 
@@ -19,6 +21,9 @@
             self.languageRow(language, order: order)
           }
         }
+      }
+      .onAppear {
+        AnalyticsAppDelegate.report(.screenView(.settingsTitleLanguageOrder(website: self.website)))
       }
       .listStyle(.grouped)
       .navigationTitle("Названия тайтлов")

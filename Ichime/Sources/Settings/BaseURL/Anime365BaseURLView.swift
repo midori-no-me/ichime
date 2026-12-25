@@ -70,6 +70,9 @@ struct Anime365BaseURLView: View {
         }
       }
     }
+    .onAppear {
+      AnalyticsAppDelegate.report(.screenView(.settingsWebsiteDomain(website: .anime365)))
+    }
     .navigationTitle("Адрес Anime 365")
     #if os(iOS)
       .navigationBarTitleDisplayMode(.inline)

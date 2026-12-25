@@ -55,6 +55,9 @@ struct ShikimoriBaseURLView: View {
       }
       .disabled(self.baseURLText == defaultAddress)
     }
+    .onAppear {
+      AnalyticsAppDelegate.report(.screenView(.settingsShikimoriDomain))
+    }
     .navigationTitle("Адрес Шикимори")
     #if os(iOS)
       .navigationBarTitleDisplayMode(.inline)

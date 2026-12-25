@@ -147,7 +147,7 @@ struct ShowDetailView: View {
       }
     }
     .onAppear {
-      AnalyticsAppDelegate.reportScreenView(.show, website: self.website)
+      AnalyticsAppDelegate.report(.screenView(.show(website: self.website)))
     }
   }
 

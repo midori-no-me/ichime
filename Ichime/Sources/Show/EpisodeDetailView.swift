@@ -117,6 +117,9 @@ struct EpisodeDetailView: View {
           .listRowBackground(Color.clear)
       }
     }
+    .onAppear {
+      AnalyticsAppDelegate.report(.screenView(.episodeTranslations(website: self.website)))
+    }
     .refreshable {
       await self.loadTranslations(activeTypes: activeTypes)
     }

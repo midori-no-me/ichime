@@ -53,6 +53,9 @@ struct ProfileSheet: View {
         }
       }
     }
+    .onAppear {
+      AnalyticsAppDelegate.report(.screenView(.profile))
+    }
     .navigationTitle(self.navigationTitle)
     #if os(iOS)
       .toolbarTitleDisplayMode(.large)

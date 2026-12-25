@@ -66,6 +66,9 @@ struct Hentai365BaseURLView: View {
         }
       }
     }
+    .onAppear {
+      AnalyticsAppDelegate.report(.screenView(.settingsWebsiteDomain(website: .hentai365)))
+    }
     .navigationTitle("Адрес Hentai 365")
     #if os(iOS)
       .navigationBarTitleDisplayMode(.inline)

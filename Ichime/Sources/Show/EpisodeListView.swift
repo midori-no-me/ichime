@@ -52,6 +52,9 @@ struct EpisodeListView: View {
         }
       }
     }
+    .onAppear {
+      AnalyticsAppDelegate.report(.screenView(.episodeList(website: self.website)))
+    }
     #if os(tvOS)
       .listStyle(.grouped)
     #else

@@ -21,6 +21,7 @@ struct CurrentlyWatchingSection: View {
     PaginatedShowCardSection(
       title: "Серии к просмотру",
       emptyDescription: "Похоже, вы всё посмотрели.",
+      gridScreen: .currentlyWatchingShows(website: .anime365),
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.service.loadPage(offset: offset)

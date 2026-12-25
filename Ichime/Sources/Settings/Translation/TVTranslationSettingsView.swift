@@ -1,4 +1,5 @@
 #if os(tvOS)
+  import IchimeCore
   import IchimeSettings
   import OrderedCollections
   import SwiftUI
@@ -7,6 +8,7 @@
     // MARK: Properties
 
     let repository: EpisodeTranslationPreferencesRepository
+    let website: Website
 
     // MARK: Content Properties
 
@@ -40,6 +42,9 @@
             }
           }
         }
+      }
+      .onAppear {
+        AnalyticsAppDelegate.report(.screenView(.settingsEpisodeTranslations(website: self.website)))
       }
       .listStyle(.grouped)
       .navigationTitle("Переводы эпизодов")
@@ -106,6 +111,6 @@
       repository.activeTypes = OrderedSet(EpisodeTranslationType.allCases.filter { $0 != .other })
     }
 
-    return TVTranslationSettingsView(repository: repository)
+    return TVTranslationSettingsView(repository: repository, website: .anime365)
   }
 #endif

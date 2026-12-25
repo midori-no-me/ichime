@@ -39,6 +39,9 @@ struct TranslationQualityView: View {
     )
     .id(self.authSession.sessionID)
     .id(baseURL)
+    .onAppear {
+      AnalyticsAppDelegate.report(.screenView(.translationQuality(website: self.website)))
+    }
     .navigationTitle(Text(verbatim: self.translation.author))
     #if os(tvOS)
       .listStyle(.grouped)
@@ -346,12 +349,14 @@ private struct QualityRow: View {
   private func openPlayback() {
     guard self.playerOpening == nil else { return }
     let player = self.playbackPlayerRepository.get()
-    AnalyticsAppDelegate.reportTranslationPlay(
-      player,
-      website: self.website,
-      translationLanguage: self.translation.typeLang,
-      translationKind: self.translation.typeKind,
-      videoHeight: self.quality.height,
+    AnalyticsAppDelegate.report(
+      .translationPlay(
+        player: player,
+        website: self.website,
+        translationLanguage: self.translation.typeLang,
+        translationKind: self.translation.typeKind,
+        videoHeight: self.quality.height,
+      )
     )
 
     let sessionID = self.authSession.sessionID

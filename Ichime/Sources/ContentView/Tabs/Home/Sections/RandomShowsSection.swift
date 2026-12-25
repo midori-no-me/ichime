@@ -23,6 +23,7 @@ struct RandomShowsSection: View {
     PaginatedShowCardSection(
       title: "Случайные",
       emptyDescription: "Ничего не нашлось.",
+      gridScreen: .randomShows(website: .hentai365),
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.service.loadRandom(baseURL: baseURL, offset: offset)

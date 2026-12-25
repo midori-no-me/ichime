@@ -126,7 +126,7 @@ struct Anime365HomeView: View {
         .navigationSubtitle(.init(verbatim: self.websiteBaseURLs.anime365.host() ?? ""))
       #endif
       .onAppear {
-        AnalyticsAppDelegate.reportScreenView(.home, website: .anime365)
+        AnalyticsAppDelegate.report(.screenView(.home(website: .anime365)))
       }
     }
   }

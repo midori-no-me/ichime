@@ -19,17 +19,17 @@ struct WebsiteSettingsView<AddressLink: View>: View {
       Section("Локализация") {
         NavigationLink("Переводы эпизодов") {
           #if os(tvOS)
-            TVTranslationSettingsView(repository: self.preferences.episodeTranslations)
+            TVTranslationSettingsView(repository: self.preferences.episodeTranslations, website: self.website)
           #else
-            TranslationSettingsView(repository: self.preferences.episodeTranslations)
+            TranslationSettingsView(repository: self.preferences.episodeTranslations, website: self.website)
           #endif
         }
 
         NavigationLink("Названия тайтлов") {
           #if os(tvOS)
-            TVTitleLanguageOrderView(repository: self.preferences.titleLanguages)
+            TVTitleLanguageOrderView(repository: self.preferences.titleLanguages, website: self.website)
           #else
-            TitleLanguageOrderView(repository: self.preferences.titleLanguages)
+            TitleLanguageOrderView(repository: self.preferences.titleLanguages, website: self.website)
           #endif
         }
       }
@@ -43,6 +43,9 @@ struct WebsiteSettingsView<AddressLink: View>: View {
           "Системный плеер будет отмечать эпизод просмотренным, если досмотреть его до конца. При использовании сторонних плееров будет появляться уведомление с предложением отметить эпизод просмотренным."
         )
       }
+    }
+    .onAppear {
+      AnalyticsAppDelegate.report(.screenView(.settingsWebsite(website: self.website)))
     }
     .navigationTitle(Text(verbatim: self.website.title))
     #if os(iOS)

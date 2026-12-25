@@ -54,6 +54,9 @@ struct SignInSheet: View {
         Text("Если испытываете трудности со входом, попробуйте поменять адрес сайта.")
       }
     }
+    .onAppear {
+      AnalyticsAppDelegate.report(.screenView(.signIn))
+    }
     .navigationTitle("Вход")
     #if os(iOS)
       .navigationBarTitleDisplayMode(.inline)

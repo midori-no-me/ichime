@@ -25,6 +25,7 @@ struct MostAnticipatedSection: View {
     PaginatedShowCardSection(
       title: "Самые ожидаемые",
       emptyDescription: "Ничего не нашлось.",
+      gridScreen: .mostAnticipatedShows(website: self.website),
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.service.loadMostAnticipated(

@@ -105,7 +105,7 @@ struct Hentai365HomeView: View {
         .navigationSubtitle(.init(verbatim: self.websiteBaseURLs.hentai365.host() ?? ""))
       #endif
       .onAppear {
-        AnalyticsAppDelegate.reportScreenView(.home, website: .hentai365)
+        AnalyticsAppDelegate.report(.screenView(.home(website: .hentai365)))
       }
     }
   }

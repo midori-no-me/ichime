@@ -9,6 +9,7 @@ struct PaginatedShowCardGrid<Item: Hashable & Sendable, Cursor, Card: View>: Vie
 
   let title: LocalizedStringKey
   let emptyDescription: LocalizedStringKey
+  let screen: AnalyticsAppDelegate.Screen
   let initialCursor: Cursor
   let loadPage: ShowCardPages<Item, Cursor>.LoadPage
   @ViewBuilder let renderCard: (Item) -> Card
@@ -33,6 +34,9 @@ struct PaginatedShowCardGrid<Item: Hashable & Sendable, Cursor, Card: View>: Vie
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .onAppear {
+      AnalyticsAppDelegate.report(.screenView(self.screen))
+    }
     .overlay {
       self.status
     }

@@ -1,3 +1,4 @@
+import IchimeCore
 import IchimeSettings
 import OrderedCollections
 import SwiftUI
@@ -7,6 +8,7 @@ import SwiftUI
     // MARK: Properties
 
     let repository: EpisodeTranslationPreferencesRepository
+    let website: Website
 
     // MARK: Content Properties
 
@@ -60,6 +62,9 @@ import SwiftUI
           }
         }
       }
+      .onAppear {
+        AnalyticsAppDelegate.report(.screenView(.settingsEpisodeTranslations(website: self.website)))
+      }
       .listStyle(.insetGrouped)
       .navigationTitle("Переводы эпизодов")
       .navigationBarTitleDisplayMode(.inline)
@@ -77,7 +82,7 @@ import SwiftUI
     }
 
     return NavigationStack {
-      TranslationSettingsView(repository: repository)
+      TranslationSettingsView(repository: repository, website: .anime365)
     }
   }
 #endif

@@ -26,6 +26,13 @@ struct SeasonalSection: View {
     }
   }
 
+  private var gridScreen: AnalyticsAppDelegate.Screen {
+    switch self.period {
+    case .season: .seasonShows(website: self.website)
+    case .year: .showsByYear(website: self.website)
+    }
+  }
+
   // MARK: Content Properties
 
   var body: some View {
@@ -34,6 +41,7 @@ struct SeasonalSection: View {
     PaginatedShowCardSection(
       title: self.title,
       emptyDescription: "Ничего не нашлось.",
+      gridScreen: self.gridScreen,
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.service.loadSeasonal(baseURL: baseURL, period: self.period, offset: offset)

@@ -78,6 +78,9 @@ struct SettingsView: View {
         Text(verbatim: "\(AppInfo.name) \(AppInfo.version) (\(AppInfo.build)) \(AppInfo.isDebugBuild ? "Debug" : "")")
       }
     }
+    .onAppear {
+      AnalyticsAppDelegate.report(.screenView(.settings))
+    }
     .navigationTitle("Настройки")
     #if os(iOS)
       .navigationBarTitleDisplayMode(.inline)

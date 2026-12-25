@@ -24,6 +24,7 @@ struct TopScoredSection: View {
     PaginatedShowCardSection(
       title: "С высоким рейтингом",
       emptyDescription: "Ничего не нашлось.",
+      gridScreen: .topScoredShows(website: self.website),
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.service.loadTopScored(baseURL: baseURL, offset: offset)

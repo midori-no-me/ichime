@@ -25,6 +25,7 @@ struct StudioShowsView: View {
     PaginatedShowCardGrid(
       title: "\(self.studio.name)",
       emptyDescription: "Тайтлы студии не найдены.",
+      screen: .studioShows(website: self.website),
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.catalogService.loadStudioShows(
