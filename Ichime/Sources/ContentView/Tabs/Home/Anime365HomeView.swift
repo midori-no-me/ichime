@@ -14,6 +14,8 @@ struct Anime365HomeView: View {
   #endif
   @Environment(.authSession) private var authSession
 
+  @State private var refreshRevision = 0
+
   // MARK: Computed Properties
 
   private var profileButton: ProfileButton {
@@ -54,6 +56,12 @@ struct Anime365HomeView: View {
       #if !os(tvOS)
         .safeAreaPadding(.bottom)
       #endif
+      .id(self.refreshRevision)
+    }
+    .refreshable {
+      withAnimation {
+        self.refreshRevision += 1
+      }
     }
     #if os(tvOS)
       .homeProfileButton(self.profileButton)
