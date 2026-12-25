@@ -9,7 +9,7 @@ public struct Show: Sendable {
     public let number: Double
     public let label: String
     public let uploadedAt: Date?
-    public let type: Components.Schemas.EpisodeType
+    public let type: Components.Schemas.EpisodeType?
   }
 
   public struct Link: Sendable {
@@ -67,7 +67,7 @@ public struct Show: Sendable {
     self.descriptions = item.descriptions?.map(ShowDescription.init) ?? []
     self.posterURL = item.posterUrl
     self.smallPosterURL = item.posterUrlSmall
-    self.kind = item._type.map(ShowKind.init(anime365Type:))
+    self.kind = item._type?.value1.map(ShowKind.init(anime365Type:))
     self.myAnimeListID = item.myAnimeListId
     self.myAnimeListScore = item.myAnimeListScore.flatMap { $0 > 0 ? $0 : nil }
     self.airingSeason = item.season.flatMap(AiringSeason.init(anime365SeasonLabel:))
@@ -87,7 +87,7 @@ public struct Show: Sendable {
           number: episode.episodeInt,
           label: episode.episodeFull,
           uploadedAt: ApiDateDecoder.decode(episode.firstUploadedDateTime),
-          type: episode.episodeType,
+          type: episode.episodeType.value1,
         )
       } ?? []
   }

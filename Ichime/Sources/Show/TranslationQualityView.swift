@@ -356,8 +356,8 @@ private struct QualityRow: View {
       .translationPlay(
         player: player,
         website: self.website,
-        translationLanguage: self.translation.typeLang,
-        translationKind: self.translation.typeKind,
+        translationLanguage: self.translation.typeLang?.rawValue,
+        translationKind: self.translation.typeKind?.rawValue,
         videoHeight: self.quality.height,
       )
     )
@@ -445,7 +445,7 @@ private struct QualityRow: View {
       self.quality.videoURL,
       metadata: metadata,
       subtitlesVTTURL: self.playback.subtitlesVTTURL,
-      subtitlesLanguage: self.translation.typeLang,
+      subtitlesLanguage: self.translation.typeLang?.rawValue,
       progressMilestone: .init(fraction: 0.8) {
         guard authSession.sessionID == sessionID, preference.get() == .automatic else { return }
         do {

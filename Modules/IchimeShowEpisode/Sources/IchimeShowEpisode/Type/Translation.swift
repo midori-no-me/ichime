@@ -3,12 +3,76 @@ import Foundation
 import IchimeShow
 
 public struct Translation: Sendable {
+  // MARK: Nested Types
+
+  public enum MediaKind: Sendable {
+    case subtitles
+    case voice
+    case unknown(String)
+
+    // MARK: Computed Properties
+
+    public var rawValue: String {
+      switch self {
+      case .subtitles: "sub"
+      case .voice: "voice"
+      case .unknown(let value): value
+      }
+    }
+
+    // MARK: Lifecycle
+
+    init?(_ apiKind: Components.Schemas.TranslationKindOpen) {
+      switch apiKind.value1 {
+      case .sub: self = .subtitles
+      case .voice: self = .voice
+      case nil:
+        guard let rawValue = apiKind.value2 else { return nil }
+        self = .unknown(rawValue)
+      }
+    }
+  }
+
+  public enum Language: Sendable {
+    case russian
+    case english
+    case ukrainian
+    case japanese
+    case unknown(String)
+
+    // MARK: Computed Properties
+
+    public var rawValue: String {
+      switch self {
+      case .russian: "ru"
+      case .english: "en"
+      case .ukrainian: "uk"
+      case .japanese: "ja"
+      case .unknown(let value): value
+      }
+    }
+
+    // MARK: Lifecycle
+
+    init?(_ apiLanguage: Components.Schemas.TranslationLanguageOpen) {
+      switch apiLanguage.value1 {
+      case .ru: self = .russian
+      case .en: self = .english
+      case .uk: self = .ukrainian
+      case .ja: self = .japanese
+      case nil:
+        guard let rawValue = apiLanguage.value2 else { return nil }
+        self = .unknown(rawValue)
+      }
+    }
+  }
+
   // MARK: Properties
 
   public let id: Int?
   public let kind: EpisodeTranslation.Kind?
-  public let typeKind: String?
-  public let typeLang: String?
+  public let typeKind: MediaKind?
+  public let typeLang: Language?
   public let author: String?
   public let height: Int?
   public let isBluRay: Bool?
@@ -24,12 +88,12 @@ public struct Translation: Sendable {
 
   init(_ item: Components.Schemas.TranslationWithOptionalFields) {
     self.id = item.id
-    self.kind = item._type.map(EpisodeTranslation.Kind.init(apiType:))
-    self.typeKind = item.typeKind
-    self.typeLang = item.typeLang
+    self.kind = item._type.flatMap(EpisodeTranslation.Kind.init)
+    self.typeKind = item.typeKind.flatMap(MediaKind.init)
+    self.typeLang = item.typeLang.flatMap(Language.init)
     self.author = Self.nonEmpty(item.authorsSummary)
     self.height = item.height
-    self.isBluRay = item.qualityType.map { $0 == "bd" }
+    self.isBluRay = item.qualityType?.value1.map { $0 == .bd }
     self.priority = item.priority
     self.seriesID = item.seriesId
     self.episodeID = item.episode?.id

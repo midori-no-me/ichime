@@ -297,6 +297,11 @@ components:
       type: string
       enum: [tv, ova, ona, movie, preview, special, tv_special, opening, ending, menu, bonus, other]
 
+    EpisodeTypeOpen:
+      anyOf:
+        - $ref: '#/components/schemas/EpisodeType'
+        - type: string
+
     Error:
       type: object
       required: [code, message]
@@ -344,16 +349,52 @@ components:
           type: array
           items: { $ref: '#/components/schemas/TranslationWithOptionalFields' }
 
+    TranslationType:
+      type: string
+      enum: [subRu, voiceRu, subEn, voiceEn, subUk, voiceUk, raw, subJa]
+
+    TranslationTypeOpen:
+      anyOf:
+        - $ref: '#/components/schemas/TranslationType'
+        - type: string
+
+    TranslationKind:
+      type: string
+      enum: [sub, voice]
+
+    TranslationKindOpen:
+      anyOf:
+        - $ref: '#/components/schemas/TranslationKind'
+        - type: string
+
+    TranslationLanguage:
+      type: string
+      enum: [ru, en, uk, ja]
+
+    TranslationLanguageOpen:
+      anyOf:
+        - $ref: '#/components/schemas/TranslationLanguage'
+        - type: string
+
+    TranslationQualityType:
+      type: string
+      enum: [tv, bd]
+
+    TranslationQualityTypeOpen:
+      anyOf:
+        - $ref: '#/components/schemas/TranslationQualityType'
+        - type: string
+
     TranslationWithOptionalFields:
       type: object
       properties:
         id: { type: integer }
-        type: { type: string }
-        typeKind: { type: string }
-        typeLang: { type: string }
+        type: { $ref: '#/components/schemas/TranslationTypeOpen' }
+        typeKind: { $ref: '#/components/schemas/TranslationKindOpen' }
+        typeLang: { $ref: '#/components/schemas/TranslationLanguageOpen' }
         authorsSummary: { type: string }
         height: { type: integer }
-        qualityType: { type: string }
+        qualityType: { $ref: '#/components/schemas/TranslationQualityTypeOpen' }
         priority: { type: integer }
         seriesId: { type: integer }
         episode:
@@ -377,7 +418,7 @@ components:
         episodeFull: { type: string }
         episodeInt: { type: number }
         episodeTitle: { type: string }
-        episodeType: { $ref: '#/components/schemas/EpisodeType' }
+        episodeType: { $ref: '#/components/schemas/EpisodeTypeOpen' }
         firstUploadedDateTime: { type: string }
         isActive: { $ref: '#/components/schemas/BooleanInt' }
         isFirstUploaded: { $ref: '#/components/schemas/BooleanInt' }
@@ -435,6 +476,11 @@ components:
       type: string
       enum: [tv, ova, ona, movie, special, tv_special, music, pv, cm]
 
+    SeriesTypeOpen:
+      anyOf:
+        - $ref: '#/components/schemas/SeriesType'
+        - type: string
+
     SeriesWithOptionalFields:
       type: object
       properties:
@@ -450,7 +496,7 @@ components:
             properties:
               episodeFull: { type: string }
               episodeInt: { type: number }
-              episodeType: { $ref: '#/components/schemas/EpisodeType' }
+              episodeType: { $ref: '#/components/schemas/EpisodeTypeOpen' }
               firstUploadedDateTime: { type: string }
               id: { type: integer }
 
@@ -477,7 +523,7 @@ components:
             - type: array
               maxItems: 0
               items: {}
-        type: { $ref: '#/components/schemas/SeriesType' }
+        type: { $ref: '#/components/schemas/SeriesTypeOpen' }
         typeTitle: { type: string }
         url: { $ref: '#/components/schemas/URL' }
         year: { type: integer }

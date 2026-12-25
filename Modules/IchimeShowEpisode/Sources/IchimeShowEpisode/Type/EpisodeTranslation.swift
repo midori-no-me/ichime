@@ -1,3 +1,4 @@
+import Anime365Kit
 import Foundation
 import IchimeSettings
 
@@ -13,20 +14,7 @@ public struct EpisodeTranslation: Identifiable, Sendable {
     case ukrainianDub
     case original
     case japaneseSubtitles
-    case other(String)
-
-    // MARK: Static Properties
-
-    private static let knownAPITypes: [String: Self] = [
-      "subRu": .russianSubtitles,
-      "voiceRu": .russianDub,
-      "subEn": .englishSubtitles,
-      "voiceEn": .englishDub,
-      "subUk": .ukrainianSubtitles,
-      "voiceUk": .ukrainianDub,
-      "raw": .original,
-      "subJa": .japaneseSubtitles,
-    ]
+    case unknown(String)
 
     // MARK: Computed Properties
 
@@ -40,12 +28,12 @@ public struct EpisodeTranslation: Identifiable, Sendable {
       case .ukrainianDub: .ukrainianDub
       case .original: .original
       case .japaneseSubtitles: .japaneseSubtitles
-      case .other: .other
+      case .unknown: .other
       }
     }
 
     public var title: String {
-      if case .other(let apiType) = self {
+      if case .unknown(let apiType) = self {
         return "\(self.preference.title) (\(apiType))"
       }
 
@@ -54,15 +42,32 @@ public struct EpisodeTranslation: Identifiable, Sendable {
 
     // MARK: Lifecycle
 
-    init(apiType: String) {
-      self = Self.knownAPITypes[apiType] ?? .other(apiType)
+    init?(_ apiType: Components.Schemas.TranslationTypeOpen) {
+      guard let kind = apiType.value1.map(Self.init(apiType:)) ?? apiType.value2.map(Self.unknown) else { return nil }
+      self = kind
+    }
+
+    private init(apiType: Components.Schemas.TranslationType) {
+      self =
+        switch apiType {
+        case .subRu: .russianSubtitles
+        case .voiceRu: .russianDub
+        case .subEn: .englishSubtitles
+        case .voiceEn: .englishDub
+        case .subUk: .ukrainianSubtitles
+        case .voiceUk: .ukrainianDub
+        case .raw: .original
+        case .subJa: .japaneseSubtitles
+        }
     }
 
     // MARK: Static Functions
 
     static func apiTypes(for preferences: [EpisodeTranslationType]) -> [String]? {
       guard !preferences.isEmpty, !preferences.contains(.other) else { return nil }
-      return Self.knownAPITypes.filter { preferences.contains($0.value.preference) }.keys.sorted()
+      return Components.Schemas.TranslationType.allCases
+        .filter { preferences.contains(Self(apiType: $0).preference) }
+        .map(\.rawValue).sorted()
     }
   }
 
@@ -74,8 +79,8 @@ public struct EpisodeTranslation: Identifiable, Sendable {
 
   public let id: Int
   public let kind: Kind
-  public let typeKind: String?
-  public let typeLang: String?
+  public let typeKind: Translation.MediaKind?
+  public let typeLang: Translation.Language?
   public let author: String
   public let height: Int
   public let isBluRay: Bool
@@ -86,7 +91,10 @@ public struct EpisodeTranslation: Identifiable, Sendable {
 
   // MARK: Computed Properties
 
-  public var isSubtitleTranslation: Bool { self.typeKind == "sub" }
+  public var isSubtitleTranslation: Bool {
+    if case .subtitles = self.typeKind { return true }
+    return false
+  }
 
   // MARK: Lifecycle
 

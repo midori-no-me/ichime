@@ -106,6 +106,53 @@ extension Components {
             case bonus = "bonus"
             case other = "other"
         }
+        /// - Remark: Generated from `#/components/schemas/EpisodeTypeOpen`.
+        public struct EpisodeTypeOpen: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/EpisodeTypeOpen/value1`.
+            public var value1: Components.Schemas.EpisodeType?
+            /// - Remark: Generated from `#/components/schemas/EpisodeTypeOpen/value2`.
+            public var value2: Swift.String?
+            /// Creates a new `EpisodeTypeOpen`.
+            ///
+            /// - Parameters:
+            ///   - value1:
+            ///   - value2:
+            public init(
+                value1: Components.Schemas.EpisodeType? = nil,
+                value2: Swift.String? = nil
+            ) {
+                self.value1 = value1
+                self.value2 = value2
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                var errors: [any Swift.Error] = []
+                do {
+                    self.value1 = try decoder.decodeFromSingleValueContainer()
+                } catch {
+                    errors.append(error)
+                }
+                do {
+                    self.value2 = try decoder.decodeFromSingleValueContainer()
+                } catch {
+                    errors.append(error)
+                }
+                try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
+                    [
+                        self.value1,
+                        self.value2
+                    ],
+                    type: Self.self,
+                    codingPath: decoder.codingPath,
+                    errors: errors
+                )
+            }
+            public func encode(to encoder: any Swift.Encoder) throws {
+                try encoder.encodeFirstNonNilValueToSingleValueContainer([
+                    self.value1,
+                    self.value2
+                ])
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/Error`.
         public struct _Error: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/Error/code`.
@@ -219,22 +266,238 @@ extension Components {
                 case data
             }
         }
+        /// - Remark: Generated from `#/components/schemas/TranslationType`.
+        @frozen public enum TranslationType: String, Codable, Hashable, Sendable, CaseIterable {
+            case subRu = "subRu"
+            case voiceRu = "voiceRu"
+            case subEn = "subEn"
+            case voiceEn = "voiceEn"
+            case subUk = "subUk"
+            case voiceUk = "voiceUk"
+            case raw = "raw"
+            case subJa = "subJa"
+        }
+        /// - Remark: Generated from `#/components/schemas/TranslationTypeOpen`.
+        public struct TranslationTypeOpen: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/TranslationTypeOpen/value1`.
+            public var value1: Components.Schemas.TranslationType?
+            /// - Remark: Generated from `#/components/schemas/TranslationTypeOpen/value2`.
+            public var value2: Swift.String?
+            /// Creates a new `TranslationTypeOpen`.
+            ///
+            /// - Parameters:
+            ///   - value1:
+            ///   - value2:
+            public init(
+                value1: Components.Schemas.TranslationType? = nil,
+                value2: Swift.String? = nil
+            ) {
+                self.value1 = value1
+                self.value2 = value2
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                var errors: [any Swift.Error] = []
+                do {
+                    self.value1 = try decoder.decodeFromSingleValueContainer()
+                } catch {
+                    errors.append(error)
+                }
+                do {
+                    self.value2 = try decoder.decodeFromSingleValueContainer()
+                } catch {
+                    errors.append(error)
+                }
+                try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
+                    [
+                        self.value1,
+                        self.value2
+                    ],
+                    type: Self.self,
+                    codingPath: decoder.codingPath,
+                    errors: errors
+                )
+            }
+            public func encode(to encoder: any Swift.Encoder) throws {
+                try encoder.encodeFirstNonNilValueToSingleValueContainer([
+                    self.value1,
+                    self.value2
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/TranslationKind`.
+        @frozen public enum TranslationKind: String, Codable, Hashable, Sendable, CaseIterable {
+            case sub = "sub"
+            case voice = "voice"
+        }
+        /// - Remark: Generated from `#/components/schemas/TranslationKindOpen`.
+        public struct TranslationKindOpen: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/TranslationKindOpen/value1`.
+            public var value1: Components.Schemas.TranslationKind?
+            /// - Remark: Generated from `#/components/schemas/TranslationKindOpen/value2`.
+            public var value2: Swift.String?
+            /// Creates a new `TranslationKindOpen`.
+            ///
+            /// - Parameters:
+            ///   - value1:
+            ///   - value2:
+            public init(
+                value1: Components.Schemas.TranslationKind? = nil,
+                value2: Swift.String? = nil
+            ) {
+                self.value1 = value1
+                self.value2 = value2
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                var errors: [any Swift.Error] = []
+                do {
+                    self.value1 = try decoder.decodeFromSingleValueContainer()
+                } catch {
+                    errors.append(error)
+                }
+                do {
+                    self.value2 = try decoder.decodeFromSingleValueContainer()
+                } catch {
+                    errors.append(error)
+                }
+                try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
+                    [
+                        self.value1,
+                        self.value2
+                    ],
+                    type: Self.self,
+                    codingPath: decoder.codingPath,
+                    errors: errors
+                )
+            }
+            public func encode(to encoder: any Swift.Encoder) throws {
+                try encoder.encodeFirstNonNilValueToSingleValueContainer([
+                    self.value1,
+                    self.value2
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/TranslationLanguage`.
+        @frozen public enum TranslationLanguage: String, Codable, Hashable, Sendable, CaseIterable {
+            case ru = "ru"
+            case en = "en"
+            case uk = "uk"
+            case ja = "ja"
+        }
+        /// - Remark: Generated from `#/components/schemas/TranslationLanguageOpen`.
+        public struct TranslationLanguageOpen: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/TranslationLanguageOpen/value1`.
+            public var value1: Components.Schemas.TranslationLanguage?
+            /// - Remark: Generated from `#/components/schemas/TranslationLanguageOpen/value2`.
+            public var value2: Swift.String?
+            /// Creates a new `TranslationLanguageOpen`.
+            ///
+            /// - Parameters:
+            ///   - value1:
+            ///   - value2:
+            public init(
+                value1: Components.Schemas.TranslationLanguage? = nil,
+                value2: Swift.String? = nil
+            ) {
+                self.value1 = value1
+                self.value2 = value2
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                var errors: [any Swift.Error] = []
+                do {
+                    self.value1 = try decoder.decodeFromSingleValueContainer()
+                } catch {
+                    errors.append(error)
+                }
+                do {
+                    self.value2 = try decoder.decodeFromSingleValueContainer()
+                } catch {
+                    errors.append(error)
+                }
+                try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
+                    [
+                        self.value1,
+                        self.value2
+                    ],
+                    type: Self.self,
+                    codingPath: decoder.codingPath,
+                    errors: errors
+                )
+            }
+            public func encode(to encoder: any Swift.Encoder) throws {
+                try encoder.encodeFirstNonNilValueToSingleValueContainer([
+                    self.value1,
+                    self.value2
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/TranslationQualityType`.
+        @frozen public enum TranslationQualityType: String, Codable, Hashable, Sendable, CaseIterable {
+            case tv = "tv"
+            case bd = "bd"
+        }
+        /// - Remark: Generated from `#/components/schemas/TranslationQualityTypeOpen`.
+        public struct TranslationQualityTypeOpen: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/TranslationQualityTypeOpen/value1`.
+            public var value1: Components.Schemas.TranslationQualityType?
+            /// - Remark: Generated from `#/components/schemas/TranslationQualityTypeOpen/value2`.
+            public var value2: Swift.String?
+            /// Creates a new `TranslationQualityTypeOpen`.
+            ///
+            /// - Parameters:
+            ///   - value1:
+            ///   - value2:
+            public init(
+                value1: Components.Schemas.TranslationQualityType? = nil,
+                value2: Swift.String? = nil
+            ) {
+                self.value1 = value1
+                self.value2 = value2
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                var errors: [any Swift.Error] = []
+                do {
+                    self.value1 = try decoder.decodeFromSingleValueContainer()
+                } catch {
+                    errors.append(error)
+                }
+                do {
+                    self.value2 = try decoder.decodeFromSingleValueContainer()
+                } catch {
+                    errors.append(error)
+                }
+                try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
+                    [
+                        self.value1,
+                        self.value2
+                    ],
+                    type: Self.self,
+                    codingPath: decoder.codingPath,
+                    errors: errors
+                )
+            }
+            public func encode(to encoder: any Swift.Encoder) throws {
+                try encoder.encodeFirstNonNilValueToSingleValueContainer([
+                    self.value1,
+                    self.value2
+                ])
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields`.
         public struct TranslationWithOptionalFields: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/id`.
             public var id: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/type`.
-            public var _type: Swift.String?
+            public var _type: Components.Schemas.TranslationTypeOpen?
             /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/typeKind`.
-            public var typeKind: Swift.String?
+            public var typeKind: Components.Schemas.TranslationKindOpen?
             /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/typeLang`.
-            public var typeLang: Swift.String?
+            public var typeLang: Components.Schemas.TranslationLanguageOpen?
             /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/authorsSummary`.
             public var authorsSummary: Swift.String?
             /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/height`.
             public var height: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/qualityType`.
-            public var qualityType: Swift.String?
+            public var qualityType: Components.Schemas.TranslationQualityTypeOpen?
             /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/priority`.
             public var priority: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/seriesId`.
@@ -311,12 +574,12 @@ extension Components {
             ///   - series:
             public init(
                 id: Swift.Int? = nil,
-                _type: Swift.String? = nil,
-                typeKind: Swift.String? = nil,
-                typeLang: Swift.String? = nil,
+                _type: Components.Schemas.TranslationTypeOpen? = nil,
+                typeKind: Components.Schemas.TranslationKindOpen? = nil,
+                typeLang: Components.Schemas.TranslationLanguageOpen? = nil,
                 authorsSummary: Swift.String? = nil,
                 height: Swift.Int? = nil,
-                qualityType: Swift.String? = nil,
+                qualityType: Components.Schemas.TranslationQualityTypeOpen? = nil,
                 priority: Swift.Int? = nil,
                 seriesId: Swift.Int? = nil,
                 episode: Components.Schemas.TranslationWithOptionalFields.EpisodePayload? = nil,
@@ -359,7 +622,7 @@ extension Components {
             /// - Remark: Generated from `#/components/schemas/EpisodeWithOptionalFields/episodeTitle`.
             public var episodeTitle: Swift.String?
             /// - Remark: Generated from `#/components/schemas/EpisodeWithOptionalFields/episodeType`.
-            public var episodeType: Components.Schemas.EpisodeType?
+            public var episodeType: Components.Schemas.EpisodeTypeOpen?
             /// - Remark: Generated from `#/components/schemas/EpisodeWithOptionalFields/firstUploadedDateTime`.
             public var firstUploadedDateTime: Swift.String?
             /// - Remark: Generated from `#/components/schemas/EpisodeWithOptionalFields/isActive`.
@@ -385,7 +648,7 @@ extension Components {
                 episodeFull: Swift.String? = nil,
                 episodeInt: Swift.Double? = nil,
                 episodeTitle: Swift.String? = nil,
-                episodeType: Components.Schemas.EpisodeType? = nil,
+                episodeType: Components.Schemas.EpisodeTypeOpen? = nil,
                 firstUploadedDateTime: Swift.String? = nil,
                 isActive: Components.Schemas.BooleanInt? = nil,
                 isFirstUploaded: Components.Schemas.BooleanInt? = nil,
@@ -583,6 +846,53 @@ extension Components {
             case pv = "pv"
             case cm = "cm"
         }
+        /// - Remark: Generated from `#/components/schemas/SeriesTypeOpen`.
+        public struct SeriesTypeOpen: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SeriesTypeOpen/value1`.
+            public var value1: Components.Schemas.SeriesType?
+            /// - Remark: Generated from `#/components/schemas/SeriesTypeOpen/value2`.
+            public var value2: Swift.String?
+            /// Creates a new `SeriesTypeOpen`.
+            ///
+            /// - Parameters:
+            ///   - value1:
+            ///   - value2:
+            public init(
+                value1: Components.Schemas.SeriesType? = nil,
+                value2: Swift.String? = nil
+            ) {
+                self.value1 = value1
+                self.value2 = value2
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                var errors: [any Swift.Error] = []
+                do {
+                    self.value1 = try decoder.decodeFromSingleValueContainer()
+                } catch {
+                    errors.append(error)
+                }
+                do {
+                    self.value2 = try decoder.decodeFromSingleValueContainer()
+                } catch {
+                    errors.append(error)
+                }
+                try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
+                    [
+                        self.value1,
+                        self.value2
+                    ],
+                    type: Self.self,
+                    codingPath: decoder.codingPath,
+                    errors: errors
+                )
+            }
+            public func encode(to encoder: any Swift.Encoder) throws {
+                try encoder.encodeFirstNonNilValueToSingleValueContainer([
+                    self.value1,
+                    self.value2
+                ])
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields`.
         public struct SeriesWithOptionalFields: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/descriptions`.
@@ -594,7 +904,7 @@ extension Components {
                 /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/EpisodesPayload/episodeInt`.
                 public var episodeInt: Swift.Double
                 /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/EpisodesPayload/episodeType`.
-                public var episodeType: Components.Schemas.EpisodeType
+                public var episodeType: Components.Schemas.EpisodeTypeOpen
                 /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/EpisodesPayload/firstUploadedDateTime`.
                 public var firstUploadedDateTime: Swift.String
                 /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/EpisodesPayload/id`.
@@ -610,7 +920,7 @@ extension Components {
                 public init(
                     episodeFull: Swift.String,
                     episodeInt: Swift.Double,
-                    episodeType: Components.Schemas.EpisodeType,
+                    episodeType: Components.Schemas.EpisodeTypeOpen,
                     firstUploadedDateTime: Swift.String,
                     id: Swift.Int
                 ) {
@@ -694,7 +1004,7 @@ extension Components {
             /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/titles`.
             public var titles: Components.Schemas.SeriesWithOptionalFields.TitlesPayload?
             /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/type`.
-            public var _type: Components.Schemas.SeriesType?
+            public var _type: Components.Schemas.SeriesTypeOpen?
             /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/typeTitle`.
             public var typeTitle: Swift.String?
             /// - Remark: Generated from `#/components/schemas/SeriesWithOptionalFields/url`.
@@ -735,7 +1045,7 @@ extension Components {
                 posterUrlSmall: Components.Schemas.Url? = nil,
                 season: Swift.String? = nil,
                 titles: Components.Schemas.SeriesWithOptionalFields.TitlesPayload? = nil,
-                _type: Components.Schemas.SeriesType? = nil,
+                _type: Components.Schemas.SeriesTypeOpen? = nil,
                 typeTitle: Swift.String? = nil,
                 url: Components.Schemas.Url? = nil,
                 year: Swift.Int? = nil

@@ -66,6 +66,16 @@ For platform conditionals with two branches, put the tvOS-specific code under `#
 
 Pin every remote dependency declared in a `Package.swift` manifest with `exact:` (for example, `exact: "1.7.8"`). When updating dependencies, regenerate the affected `Package.resolved` files.
 
+## External APIs
+
+Use open enums for values returned by external APIs, including GraphQL and REST APIs. Decode known values into their corresponding cases and let the rest of the response decode when the server adds a new value. Keep the original value in an associated case such as `.unknown(String)` when the app can use it. Otherwise, use a fallback case in the response model or map the value to `nil` in the app model.
+
+For example, the Shikimori GraphQL client preserves unrecognized relation kinds as `.unrecognized(String)` and uses a plain `.unrecognized` case for ratings and origins.
+
+### OpenAPI
+
+Declare a closed schema that lists the known values and a companion schema with the `Open` suffix. In the open schema, use `anyOf` with a reference to the closed enum first and its underlying scalar type second. Reference the open schema from response fields. When mapping the generated Swift model, check the closed enum branch first and use the scalar branch for unrecognized values.
+
 ## Comments
 
 Write comments in English.
