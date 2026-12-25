@@ -1,6 +1,5 @@
 import IchimeCore
 import IchimeShow
-import IchimeShowEpisode
 import SwiftUI
 
 struct EpisodeCardsSection: View {
@@ -9,7 +8,6 @@ struct EpisodeCardsSection: View {
   let episodes: [Show.Episode]
   let title: ShowTitle
   let website: Website
-  let episodeTranslationService: EpisodeTranslationService
 
   // MARK: Content Properties
 
@@ -22,7 +20,6 @@ struct EpisodeCardsSection: View {
               episode: episode,
               showTitle: self.title,
               website: self.website,
-              episodeTranslationService: self.episodeTranslationService,
             )
           }
         }
@@ -47,7 +44,6 @@ struct EpisodeCardsSection: View {
           episodes: self.episodes,
           title: self.title,
           website: self.website,
-          episodeTranslationService: self.episodeTranslationService,
         )
       }
     #endif

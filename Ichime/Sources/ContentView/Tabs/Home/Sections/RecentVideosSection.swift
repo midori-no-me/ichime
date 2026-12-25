@@ -8,10 +8,7 @@ struct RecentVideosSection: View {
 
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   @Environment(\.activeEpisodeTranslationTypes) private var activeEpisodeTranslationTypes
-
-  // MARK: Properties
-
-  let episodeTranslationService: EpisodeTranslationService
+  @Environment(\.episodeTranslationService) private var episodeTranslationService
 
   // MARK: Content Properties
 
@@ -38,7 +35,6 @@ struct RecentVideosSection: View {
         episodeLabel: video.episodeLabel,
         showTitle: video.showTitle,
         website: .hentai365,
-        episodeTranslationService: self.episodeTranslationService,
       ) {
         ShowCard(
           imageURL: video.posterURL,

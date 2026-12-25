@@ -10,13 +10,7 @@ struct SettingsView: View {
   @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.dismiss) private var dismiss
 
-  // MARK: Properties
-
-  let anime365BaseURLRepository: Anime365BaseURLRepository
-  let hentai365BaseURLRepository: Hentai365BaseURLRepository
-  let shikimoriBaseURLRepository: ShikimoriBaseURLRepository
-  let anime365Preferences: WebsitePreferences
-  let hentai365Preferences: WebsitePreferences
+  @Environment(ShikimoriBaseURLRepository.self) private var shikimoriBaseURLRepository
 
   // MARK: Content Properties
 
@@ -26,10 +20,7 @@ struct SettingsView: View {
         NavigationLink {
           WebsiteSettingsView(
             website: .anime365,
-            preferences: self.anime365Preferences,
-            addressLink: Anime365BaseURLSettingNavigationLink(
-              anime365BaseURLRepository: self.anime365BaseURLRepository
-            ),
+            addressLink: Anime365BaseURLSettingNavigationLink(),
           )
         } label: {
           Text(verbatim: Website.anime365.title)
@@ -38,10 +29,7 @@ struct SettingsView: View {
         NavigationLink {
           WebsiteSettingsView(
             website: .hentai365,
-            preferences: self.hentai365Preferences,
-            addressLink: Hentai365BaseURLSettingNavigationLink(
-              hentai365BaseURLRepository: self.hentai365BaseURLRepository
-            ),
+            addressLink: Hentai365BaseURLSettingNavigationLink(),
           )
         } label: {
           Text(verbatim: Website.hentai365.title)
@@ -54,7 +42,7 @@ struct SettingsView: View {
 
       Section {
         NavigationLink {
-          ShikimoriBaseURLView(repository: self.shikimoriBaseURLRepository)
+          ShikimoriBaseURLView(baseURL: self.shikimoriBaseURLRepository.baseURL)
         } label: {
           HStack {
             Text(verbatim: "Шикимори")
@@ -104,13 +92,11 @@ struct SettingsView: View {
   let defaults = UserDefaults(suiteName: "SettingsPreview") ?? .standard
 
   NavigationStack {
-    SettingsView(
-      anime365BaseURLRepository: Anime365BaseURLRepository(userDefaults: defaults),
-      hentai365BaseURLRepository: Hentai365BaseURLRepository(userDefaults: defaults),
-      shikimoriBaseURLRepository: ShikimoriBaseURLRepository(userDefaults: defaults),
-      anime365Preferences: WebsitePreferences(website: .anime365, userDefaults: defaults),
-      hentai365Preferences: WebsitePreferences(website: .hentai365, userDefaults: defaults),
-    )
+    SettingsView()
   }
+  .environment(Anime365BaseURLRepository(userDefaults: defaults))
+  .environment(Hentai365BaseURLRepository(userDefaults: defaults))
+  .environment(ShikimoriBaseURLRepository(userDefaults: defaults))
+  .environment(WebsitePreferences(userDefaults: defaults))
   .environment(PlaybackPlayerRepository(userDefaults: defaults))
 }

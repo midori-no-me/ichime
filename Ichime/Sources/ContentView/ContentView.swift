@@ -1,31 +1,17 @@
 import IchimeAuthSession
 import IchimeCore
-import IchimeLibrary
 import IchimeSettings
-import IchimeShowCatalog
-import IchimeShowDetails
-import IchimeShowEpisode
 import SwiftUI
 
 struct ContentView: View {
   // MARK: SwiftUI Properties
 
+  @Environment(AuthSession.self) private var authSession
+  @Environment(Anime365BaseURLRepository.self) private var anime365BaseURLRepository
+  @Environment(Hentai365BaseURLRepository.self) private var hentai365BaseURLRepository
+  @Environment(ShikimoriBaseURLRepository.self) private var shikimoriBaseURLRepository
+  @Environment(WebsitePreferences.self) private var websitePreferences
   @AppStorage("lastSelectedWebsite") private var selectedWebsite: Website = .anime365
-
-  // MARK: Properties
-
-  let anime365BaseURLRepository: Anime365BaseURLRepository
-  let hentai365BaseURLRepository: Hentai365BaseURLRepository
-  let shikimoriBaseURLRepository: ShikimoriBaseURLRepository
-  let anime365Preferences: WebsitePreferences
-  let hentai365Preferences: WebsitePreferences
-  let anime365PendingWatchedConfirmationRepository: PendingWatchedConfirmationRepository
-  let hentai365PendingWatchedConfirmationRepository: PendingWatchedConfirmationRepository
-  let authSession: AuthSession
-  let currentlyWatchingService: CurrentlyWatchingService
-  let showDetailsService: ShowDetailsService
-  let episodeTranslationService: EpisodeTranslationService
-  let catalogService: CatalogService
 
   // MARK: Content Properties
 
@@ -35,54 +21,26 @@ struct ContentView: View {
       hentai365: self.hentai365BaseURLRepository.baseURL,
     )
     let baseURL = websiteBaseURLs[self.selectedWebsite]
-    let preferences = self.selectedWebsite == .anime365 ? self.anime365Preferences : self.hentai365Preferences
+    let preferences = self.websitePreferences[self.selectedWebsite]
 
     Group {
       switch self.selectedWebsite {
       case .anime365:
-        Anime365ContentView(
-          anime365BaseURLRepository: self.anime365BaseURLRepository,
-          hentai365BaseURLRepository: self.hentai365BaseURLRepository,
-          shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
-          anime365Preferences: self.anime365Preferences,
-          hentai365Preferences: self.hentai365Preferences,
-          authSession: self.authSession,
-          currentlyWatchingService: self.currentlyWatchingService,
-          showDetailsService: self.showDetailsService,
-          episodeTranslationService: self.episodeTranslationService,
-          catalogService: self.catalogService,
-          selectedWebsite: self.$selectedWebsite,
-        )
-        .environment(self.anime365PendingWatchedConfirmationRepository)
-        .environment(self.anime365Preferences.markAsWatched)
+        Anime365ContentView(selectedWebsite: self.$selectedWebsite)
       case .hentai365:
-        Hentai365ContentView(
-          anime365BaseURLRepository: self.anime365BaseURLRepository,
-          hentai365BaseURLRepository: self.hentai365BaseURLRepository,
-          shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
-          anime365Preferences: self.anime365Preferences,
-          hentai365Preferences: self.hentai365Preferences,
-          authSession: self.authSession,
-          showDetailsService: self.showDetailsService,
-          episodeTranslationService: self.episodeTranslationService,
-          catalogService: self.catalogService,
-          selectedWebsite: self.$selectedWebsite,
-        )
-        .environment(self.hentai365PendingWatchedConfirmationRepository)
-        .environment(self.hentai365Preferences.markAsWatched)
+        Hentai365ContentView(selectedWebsite: self.$selectedWebsite)
       }
     }
-    .environment(self.authSession)
-    .environment(self.anime365BaseURLRepository)
-    .environment(self.hentai365BaseURLRepository)
+    .environment(preferences.pendingWatchedConfirmation)
+    .environment(preferences.markAsWatched)
     .environment(\.websiteBaseURLs, websiteBaseURLs)
     .environment(\.shikimoriBaseURL, self.shikimoriBaseURLRepository.baseURL)
     .environment(\.preferredTitleLanguageOrder, preferences.titleLanguages.order)
     .environment(
       \.activeEpisodeTranslationTypes,
       [
-        .anime365: Array(self.anime365Preferences.episodeTranslations.activeTypes),
-        .hentai365: Array(self.hentai365Preferences.episodeTranslations.activeTypes),
+        .anime365: Array(self.websitePreferences.anime365.episodeTranslations.activeTypes),
+        .hentai365: Array(self.websitePreferences.hentai365.episodeTranslations.activeTypes),
       ]
     )
     .task(id: baseURL) {

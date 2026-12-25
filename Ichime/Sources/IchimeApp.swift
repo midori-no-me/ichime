@@ -1,7 +1,6 @@
 import Foundation
 import IchimeAnalytics
 import IchimeAuthSession
-import IchimeCore
 import IchimeLibrary
 import IchimeSettings
 import IchimeShow
@@ -25,65 +24,73 @@ struct IchimeApp: App {
   // MARK: SwiftUI Properties
 
   @UIApplicationDelegateAdaptor(AnalyticsAppDelegate.self) private var analyticsAppDelegate
-  @State private var authSession = AuthSession.animated()
-  @State private var anime365BaseURLRepository = Anime365BaseURLRepository()
+  @State private var authSession: AuthSession
+  @State private var anime365BaseURLRepository: Anime365BaseURLRepository
   @State private var hentai365BaseURLRepository = Hentai365BaseURLRepository()
-  @State private var shikimoriBaseURLRepository = ShikimoriBaseURLRepository()
+  @State private var shikimoriBaseURLRepository: ShikimoriBaseURLRepository
   @State private var playbackPlayerRepository = PlaybackPlayerRepository()
-  @State private var anime365Preferences = WebsitePreferences(website: .anime365)
-  @State private var hentai365Preferences = WebsitePreferences(website: .hentai365)
-  @State private var anime365PendingWatchedConfirmationRepository = PendingWatchedConfirmationRepository(
-    websiteID: Website.anime365.rawValue
-  )
-  @State private var hentai365PendingWatchedConfirmationRepository = PendingWatchedConfirmationRepository(
-    websiteID: Website.hentai365.rawValue
-  )
+  @State private var websitePreferences = WebsitePreferences()
 
   // MARK: Properties
 
-  private let showService = ShowService()
+  private let currentlyWatchingService: CurrentlyWatchingService
+  private let showDetailsService: ShowDetailsService
+  private let episodeTranslationService: EpisodeTranslationService
+  private let catalogService: CatalogService
 
   // MARK: Computed Properties
 
   var body: some Scene {
     WindowGroup {
-      ContentView(
-        anime365BaseURLRepository: self.anime365BaseURLRepository,
-        hentai365BaseURLRepository: self.hentai365BaseURLRepository,
-        shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
-        anime365Preferences: self.anime365Preferences,
-        hentai365Preferences: self.hentai365Preferences,
-        anime365PendingWatchedConfirmationRepository: self.anime365PendingWatchedConfirmationRepository,
-        hentai365PendingWatchedConfirmationRepository: self.hentai365PendingWatchedConfirmationRepository,
-        authSession: self.authSession,
-        currentlyWatchingService: CurrentlyWatchingService(
-          anime365BaseURLRepository: self.anime365BaseURLRepository,
-          authSession: self.authSession,
-        ),
-        showDetailsService: ShowDetailsService(
-          shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
-          showService: self.showService,
-        ),
-        episodeTranslationService: EpisodeTranslationService(authSession: self.authSession),
-        catalogService: CatalogService(
-          shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
-          showService: self.showService,
-        ),
-      )
-      .analytics(profile: self.analyticsProfile)
-      .videoPlayback(urlSession: Self.mediaSession)
-      .environment(self.playbackPlayerRepository)
-      .asyncImageURLSession(Self.mediaSession)
-      .onChange(of: self.authSession.currentUser?.id, initial: true) { previousUserID, userID in
-        if userID == nil || previousUserID != userID {
-          self.anime365PendingWatchedConfirmationRepository.entry = nil
-          self.hentai365PendingWatchedConfirmationRepository.entry = nil
+      ContentView()
+        .environment(self.authSession)
+        .environment(\.currentlyWatchingService, self.currentlyWatchingService)
+        .environment(\.showDetailsService, self.showDetailsService)
+        .environment(\.episodeTranslationService, self.episodeTranslationService)
+        .environment(\.catalogService, self.catalogService)
+        .environment(self.anime365BaseURLRepository)
+        .environment(self.hentai365BaseURLRepository)
+        .environment(self.shikimoriBaseURLRepository)
+        .environment(self.websitePreferences)
+        .analytics(profile: self.analyticsProfile)
+        .videoPlayback(urlSession: Self.mediaSession)
+        .environment(self.playbackPlayerRepository)
+        .asyncImageURLSession(Self.mediaSession)
+        .onChange(of: self.authSession.currentUser?.id, initial: true) { previousUserID, userID in
+          if userID == nil || previousUserID != userID {
+            self.websitePreferences.anime365.pendingWatchedConfirmation.entry = nil
+            self.websitePreferences.hentai365.pendingWatchedConfirmation.entry = nil
+          }
         }
-      }
     }
   }
 
   private var analyticsProfile: AnalyticsProfile? {
     self.authSession.currentUser.map { .init(userID: $0.id, hasPremium: $0.isPremium) }
+  }
+
+  // MARK: Lifecycle
+
+  init() {
+    let authSession = AuthSession.animated()
+    let anime365BaseURLRepository = Anime365BaseURLRepository()
+    let shikimoriBaseURLRepository = ShikimoriBaseURLRepository()
+    self.authSession = authSession
+    self.anime365BaseURLRepository = anime365BaseURLRepository
+    self.shikimoriBaseURLRepository = shikimoriBaseURLRepository
+    let showService = ShowService()
+    self.currentlyWatchingService = CurrentlyWatchingService(
+      anime365BaseURLRepository: anime365BaseURLRepository,
+      authSession: authSession,
+    )
+    self.showDetailsService = ShowDetailsService(
+      shikimoriBaseURLRepository: shikimoriBaseURLRepository,
+      showService: showService,
+    )
+    self.episodeTranslationService = EpisodeTranslationService(authSession: authSession)
+    self.catalogService = CatalogService(
+      shikimoriBaseURLRepository: shikimoriBaseURLRepository,
+      showService: showService,
+    )
   }
 }

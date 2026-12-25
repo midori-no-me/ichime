@@ -1,6 +1,5 @@
 import IchimeLibrary
 import IchimeSettings
-import IchimeShowEpisode
 import SwiftUI
 
 struct CurrentlyWatchingSection: View {
@@ -8,12 +7,9 @@ struct CurrentlyWatchingSection: View {
 
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   @Environment(PendingWatchedConfirmationRepository.self) private var pendingWatchedConfirmationRepository
+  @Environment(\.currentlyWatchingService) private var currentlyWatchingService
+
   @State private var presentedEpisode: IchimeLibrary.Episode?
-
-  // MARK: Properties
-
-  let service: CurrentlyWatchingService
-  let episodeTranslationService: EpisodeTranslationService
 
   // MARK: Content Properties
 
@@ -24,7 +20,7 @@ struct CurrentlyWatchingSection: View {
       gridScreen: .currentlyWatchingShows(website: .anime365),
       initialCursor: 0,
       loadPage: { offset in
-        let page = try await self.service.loadPage(offset: offset)
+        let page = try await self.currentlyWatchingService.loadPage(offset: offset)
         return (page.episodes, page.nextOffset)
       },
     ) { episode in
@@ -54,7 +50,6 @@ struct CurrentlyWatchingSection: View {
         episodeLabel: episode.label,
         showTitle: episode.showTitle,
         website: .anime365,
-        episodeTranslationService: self.episodeTranslationService,
       )
     }
   }

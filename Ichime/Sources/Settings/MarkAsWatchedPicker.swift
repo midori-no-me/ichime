@@ -2,9 +2,9 @@ import IchimeSettings
 import SwiftUI
 
 struct MarkAsWatchedPicker: View {
-  // MARK: Properties
+  // MARK: SwiftUI Properties
 
-  let repository: MarkAsWatchedPreferenceRepository
+  @Environment(MarkAsWatchedPreferenceRepository.self) private var repository
 
   // MARK: Content Properties
 

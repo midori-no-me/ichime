@@ -7,11 +7,10 @@ struct Anime365BaseURLView: View {
 
   @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.dismiss) private var dismiss
+  @Environment(Anime365BaseURLRepository.self) private var repository
   @State private var baseURLText: String
 
   // MARK: Properties
-
-  let repository: Anime365BaseURLRepository
 
   private let knownMirrors: [String] = [
     "https://smotret-anime.co",
@@ -23,9 +22,8 @@ struct Anime365BaseURLView: View {
 
   // MARK: Lifecycle
 
-  init(repository: Anime365BaseURLRepository) {
-    self.repository = repository
-    self._baseURLText = State(initialValue: repository.baseURL.absoluteString)
+  init(baseURL: URL) {
+    self._baseURLText = State(initialValue: baseURL.absoluteString)
   }
 
   // MARK: Content Properties

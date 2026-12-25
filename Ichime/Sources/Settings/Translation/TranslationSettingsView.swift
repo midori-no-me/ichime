@@ -9,10 +9,10 @@ import SwiftUI
     // MARK: SwiftUI Properties
 
     @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
+    @Environment(EpisodeTranslationPreferencesRepository.self) private var repository
 
     // MARK: Properties
 
-    let repository: EpisodeTranslationPreferencesRepository
     let website: Website
 
     // MARK: Content Properties
@@ -87,7 +87,8 @@ import SwiftUI
     }
 
     return NavigationStack {
-      TranslationSettingsView(repository: repository, website: .anime365)
+      TranslationSettingsView(website: .anime365)
+        .environment(repository)
     }
   }
 #endif

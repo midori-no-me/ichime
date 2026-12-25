@@ -1,11 +1,7 @@
 import IchimeAnalytics
-import IchimeAuthSession
 import IchimeCore
-import IchimeSettings
 import IchimeShow
 import IchimeShowCatalog
-import IchimeShowDetails
-import IchimeShowEpisode
 import SwiftUI
 
 struct Hentai365HomeView: View {
@@ -14,35 +10,14 @@ struct Hentai365HomeView: View {
   @Binding var selectedWebsite: Website
 
   @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
-
   #if os(iOS)
     @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   #endif
 
-  // MARK: Properties
-
-  let anime365BaseURLRepository: Anime365BaseURLRepository
-  let hentai365BaseURLRepository: Hentai365BaseURLRepository
-  let shikimoriBaseURLRepository: ShikimoriBaseURLRepository
-  let anime365Preferences: WebsitePreferences
-  let hentai365Preferences: WebsitePreferences
-  let authSession: AuthSession
-  let showDetailsService: ShowDetailsService
-  let episodeTranslationService: EpisodeTranslationService
-  let catalogService: CatalogService
-
   // MARK: Computed Properties
 
   private var profileButton: ProfileButton {
-    ProfileButton(
-      anime365BaseURLRepository: self.anime365BaseURLRepository,
-      hentai365BaseURLRepository: self.hentai365BaseURLRepository,
-      shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
-      anime365Preferences: self.anime365Preferences,
-      hentai365Preferences: self.hentai365Preferences,
-      authSession: self.authSession,
-      selectedWebsite: self.$selectedWebsite,
-    )
+    ProfileButton(selectedWebsite: self.$selectedWebsite)
   }
 
   // MARK: Content Properties
@@ -54,44 +29,22 @@ struct Hentai365HomeView: View {
     NavigationStack {
       ScrollView(.vertical) {
         VStack(spacing: LayoutSpacing.section) {
-          RecentVideosSection(episodeTranslationService: self.episodeTranslationService)
+          RecentVideosSection()
 
-          RandomShowsSection(
-            service: self.catalogService,
-            showDetailsService: self.showDetailsService,
-            episodeTranslationService: self.episodeTranslationService,
-          )
+          RandomShowsSection()
 
           ForEach(periods, id: \.self) { period in
             SeasonalSection(
               period: period,
               website: .hentai365,
-              service: self.catalogService,
-              showDetailsService: self.showDetailsService,
-              episodeTranslationService: self.episodeTranslationService,
             )
           }
 
-          TopScoredSection(
-            website: .hentai365,
-            service: self.catalogService,
-            showDetailsService: self.showDetailsService,
-            episodeTranslationService: self.episodeTranslationService,
-          )
+          TopScoredSection(website: .hentai365)
 
-          MostPopularSection(
-            website: .hentai365,
-            service: self.catalogService,
-            showDetailsService: self.showDetailsService,
-            episodeTranslationService: self.episodeTranslationService,
-          )
+          MostPopularSection(website: .hentai365)
 
-          MostAnticipatedSection(
-            website: .hentai365,
-            service: self.catalogService,
-            showDetailsService: self.showDetailsService,
-            episodeTranslationService: self.episodeTranslationService,
-          )
+          MostAnticipatedSection(website: .hentai365)
         }
         .horizontalSafeAreaPadding()
         #if !os(tvOS)

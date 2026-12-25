@@ -1,21 +1,17 @@
 import IchimeCore
 import IchimeShow
 import IchimeShowCatalog
-import IchimeShowDetails
-import IchimeShowEpisode
 import SwiftUI
 
 struct OngoingsSection: View {
   // MARK: SwiftUI Properties
 
+  @Environment(\.catalogService) private var catalogService
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
 
   // MARK: Properties
 
   let website: Website
-  let service: CatalogService
-  let showDetailsService: ShowDetailsService
-  let episodeTranslationService: EpisodeTranslationService
 
   // MARK: Content Properties
 
@@ -29,16 +25,13 @@ struct OngoingsSection: View {
       gridScreen: .ongoingShows(website: self.website),
       initialCursor: 0,
       loadPage: { offset in
-        let page = try await self.service.loadOngoings(baseURL: baseURL, offset: offset)
+        let page = try await self.catalogService.loadOngoings(baseURL: baseURL, offset: offset)
         return (page.shows, page.nextOffset)
       },
     ) { show in
       ShowPreviewCard(
         show: show,
         website: self.website,
-        showDetailsService: self.showDetailsService,
-        episodeTranslationService: self.episodeTranslationService,
-        catalogService: self.service,
         showsSeason: show.airingSeason != currentSeason,
       )
     }

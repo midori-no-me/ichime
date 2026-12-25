@@ -7,17 +7,13 @@ struct ShikimoriBaseURLView: View {
 
   @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.dismiss) private var dismiss
+  @Environment(ShikimoriBaseURLRepository.self) private var repository
   @State private var baseURLText: String
-
-  // MARK: Properties
-
-  let repository: ShikimoriBaseURLRepository
 
   // MARK: Lifecycle
 
-  init(repository: ShikimoriBaseURLRepository) {
-    self.repository = repository
-    self._baseURLText = State(initialValue: repository.baseURL.absoluteString)
+  init(baseURL: URL) {
+    self._baseURLText = State(initialValue: baseURL.absoluteString)
   }
 
   // MARK: Content Properties

@@ -9,10 +9,10 @@
     // MARK: SwiftUI Properties
 
     @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
+    @Environment(PreferredTitleLanguageRepository.self) private var repository
 
     // MARK: Properties
 
-    let repository: PreferredTitleLanguageRepository
     let website: Website
 
     // MARK: Content Properties

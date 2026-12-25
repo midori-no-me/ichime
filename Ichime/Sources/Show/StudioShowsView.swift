@@ -1,21 +1,18 @@
 import IchimeCore
 import IchimeShowCatalog
 import IchimeShowDetails
-import IchimeShowEpisode
 import SwiftUI
 
 struct StudioShowsView: View {
   // MARK: SwiftUI Properties
 
+  @Environment(\.catalogService) private var catalogService
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
 
   // MARK: Properties
 
   let studio: ShowDetails.Studio
   let website: Website
-  let showDetailsService: ShowDetailsService
-  let episodeTranslationService: EpisodeTranslationService
-  let catalogService: CatalogService
 
   // MARK: Content Properties
 
@@ -39,9 +36,6 @@ struct StudioShowsView: View {
       ShowPreviewCard(
         show: show,
         website: self.website,
-        showDetailsService: self.showDetailsService,
-        episodeTranslationService: self.episodeTranslationService,
-        catalogService: self.catalogService,
       )
     }
     .id(baseURL)

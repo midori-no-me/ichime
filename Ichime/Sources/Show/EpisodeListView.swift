@@ -2,7 +2,6 @@ import IchimeAnalytics
 import IchimeCore
 import IchimeSettings
 import IchimeShow
-import IchimeShowEpisode
 import IchimeUtils
 import OrderedCollections
 import SwiftUI
@@ -22,7 +21,6 @@ struct EpisodeListView: View {
   let episodes: [Show.Episode]
   let title: ShowTitle
   let website: Website
-  let episodeTranslationService: EpisodeTranslationService
 
   // MARK: Content Properties
 
@@ -37,7 +35,6 @@ struct EpisodeListView: View {
             episodeLabel: episode.label,
             showTitle: self.title,
             website: self.website,
-            episodeTranslationService: self.episodeTranslationService,
           ) {
             HStack {
               Text(verbatim: episode.label)

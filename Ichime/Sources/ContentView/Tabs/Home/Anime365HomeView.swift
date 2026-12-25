@@ -1,12 +1,8 @@
 import IchimeAnalytics
 import IchimeAuthSession
 import IchimeCore
-import IchimeLibrary
-import IchimeSettings
 import IchimeShow
 import IchimeShowCatalog
-import IchimeShowDetails
-import IchimeShowEpisode
 import SwiftUI
 
 struct Anime365HomeView: View {
@@ -15,36 +11,15 @@ struct Anime365HomeView: View {
   @Binding var selectedWebsite: Website
 
   @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
-
   #if os(iOS)
     @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   #endif
-
-  // MARK: Properties
-
-  let anime365BaseURLRepository: Anime365BaseURLRepository
-  let hentai365BaseURLRepository: Hentai365BaseURLRepository
-  let shikimoriBaseURLRepository: ShikimoriBaseURLRepository
-  let anime365Preferences: WebsitePreferences
-  let hentai365Preferences: WebsitePreferences
-  let authSession: AuthSession
-  let currentlyWatchingService: CurrentlyWatchingService
-  let showDetailsService: ShowDetailsService
-  let episodeTranslationService: EpisodeTranslationService
-  let catalogService: CatalogService
+  @Environment(AuthSession.self) private var authSession
 
   // MARK: Computed Properties
 
   private var profileButton: ProfileButton {
-    ProfileButton(
-      anime365BaseURLRepository: self.anime365BaseURLRepository,
-      hentai365BaseURLRepository: self.hentai365BaseURLRepository,
-      shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
-      anime365Preferences: self.anime365Preferences,
-      hentai365Preferences: self.hentai365Preferences,
-      authSession: self.authSession,
-      selectedWebsite: self.$selectedWebsite,
-    )
+    ProfileButton(selectedWebsite: self.$selectedWebsite)
   }
 
   // MARK: Content Properties
@@ -61,56 +36,25 @@ struct Anime365HomeView: View {
       ScrollView(.vertical) {
         VStack(spacing: LayoutSpacing.section) {
           if self.authSession.currentUser != nil {
-            CurrentlyWatchingSection(
-              service: self.currentlyWatchingService,
-              episodeTranslationService: self.episodeTranslationService,
-            )
+            CurrentlyWatchingSection()
           }
 
-          OngoingsSection(
-            website: .anime365,
-            service: self.catalogService,
-            showDetailsService: self.showDetailsService,
-            episodeTranslationService: self.episodeTranslationService,
-          )
+          OngoingsSection(website: .anime365)
 
           ForEach(periods, id: \.self) { period in
             SeasonalSection(
               period: period,
               website: .anime365,
-              service: self.catalogService,
-              showDetailsService: self.showDetailsService,
-              episodeTranslationService: self.episodeTranslationService,
             )
           }
 
-          TopScoredSection(
-            website: .anime365,
-            service: self.catalogService,
-            showDetailsService: self.showDetailsService,
-            episodeTranslationService: self.episodeTranslationService,
-          )
+          TopScoredSection(website: .anime365)
 
-          MostPopularSection(
-            website: .anime365,
-            service: self.catalogService,
-            showDetailsService: self.showDetailsService,
-            episodeTranslationService: self.episodeTranslationService,
-          )
+          MostPopularSection(website: .anime365)
 
-          UpcomingSeasonSection(
-            season: nextSeason,
-            service: self.catalogService,
-            showDetailsService: self.showDetailsService,
-            episodeTranslationService: self.episodeTranslationService,
-          )
+          UpcomingSeasonSection(season: nextSeason)
 
-          MostAnticipatedSection(
-            website: .anime365,
-            service: self.catalogService,
-            showDetailsService: self.showDetailsService,
-            episodeTranslationService: self.episodeTranslationService,
-          )
+          MostAnticipatedSection(website: .anime365)
         }
         .horizontalSafeAreaPadding()
         #if !os(tvOS)

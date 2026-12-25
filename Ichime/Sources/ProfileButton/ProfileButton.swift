@@ -1,9 +1,10 @@
 import IchimeAuthSession
 import IchimeCore
-import IchimeSettings
 import SwiftUI
 
 #if os(tvOS)
+  import IchimeAnalytics
+  import IchimeSettings
   import UIKit
 #endif
 
@@ -22,18 +23,10 @@ struct ProfileButton: View {
 
   // MARK: SwiftUI Properties
 
-  @State private var sheet: Sheet?
-
-  // MARK: Properties
-
-  let anime365BaseURLRepository: Anime365BaseURLRepository
-  let hentai365BaseURLRepository: Hentai365BaseURLRepository
-  let shikimoriBaseURLRepository: ShikimoriBaseURLRepository
-  let anime365Preferences: WebsitePreferences
-  let hentai365Preferences: WebsitePreferences
-  let authSession: AuthSession
-
   @Binding var selectedWebsite: Website
+
+  @Environment(AuthSession.self) private var authSession
+  @State private var sheet: Sheet?
 
   // MARK: Content Properties
 
@@ -74,22 +67,11 @@ struct ProfileButton: View {
       NavigationStack {
         switch sheet {
         case .signIn:
-          SignInSheet(
-            anime365BaseURLRepository: self.anime365BaseURLRepository,
-            hentai365BaseURLRepository: self.hentai365BaseURLRepository,
-            authSession: self.authSession,
-            website: self.selectedWebsite,
-          )
+          SignInSheet(website: self.selectedWebsite)
         case .profile:
-          ProfileSheet(authSession: self.authSession, website: self.selectedWebsite)
+          ProfileSheet(website: self.selectedWebsite)
         case .settings:
-          SettingsView(
-            anime365BaseURLRepository: self.anime365BaseURLRepository,
-            hentai365BaseURLRepository: self.hentai365BaseURLRepository,
-            shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
-            anime365Preferences: self.anime365Preferences,
-            hentai365Preferences: self.hentai365Preferences,
-          )
+          SettingsView()
         }
       }
     }
@@ -112,15 +94,21 @@ struct ProfileButton: View {
       // MARK: Properties
 
       let button: ProfileButton
-      let websiteBaseURLs: WebsiteBaseURLs
-      let playbackPlayerRepository: PlaybackPlayerRepository
+      // The hosting controller starts a separate SwiftUI view hierarchy.
+      let inheritedEnvironment: EnvironmentValues
 
       // MARK: Content Properties
 
       var body: some View {
         self.button
-          .environment(\.websiteBaseURLs, self.websiteBaseURLs)
-          .environment(self.playbackPlayerRepository)
+          .environment(self.inheritedEnvironment[AuthSession.self])
+          .environment(self.inheritedEnvironment[Anime365BaseURLRepository.self])
+          .environment(self.inheritedEnvironment[Hentai365BaseURLRepository.self])
+          .environment(self.inheritedEnvironment[ShikimoriBaseURLRepository.self])
+          .environment(self.inheritedEnvironment[WebsitePreferences.self])
+          .environment(self.inheritedEnvironment[PlaybackPlayerRepository.self])
+          .environment(\.websiteBaseURLs, self.inheritedEnvironment.websiteBaseURLs)
+          .environment(\.reportAnalyticsEvent, self.inheritedEnvironment.reportAnalyticsEvent)
           .labelStyle(.iconOnly)
           .controlSize(.extraLarge)
           .buttonBorderShape(.circle)
@@ -238,24 +226,9 @@ struct ProfileButton: View {
       }
     }
 
-    // MARK: SwiftUI Properties
-
-    @Environment(\.websiteBaseURLs) private var websiteBaseURLs
-    @Environment(PlaybackPlayerRepository.self) private var playbackPlayerRepository
-
     // MARK: Properties
 
     let button: ProfileButton
-
-    // MARK: Computed Properties
-
-    private var styledButton: StyledButton {
-      StyledButton(
-        button: self.button,
-        websiteBaseURLs: self.websiteBaseURLs,
-        playbackPlayerRepository: self.playbackPlayerRepository,
-      )
-    }
 
     // MARK: Static Functions
 
@@ -266,11 +239,11 @@ struct ProfileButton: View {
     // MARK: Functions
 
     func makeUIViewController(context: Context) -> Controller {
-      Controller(button: self.styledButton)
+      Controller(button: StyledButton(button: self.button, inheritedEnvironment: context.environment))
     }
 
     func updateUIViewController(_ controller: Controller, context: Context) {
-      controller.host.rootView = self.styledButton
+      controller.host.rootView = StyledButton(button: self.button, inheritedEnvironment: context.environment)
     }
   }
 #endif

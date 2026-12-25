@@ -6,6 +6,10 @@ These guidelines cover platform support and project conventions for contributors
 
 Main idea is to make app feel as native as possible. Ichime is heavily inspired by native Apple apps such as Music, TV, Podcasts, and system apps too like System Settings. It uses native components as much as possible. Some UI elements are designed to resemble Apple's apps. 
 
+## SwiftUI dependencies
+
+Install shared services at the window root and read each service through its own SwiftUI environment key. Use typed environment values for observable dependencies such as the auth session and repositories. Provide the environment dependencies when hosting a view in UIKit or rendering it in a standalone preview.
+
 ## Analytics
 
 IchimeAnalytics owns the AppMetrica integration. Register its application delegate in the SwiftUI app and install `.analytics(profile:)` at the window root. Views report screen and playback events through `@Environment(\.reportAnalyticsEvent)`.

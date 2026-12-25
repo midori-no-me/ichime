@@ -1,22 +1,18 @@
 import IchimeAnalytics
 import IchimeCore
 import IchimeShowCatalog
-import IchimeShowDetails
-import IchimeShowEpisode
 import SwiftUI
 
 struct SeasonalSection: View {
   // MARK: SwiftUI Properties
 
+  @Environment(\.catalogService) private var catalogService
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
 
   // MARK: Properties
 
   let period: CatalogService.Period
   let website: Website
-  let service: CatalogService
-  let showDetailsService: ShowDetailsService
-  let episodeTranslationService: EpisodeTranslationService
 
   // MARK: Computed Properties
 
@@ -45,16 +41,13 @@ struct SeasonalSection: View {
       gridScreen: self.gridScreen,
       initialCursor: 0,
       loadPage: { offset in
-        let page = try await self.service.loadSeasonal(baseURL: baseURL, period: self.period, offset: offset)
+        let page = try await self.catalogService.loadSeasonal(baseURL: baseURL, period: self.period, offset: offset)
         return (page.shows, page.nextOffset)
       },
     ) { show in
       ShowPreviewCard(
         show: show,
         website: self.website,
-        showDetailsService: self.showDetailsService,
-        episodeTranslationService: self.episodeTranslationService,
-        catalogService: self.service,
         showsSeason: self.website == .hentai365,
       )
     }

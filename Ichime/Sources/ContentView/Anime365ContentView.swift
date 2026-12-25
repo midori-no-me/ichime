@@ -1,10 +1,4 @@
-import IchimeAuthSession
 import IchimeCore
-import IchimeLibrary
-import IchimeSettings
-import IchimeShowCatalog
-import IchimeShowDetails
-import IchimeShowEpisode
 import SwiftUI
 
 struct Anime365ContentView: View {
@@ -19,41 +13,16 @@ struct Anime365ContentView: View {
 
   // MARK: SwiftUI Properties
 
-  @AppStorage("lastSelectedTabAnime365") private var selectedTab: Tabs = .home
-
-  // MARK: Properties
-
-  let anime365BaseURLRepository: Anime365BaseURLRepository
-  let hentai365BaseURLRepository: Hentai365BaseURLRepository
-  let shikimoriBaseURLRepository: ShikimoriBaseURLRepository
-  let anime365Preferences: WebsitePreferences
-  let hentai365Preferences: WebsitePreferences
-  let authSession: AuthSession
-  let currentlyWatchingService: CurrentlyWatchingService
-  let showDetailsService: ShowDetailsService
-  let episodeTranslationService: EpisodeTranslationService
-  let catalogService: CatalogService
-
   @Binding var selectedWebsite: Website
+
+  @AppStorage("lastSelectedTabAnime365") private var selectedTab: Tabs = .home
 
   // MARK: Content Properties
 
   var body: some View {
     TabView(selection: self.$selectedTab) {
       Tab(value: .home) {
-        Anime365HomeView(
-          selectedWebsite: self.$selectedWebsite,
-          anime365BaseURLRepository: self.anime365BaseURLRepository,
-          hentai365BaseURLRepository: self.hentai365BaseURLRepository,
-          shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
-          anime365Preferences: self.anime365Preferences,
-          hentai365Preferences: self.hentai365Preferences,
-          authSession: self.authSession,
-          currentlyWatchingService: self.currentlyWatchingService,
-          showDetailsService: self.showDetailsService,
-          episodeTranslationService: self.episodeTranslationService,
-          catalogService: self.catalogService,
-        )
+        Anime365HomeView(selectedWebsite: self.$selectedWebsite)
       } label: {
         Label("Anime 365", systemImage: "house")
           .tabLabelStyle()
@@ -90,7 +59,6 @@ struct Anime365ContentView: View {
       WatchedConfirmationAlert(
         source: .startup,
         website: .anime365,
-        episodeTranslationService: self.episodeTranslationService,
       )
     )
   }

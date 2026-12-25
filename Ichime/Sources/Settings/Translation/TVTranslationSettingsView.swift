@@ -9,10 +9,10 @@
     // MARK: SwiftUI Properties
 
     @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
+    @Environment(EpisodeTranslationPreferencesRepository.self) private var repository
 
     // MARK: Properties
 
-    let repository: EpisodeTranslationPreferencesRepository
     let website: Website
 
     // MARK: Content Properties
@@ -116,6 +116,7 @@
       repository.activeTypes = OrderedSet(EpisodeTranslationType.allCases.filter { $0 != .other })
     }
 
-    return TVTranslationSettingsView(repository: repository, website: .anime365)
+    return TVTranslationSettingsView(website: .anime365)
+      .environment(repository)
   }
 #endif

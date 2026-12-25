@@ -3,9 +3,7 @@ import IchimeAnalytics
 import IchimeCore
 import IchimeSettings
 import IchimeShow
-import IchimeShowCatalog
 import IchimeShowDetails
-import IchimeShowEpisode
 import IchimeUtils
 import OrderedCollections
 import SwiftUI
@@ -39,9 +37,11 @@ struct ShowDetailView: View {
 
   // MARK: SwiftUI Properties
 
+  @Environment(\.showDetailsService) private var showDetailsService
   @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   @Environment(\.preferredTitleLanguageOrder) private var preferredTitleLanguageOrder
+
   @State private var state: LoadState = .loading
   @State private var isLoading = false
   @State private var relatedShowsResult: Result<[Int: ShowDetails.RelatedShowPreview], any Error>?
@@ -55,9 +55,6 @@ struct ShowDetailView: View {
 
   // MARK: Properties
 
-  let service: ShowDetailsService
-  let episodeTranslationService: EpisodeTranslationService
-  let catalogService: CatalogService
   let showID: Int
   var title: ShowTitle? = nil
   let website: Website
@@ -181,7 +178,6 @@ struct ShowDetailView: View {
                 episodes: show.episodes,
                 title: show.title,
                 website: self.website,
-                episodeTranslationService: self.episodeTranslationService,
               )
             }
 
@@ -204,9 +200,6 @@ struct ShowDetailView: View {
                 group: group,
                 result: self.relatedShowsResult,
                 website: self.website,
-                service: self.service,
-                episodeTranslationService: self.episodeTranslationService,
-                catalogService: self.catalogService,
                 retry: self.resetRelatedShows,
               )
             }
@@ -215,9 +208,6 @@ struct ShowDetailView: View {
               ShowStudioAndDescriptionCards(
                 show: show,
                 website: self.website,
-                showDetailsService: self.service,
-                episodeTranslationService: self.episodeTranslationService,
-                catalogService: self.catalogService,
               ) { description in
                 self.descriptionPresentation = .init(description: description)
               }
@@ -292,7 +282,6 @@ struct ShowDetailView: View {
               episodes: show.episodes,
               title: show.title,
               website: self.website,
-              episodeTranslationService: self.episodeTranslationService,
             )
           } label: {
             Label("Смотреть", systemImage: show.episodes.isEmpty ? "play.slash.fill" : "play.fill")
@@ -560,7 +549,7 @@ struct ShowDetailView: View {
 
     do {
       let baseURL = self.websiteBaseURLs[self.website]
-      let details = try await self.service.load(id: self.showID, baseURL: baseURL)
+      let details = try await self.showDetailsService.load(id: self.showID, baseURL: baseURL)
       try Task.checkCancellation()
 
       withAnimation {
@@ -595,7 +584,9 @@ struct ShowDetailView: View {
 
     let result: Result<[Int: ShowDetails.RelatedShowPreview], any Error>
     do {
-      result = .success(try await self.service.loadRelatedShowPreviews(myAnimeListIDs: ids, baseURL: baseURL))
+      result = .success(
+        try await self.showDetailsService.loadRelatedShowPreviews(myAnimeListIDs: ids, baseURL: baseURL)
+      )
     }
     catch {
       result = .failure(error)

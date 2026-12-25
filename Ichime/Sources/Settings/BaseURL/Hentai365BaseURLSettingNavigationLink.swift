@@ -4,15 +4,15 @@ import OrderedCollections
 import SwiftUI
 
 struct Hentai365BaseURLSettingNavigationLink: View {
-  // MARK: Properties
+  // MARK: SwiftUI Properties
 
-  let hentai365BaseURLRepository: Hentai365BaseURLRepository
+  @Environment(Hentai365BaseURLRepository.self) private var hentai365BaseURLRepository
 
   // MARK: Content Properties
 
   var body: some View {
     NavigationLink {
-      Hentai365BaseURLView(repository: self.hentai365BaseURLRepository)
+      Hentai365BaseURLView(baseURL: self.hentai365BaseURLRepository.baseURL)
     } label: {
       HStack {
         Text(verbatim: "Hentai 365")

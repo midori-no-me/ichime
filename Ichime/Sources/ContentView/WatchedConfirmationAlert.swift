@@ -14,10 +14,12 @@ struct WatchedConfirmationAlert: ViewModifier {
 
   // MARK: SwiftUI Properties
 
+  @Environment(\.episodeTranslationService) private var episodeTranslationService
   @Environment(AuthSession.self) private var authSession
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   @Environment(MarkAsWatchedPreferenceRepository.self) private var markAsWatchedPreferenceRepository
   @Environment(PendingWatchedConfirmationRepository.self) private var pendingWatchedConfirmationRepository
+
   @State private var didRestoreConfirmation = false
   @State private var restoredConfirmation: PendingWatchedConfirmationRepository.Entry?
   @State private var showsConfirmation = false
@@ -28,7 +30,6 @@ struct WatchedConfirmationAlert: ViewModifier {
 
   let source: Source
   let website: Website
-  let episodeTranslationService: EpisodeTranslationService
 
   // MARK: Computed Properties
 

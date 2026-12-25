@@ -1,21 +1,17 @@
 import IchimeCore
 import IchimeShowCatalog
-import IchimeShowDetails
-import IchimeShowEpisode
 import SwiftUI
 
 struct MostAnticipatedSection: View {
   // MARK: SwiftUI Properties
 
+  @Environment(\.catalogService) private var catalogService
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   @Environment(\.shikimoriBaseURL) private var shikimoriBaseURL
 
   // MARK: Properties
 
   let website: Website
-  let service: CatalogService
-  let showDetailsService: ShowDetailsService
-  let episodeTranslationService: EpisodeTranslationService
 
   // MARK: Content Properties
 
@@ -28,7 +24,7 @@ struct MostAnticipatedSection: View {
       gridScreen: .mostAnticipatedShows(website: self.website),
       initialCursor: 0,
       loadPage: { offset in
-        let page = try await self.service.loadMostAnticipated(
+        let page = try await self.catalogService.loadMostAnticipated(
           website: self.website,
           baseURL: baseURL,
           offset: offset,
@@ -39,9 +35,6 @@ struct MostAnticipatedSection: View {
       ShowPreviewCard(
         show: show,
         website: self.website,
-        showDetailsService: self.showDetailsService,
-        episodeTranslationService: self.episodeTranslationService,
-        catalogService: self.service,
       )
     }
     .id(self.shikimoriBaseURL)

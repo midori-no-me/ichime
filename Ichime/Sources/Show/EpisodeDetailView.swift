@@ -13,7 +13,6 @@ struct EpisodeDetailSheet: View {
   let episodeLabel: String
   let showTitle: ShowTitle
   let website: Website
-  let episodeTranslationService: EpisodeTranslationService
 
   // MARK: Content Properties
 
@@ -24,14 +23,12 @@ struct EpisodeDetailSheet: View {
         episodeLabel: self.episodeLabel,
         showTitle: self.showTitle,
         website: self.website,
-        episodeTranslationService: self.episodeTranslationService,
       )
     }
     .modifier(
       WatchedConfirmationAlert(
         source: .live,
         website: self.website,
-        episodeTranslationService: self.episodeTranslationService,
       )
     )
   }
@@ -48,11 +45,13 @@ struct EpisodeDetailView: View {
 
   // MARK: SwiftUI Properties
 
+  @Environment(\.episodeTranslationService) private var episodeTranslationService
   @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.dismiss) private var dismiss
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   @Environment(\.activeEpisodeTranslationTypes) private var activeEpisodeTranslationTypes
   @Environment(\.preferredTitleLanguageOrder) private var preferredTitleLanguageOrder
+
   @State private var state: LoadState = .loading
 
   // MARK: Properties
@@ -61,7 +60,6 @@ struct EpisodeDetailView: View {
   let episodeLabel: String
   let showTitle: ShowTitle
   let website: Website
-  let episodeTranslationService: EpisodeTranslationService
 
   // MARK: Computed Properties
 
@@ -96,7 +94,6 @@ struct EpisodeDetailView: View {
                   translation: translation,
                   episodeLabel: self.episodeLabel,
                   website: self.website,
-                  episodeTranslationService: self.episodeTranslationService,
                 )
               } label: {
                 HStack {

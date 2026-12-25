@@ -25,7 +25,6 @@ struct TranslationQualityView: View {
   let translation: EpisodeTranslation
   let episodeLabel: String
   let website: Website
-  let episodeTranslationService: EpisodeTranslationService
 
   // MARK: Content Properties
 
@@ -37,7 +36,6 @@ struct TranslationQualityView: View {
       episodeLabel: self.episodeLabel,
       baseURL: baseURL,
       website: self.website,
-      episodeTranslationService: self.episodeTranslationService,
     )
     .id(self.authSession.sessionID)
     .id(baseURL)
@@ -68,9 +66,7 @@ extension TranslationQualityView {
 
     // MARK: SwiftUI Properties
 
-    @Environment(AuthSession.self) private var authSession
-    @Environment(Anime365BaseURLRepository.self) private var anime365BaseURLRepository
-    @Environment(Hentai365BaseURLRepository.self) private var hentai365BaseURLRepository
+    @Environment(\.episodeTranslationService) private var episodeTranslationService
     @Environment(PlaybackPlayerRepository.self) private var playbackPlayerRepository
     #if os(tvOS)
       @Environment(\.dismiss) private var dismiss
@@ -85,7 +81,6 @@ extension TranslationQualityView {
     let episodeLabel: String
     let baseURL: URL
     let website: Website
-    let episodeTranslationService: EpisodeTranslationService
 
     // MARK: Content Properties
 
@@ -106,7 +101,6 @@ extension TranslationQualityView {
                 episodeLabel: self.episodeLabel,
                 baseURL: self.baseURL,
                 website: self.website,
-                episodeTranslationService: self.episodeTranslationService,
                 loadMetadata: self.loadMetadata,
                 playerOpening: self.$playerOpening,
               )
@@ -181,9 +175,6 @@ extension TranslationQualityView {
         } actions: {
           NavigationLink("Войти") {
             SignInSheet(
-              anime365BaseURLRepository: self.anime365BaseURLRepository,
-              hentai365BaseURLRepository: self.hentai365BaseURLRepository,
-              authSession: self.authSession,
               website: self.website,
               showsCloseButton: false,
             )
@@ -268,6 +259,7 @@ private struct QualityRow: View {
 
   // MARK: SwiftUI Properties
 
+  @Environment(\.episodeTranslationService) private var episodeTranslationService
   @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(AuthSession.self) private var authSession
   @Environment(PlaybackPlayerRepository.self) private var playbackPlayerRepository
@@ -289,7 +281,6 @@ private struct QualityRow: View {
   let episodeLabel: String
   let baseURL: URL
   let website: Website
-  let episodeTranslationService: EpisodeTranslationService
 
   let loadMetadata: @MainActor () async -> EpisodeTranslationMetadata?
 

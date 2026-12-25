@@ -7,11 +7,10 @@ struct Hentai365BaseURLView: View {
 
   @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.dismiss) private var dismiss
+  @Environment(Hentai365BaseURLRepository.self) private var repository
   @State private var baseURLText: String
 
   // MARK: Properties
-
-  let repository: Hentai365BaseURLRepository
 
   private let knownMirrors: [String] = [
     "https://hentai365.org"
@@ -19,9 +18,8 @@ struct Hentai365BaseURLView: View {
 
   // MARK: Lifecycle
 
-  init(repository: Hentai365BaseURLRepository) {
-    self.repository = repository
-    self._baseURLText = State(initialValue: repository.baseURL.absoluteString)
+  init(baseURL: URL) {
+    self._baseURLText = State(initialValue: baseURL.absoluteString)
   }
 
   // MARK: Content Properties

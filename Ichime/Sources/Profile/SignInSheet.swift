@@ -1,24 +1,22 @@
 import IchimeAnalytics
 import IchimeAuthSession
 import IchimeCore
-import IchimeSettings
 import SwiftUI
 
 struct SignInSheet: View {
   // MARK: SwiftUI Properties
 
+  @Environment(AuthSession.self) private var authSession
   @Environment(\.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.dismiss) private var dismiss
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
+
   @State private var email = ""
   @State private var password = ""
   @State private var signInError: Error?
 
   // MARK: Properties
 
-  let anime365BaseURLRepository: Anime365BaseURLRepository
-  let hentai365BaseURLRepository: Hentai365BaseURLRepository
-  let authSession: AuthSession
   let website: Website
   var showsCloseButton = true
 
@@ -48,9 +46,9 @@ struct SignInSheet: View {
       Section {
         switch self.website {
         case .anime365:
-          Anime365BaseURLSettingNavigationLink(anime365BaseURLRepository: self.anime365BaseURLRepository)
+          Anime365BaseURLSettingNavigationLink()
         case .hentai365:
-          Hentai365BaseURLSettingNavigationLink(hentai365BaseURLRepository: self.hentai365BaseURLRepository)
+          Hentai365BaseURLSettingNavigationLink()
         }
       } footer: {
         Text("Если испытываете трудности со входом, попробуйте поменять адрес сайта.")
