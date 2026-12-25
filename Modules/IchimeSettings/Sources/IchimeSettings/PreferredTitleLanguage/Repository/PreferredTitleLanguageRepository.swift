@@ -23,4 +23,10 @@ import OrderedCollections
     }
     set { self.languageIDs = newValue.map(\.rawValue) }
   }
+
+  // MARK: Lifecycle
+
+  public convenience init(websiteID: String, userDefaults: UserDefaults = .standard) {
+    self.init(userDefaults: userDefaults, prefix: "\(websiteID)_")
+  }
 }

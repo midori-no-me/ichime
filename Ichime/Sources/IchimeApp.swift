@@ -28,26 +28,13 @@ struct IchimeApp: App {
   @State private var anime365BaseURLRepository = Anime365BaseURLRepository()
   @State private var hentai365BaseURLRepository = Hentai365BaseURLRepository()
   @State private var shikimoriBaseURLRepository = ShikimoriBaseURLRepository()
-  @State private var preferredTitleLanguageRepository = PreferredTitleLanguageRepository()
   @State private var playbackPlayerRepository = PlaybackPlayerRepository()
+  @State private var anime365Preferences = WebsitePreferences(website: .anime365)
+  @State private var hentai365Preferences = WebsitePreferences(website: .hentai365)
   @State private var anime365PendingWatchedConfirmationRepository = PendingWatchedConfirmationRepository(
     websiteID: Website.anime365.rawValue
   )
   @State private var hentai365PendingWatchedConfirmationRepository = PendingWatchedConfirmationRepository(
-    websiteID: Website.hentai365.rawValue
-  )
-  @State private var anime365MarkAsWatchedRepository = MarkAsWatchedPreferenceRepository(
-    websiteID: Website.anime365.rawValue,
-    defaultValue: .automatic,
-  )
-  @State private var hentai365MarkAsWatchedRepository = MarkAsWatchedPreferenceRepository(
-    websiteID: Website.hentai365.rawValue,
-    defaultValue: .never,
-  )
-  @State private var anime365EpisodeTranslationRepository = EpisodeTranslationPreferencesRepository(
-    websiteID: Website.anime365.rawValue
-  )
-  @State private var hentai365EpisodeTranslationRepository = EpisodeTranslationPreferencesRepository(
     websiteID: Website.hentai365.rawValue
   )
 
@@ -63,11 +50,8 @@ struct IchimeApp: App {
         anime365BaseURLRepository: self.anime365BaseURLRepository,
         hentai365BaseURLRepository: self.hentai365BaseURLRepository,
         shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
-        preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
-        anime365MarkAsWatchedRepository: self.anime365MarkAsWatchedRepository,
-        hentai365MarkAsWatchedRepository: self.hentai365MarkAsWatchedRepository,
-        anime365EpisodeTranslationRepository: self.anime365EpisodeTranslationRepository,
-        hentai365EpisodeTranslationRepository: self.hentai365EpisodeTranslationRepository,
+        anime365Preferences: self.anime365Preferences,
+        hentai365Preferences: self.hentai365Preferences,
         anime365PendingWatchedConfirmationRepository: self.anime365PendingWatchedConfirmationRepository,
         hentai365PendingWatchedConfirmationRepository: self.hentai365PendingWatchedConfirmationRepository,
         authSession: self.authSession,

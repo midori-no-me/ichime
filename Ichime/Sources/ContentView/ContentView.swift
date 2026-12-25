@@ -17,11 +17,8 @@ struct ContentView: View {
   let anime365BaseURLRepository: Anime365BaseURLRepository
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
   let shikimoriBaseURLRepository: ShikimoriBaseURLRepository
-  let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
-  let anime365MarkAsWatchedRepository: MarkAsWatchedPreferenceRepository
-  let hentai365MarkAsWatchedRepository: MarkAsWatchedPreferenceRepository
-  let anime365EpisodeTranslationRepository: EpisodeTranslationPreferencesRepository
-  let hentai365EpisodeTranslationRepository: EpisodeTranslationPreferencesRepository
+  let anime365Preferences: WebsitePreferences
+  let hentai365Preferences: WebsitePreferences
   let anime365PendingWatchedConfirmationRepository: PendingWatchedConfirmationRepository
   let hentai365PendingWatchedConfirmationRepository: PendingWatchedConfirmationRepository
   let authSession: AuthSession
@@ -38,6 +35,7 @@ struct ContentView: View {
       hentai365: self.hentai365BaseURLRepository.baseURL,
     )
     let baseURL = websiteBaseURLs[self.selectedWebsite]
+    let preferences = self.selectedWebsite == .anime365 ? self.anime365Preferences : self.hentai365Preferences
 
     Group {
       switch self.selectedWebsite {
@@ -46,11 +44,8 @@ struct ContentView: View {
           anime365BaseURLRepository: self.anime365BaseURLRepository,
           hentai365BaseURLRepository: self.hentai365BaseURLRepository,
           shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
-          preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
-          anime365MarkAsWatchedRepository: self.anime365MarkAsWatchedRepository,
-          hentai365MarkAsWatchedRepository: self.hentai365MarkAsWatchedRepository,
-          anime365EpisodeTranslationRepository: self.anime365EpisodeTranslationRepository,
-          hentai365EpisodeTranslationRepository: self.hentai365EpisodeTranslationRepository,
+          anime365Preferences: self.anime365Preferences,
+          hentai365Preferences: self.hentai365Preferences,
           authSession: self.authSession,
           currentlyWatchingService: self.currentlyWatchingService,
           showDetailsService: self.showDetailsService,
@@ -59,17 +54,14 @@ struct ContentView: View {
           selectedWebsite: self.$selectedWebsite,
         )
         .environment(self.anime365PendingWatchedConfirmationRepository)
-        .environment(self.anime365MarkAsWatchedRepository)
+        .environment(self.anime365Preferences.markAsWatched)
       case .hentai365:
         Hentai365ContentView(
           anime365BaseURLRepository: self.anime365BaseURLRepository,
           hentai365BaseURLRepository: self.hentai365BaseURLRepository,
           shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
-          preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
-          anime365MarkAsWatchedRepository: self.anime365MarkAsWatchedRepository,
-          hentai365MarkAsWatchedRepository: self.hentai365MarkAsWatchedRepository,
-          anime365EpisodeTranslationRepository: self.anime365EpisodeTranslationRepository,
-          hentai365EpisodeTranslationRepository: self.hentai365EpisodeTranslationRepository,
+          anime365Preferences: self.anime365Preferences,
+          hentai365Preferences: self.hentai365Preferences,
           authSession: self.authSession,
           showDetailsService: self.showDetailsService,
           episodeTranslationService: self.episodeTranslationService,
@@ -77,7 +69,7 @@ struct ContentView: View {
           selectedWebsite: self.$selectedWebsite,
         )
         .environment(self.hentai365PendingWatchedConfirmationRepository)
-        .environment(self.hentai365MarkAsWatchedRepository)
+        .environment(self.hentai365Preferences.markAsWatched)
       }
     }
     .environment(self.authSession)
@@ -85,12 +77,12 @@ struct ContentView: View {
     .environment(self.hentai365BaseURLRepository)
     .environment(\.websiteBaseURLs, websiteBaseURLs)
     .environment(\.shikimoriBaseURL, self.shikimoriBaseURLRepository.baseURL)
-    .environment(\.preferredTitleLanguageOrder, self.preferredTitleLanguageRepository.order)
+    .environment(\.preferredTitleLanguageOrder, preferences.titleLanguages.order)
     .environment(
       \.activeEpisodeTranslationTypes,
       [
-        .anime365: Array(self.anime365EpisodeTranslationRepository.activeTypes),
-        .hentai365: Array(self.hentai365EpisodeTranslationRepository.activeTypes),
+        .anime365: Array(self.anime365Preferences.episodeTranslations.activeTypes),
+        .hentai365: Array(self.hentai365Preferences.episodeTranslations.activeTypes),
       ]
     )
     .task(id: baseURL) {

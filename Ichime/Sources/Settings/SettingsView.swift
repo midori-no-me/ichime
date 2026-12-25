@@ -1,6 +1,6 @@
+import IchimeCore
 import IchimeSettings
 import IchimeUtils
-import OrderedCollections
 import SwiftUI
 
 struct SettingsView: View {
@@ -13,41 +13,62 @@ struct SettingsView: View {
   let anime365BaseURLRepository: Anime365BaseURLRepository
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
   let shikimoriBaseURLRepository: ShikimoriBaseURLRepository
-  let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
-  let anime365MarkAsWatchedRepository: MarkAsWatchedPreferenceRepository
-  let hentai365MarkAsWatchedRepository: MarkAsWatchedPreferenceRepository
-  let anime365EpisodeTranslationRepository: EpisodeTranslationPreferencesRepository
-  let hentai365EpisodeTranslationRepository: EpisodeTranslationPreferencesRepository
+  let anime365Preferences: WebsitePreferences
+  let hentai365Preferences: WebsitePreferences
 
   // MARK: Content Properties
 
   var body: some View {
     Form {
-      Section("Адреса сайтов") {
-        Anime365BaseURLSettingNavigationLink(anime365BaseURLRepository: self.anime365BaseURLRepository)
-
-        Hentai365BaseURLSettingNavigationLink(hentai365BaseURLRepository: self.hentai365BaseURLRepository)
-      }
-
-      Section("Приложение") {
-        PlayerPicker()
-
-        NavigationLink("Язык и локализация") {
-          LocalizationSettingsView(
-            preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
-            anime365EpisodeTranslationRepository: self.anime365EpisodeTranslationRepository,
-            hentai365EpisodeTranslationRepository: self.hentai365EpisodeTranslationRepository,
+      Section("Настройки сайтов") {
+        NavigationLink {
+          WebsiteSettingsView(
+            website: .anime365,
+            preferences: self.anime365Preferences,
+            addressLink: Anime365BaseURLSettingNavigationLink(
+              anime365BaseURLRepository: self.anime365BaseURLRepository
+            ),
           )
+        } label: {
+          Text(verbatim: Website.anime365.title)
         }
 
-        NavigationLink("Прочее") {
-          AdditionalSettingsView(shikimoriBaseURLRepository: self.shikimoriBaseURLRepository)
+        NavigationLink {
+          WebsiteSettingsView(
+            website: .hentai365,
+            preferences: self.hentai365Preferences,
+            addressLink: Hentai365BaseURLSettingNavigationLink(
+              hentai365BaseURLRepository: self.hentai365BaseURLRepository
+            ),
+          )
+        } label: {
+          Text(verbatim: Website.hentai365.title)
         }
       }
 
-      Section("Отмечать просмотренным") {
-        MarkAsWatchedPicker(title: "Anime 365", repository: self.anime365MarkAsWatchedRepository)
-        MarkAsWatchedPicker(title: "Hentai 365", repository: self.hentai365MarkAsWatchedRepository)
+      Section("Видео") {
+        PlayerPicker()
+      }
+
+      Section {
+        NavigationLink {
+          ShikimoriBaseURLView(repository: self.shikimoriBaseURLRepository)
+        } label: {
+          HStack {
+            Text(verbatim: "Шикимори")
+
+            Spacer()
+
+            Text(verbatim: self.shikimoriBaseURLRepository.baseURL.host() ?? "")
+              .foregroundStyle(.secondary)
+          }
+        }
+      } header: {
+        Text("Адреса прочих сайтов")
+      } footer: {
+        Text(
+          "Данные из Шикимори используются для загрузки некоторых секций на главной, а также для получения информации о тайтлах, которой нет в Anime 365."
+        )
       }
 
       Section {
@@ -58,7 +79,7 @@ struct SettingsView: View {
       }
     }
     .navigationTitle("Настройки")
-    #if !os(tvOS)
+    #if os(iOS)
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -69,4 +90,19 @@ struct SettingsView: View {
       }
     #endif
   }
+}
+
+#Preview {
+  let defaults = UserDefaults(suiteName: "SettingsPreview") ?? .standard
+
+  NavigationStack {
+    SettingsView(
+      anime365BaseURLRepository: Anime365BaseURLRepository(userDefaults: defaults),
+      hentai365BaseURLRepository: Hentai365BaseURLRepository(userDefaults: defaults),
+      shikimoriBaseURLRepository: ShikimoriBaseURLRepository(userDefaults: defaults),
+      anime365Preferences: WebsitePreferences(website: .anime365, userDefaults: defaults),
+      hentai365Preferences: WebsitePreferences(website: .hentai365, userDefaults: defaults),
+    )
+  }
+  .environment(PlaybackPlayerRepository(userDefaults: defaults))
 }

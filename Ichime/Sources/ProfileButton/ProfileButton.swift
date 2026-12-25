@@ -29,11 +29,8 @@ struct ProfileButton: View {
   let anime365BaseURLRepository: Anime365BaseURLRepository
   let hentai365BaseURLRepository: Hentai365BaseURLRepository
   let shikimoriBaseURLRepository: ShikimoriBaseURLRepository
-  let preferredTitleLanguageRepository: PreferredTitleLanguageRepository
-  let anime365MarkAsWatchedRepository: MarkAsWatchedPreferenceRepository
-  let hentai365MarkAsWatchedRepository: MarkAsWatchedPreferenceRepository
-  let anime365EpisodeTranslationRepository: EpisodeTranslationPreferencesRepository
-  let hentai365EpisodeTranslationRepository: EpisodeTranslationPreferencesRepository
+  let anime365Preferences: WebsitePreferences
+  let hentai365Preferences: WebsitePreferences
   let authSession: AuthSession
 
   @Binding var selectedWebsite: Website
@@ -90,11 +87,8 @@ struct ProfileButton: View {
             anime365BaseURLRepository: self.anime365BaseURLRepository,
             hentai365BaseURLRepository: self.hentai365BaseURLRepository,
             shikimoriBaseURLRepository: self.shikimoriBaseURLRepository,
-            preferredTitleLanguageRepository: self.preferredTitleLanguageRepository,
-            anime365MarkAsWatchedRepository: self.anime365MarkAsWatchedRepository,
-            hentai365MarkAsWatchedRepository: self.hentai365MarkAsWatchedRepository,
-            anime365EpisodeTranslationRepository: self.anime365EpisodeTranslationRepository,
-            hentai365EpisodeTranslationRepository: self.hentai365EpisodeTranslationRepository,
+            anime365Preferences: self.anime365Preferences,
+            hentai365Preferences: self.hentai365Preferences,
           )
         }
       }
@@ -119,12 +113,14 @@ struct ProfileButton: View {
 
       let button: ProfileButton
       let websiteBaseURLs: WebsiteBaseURLs
+      let playbackPlayerRepository: PlaybackPlayerRepository
 
       // MARK: Content Properties
 
       var body: some View {
         self.button
           .environment(\.websiteBaseURLs, self.websiteBaseURLs)
+          .environment(self.playbackPlayerRepository)
           .labelStyle(.iconOnly)
           .controlSize(.extraLarge)
           .buttonBorderShape(.circle)
@@ -245,6 +241,7 @@ struct ProfileButton: View {
     // MARK: SwiftUI Properties
 
     @Environment(\.websiteBaseURLs) private var websiteBaseURLs
+    @Environment(PlaybackPlayerRepository.self) private var playbackPlayerRepository
 
     // MARK: Properties
 
@@ -253,7 +250,11 @@ struct ProfileButton: View {
     // MARK: Computed Properties
 
     private var styledButton: StyledButton {
-      StyledButton(button: self.button, websiteBaseURLs: self.websiteBaseURLs)
+      StyledButton(
+        button: self.button,
+        websiteBaseURLs: self.websiteBaseURLs,
+        playbackPlayerRepository: self.playbackPlayerRepository,
+      )
     }
 
     // MARK: Static Functions
