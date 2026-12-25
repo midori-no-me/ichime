@@ -6,14 +6,11 @@ import SwiftUI
 struct ProfileSheet: View {
   // MARK: SwiftUI Properties
 
+  @Environment(.activeWebsite) private var activeWebsite
   @Environment(.authSession) private var authSession
   @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.dismiss) private var dismiss
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
-
-  // MARK: Properties
-
-  let website: Website
 
   // MARK: Computed Properties
 
@@ -51,7 +48,7 @@ struct ProfileSheet: View {
           }
         }
         .refreshable {
-          try? await self.authSession.refresh(baseURL: self.websiteBaseURLs[self.website])
+          try? await self.authSession.refresh(baseURL: self.websiteBaseURLs[self.activeWebsite])
         }
       }
     }

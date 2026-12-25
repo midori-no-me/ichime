@@ -6,6 +6,7 @@ import SwiftUI
 struct SignInSheet: View {
   // MARK: SwiftUI Properties
 
+  @Environment(.activeWebsite) private var activeWebsite
   @Environment(.authSession) private var authSession
   @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.dismiss) private var dismiss
@@ -17,7 +18,6 @@ struct SignInSheet: View {
 
   // MARK: Properties
 
-  let website: Website
   var showsCloseButton = true
 
   // MARK: Computed Properties
@@ -44,7 +44,7 @@ struct SignInSheet: View {
       }
 
       Section {
-        switch self.website {
+        switch self.activeWebsite {
         case .anime365:
           Anime365BaseURLSettingNavigationLink()
         case .hentai365:
@@ -83,7 +83,7 @@ struct SignInSheet: View {
         Button("Войти") {
           let email = self.trimmedEmail
           let password = self.password
-          let baseURL = self.websiteBaseURLs[self.website]
+          let baseURL = self.websiteBaseURLs[self.activeWebsite]
 
           Task {
             do {

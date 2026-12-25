@@ -1,4 +1,3 @@
-import IchimeCore
 import IchimeShow
 import SwiftUI
 
@@ -7,7 +6,6 @@ struct EpisodeCardsSection: View {
 
   let episodes: [Show.Episode]
   let title: ShowTitle
-  let website: Website
 
   // MARK: Content Properties
 
@@ -19,7 +17,6 @@ struct EpisodeCardsSection: View {
             EpisodePreviewCard(
               episode: episode,
               showTitle: self.title,
-              website: self.website,
             )
           }
         }
@@ -43,7 +40,6 @@ struct EpisodeCardsSection: View {
         EpisodeListView(
           episodes: self.episodes,
           title: self.title,
-          website: self.website,
         )
       }
     #endif

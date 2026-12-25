@@ -7,8 +7,6 @@ import SwiftUI
 struct Hentai365HomeView: View {
   // MARK: SwiftUI Properties
 
-  @Binding var selectedWebsite: Website
-
   @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
   #if os(iOS)
     @Environment(\.websiteBaseURLs) private var websiteBaseURLs
@@ -17,7 +15,7 @@ struct Hentai365HomeView: View {
   // MARK: Computed Properties
 
   private var profileButton: ProfileButton {
-    ProfileButton(selectedWebsite: self.$selectedWebsite)
+    ProfileButton()
   }
 
   // MARK: Content Properties
@@ -34,17 +32,14 @@ struct Hentai365HomeView: View {
           RandomShowsSection()
 
           ForEach(periods, id: \.self) { period in
-            SeasonalSection(
-              period: period,
-              website: .hentai365,
-            )
+            SeasonalSection(period: period)
           }
 
-          TopScoredSection(website: .hentai365)
+          TopScoredSection()
 
-          MostPopularSection(website: .hentai365)
+          MostPopularSection()
 
-          MostAnticipatedSection(website: .hentai365)
+          MostAnticipatedSection()
         }
         .horizontalSafeAreaPadding()
         #if !os(tvOS)

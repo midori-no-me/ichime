@@ -8,7 +8,7 @@ Main idea is to make app feel as native as possible. Ichime is heavily inspired 
 
 ## SwiftUI dependencies
 
-Install shared services at the window root. Use shorthand environment keys for shared actions and observable dependencies, such as `@Environment(.reportAnalyticsEvent)`, `@Environment(.authSession)`, and `@Environment(.playbackPlayerRepository)`. Read immutable feature services by type, for example `@Environment(ShowDetailsService.self)`. Provide the environment dependencies when hosting a view in UIKit or rendering it in a standalone preview.
+Install shared services at the window root. Use shorthand environment keys for shared actions and observable dependencies, such as `@Environment(.reportAnalyticsEvent)`, `@Environment(.authSession)`, and `@Environment(.playbackPlayerRepository)`. Read immutable feature services by type, for example `@Environment(ShowDetailsService.self)`. Read the current site with `@Environment(.activeWebsite)` and set it on the destination when opening another site’s settings. Provide the environment dependencies when hosting a view in UIKit or rendering it in a standalone preview.
 
 ## Analytics
 

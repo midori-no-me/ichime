@@ -8,8 +8,6 @@ import SwiftUI
 struct Anime365HomeView: View {
   // MARK: SwiftUI Properties
 
-  @Binding var selectedWebsite: Website
-
   @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
   #if os(iOS)
     @Environment(\.websiteBaseURLs) private var websiteBaseURLs
@@ -19,7 +17,7 @@ struct Anime365HomeView: View {
   // MARK: Computed Properties
 
   private var profileButton: ProfileButton {
-    ProfileButton(selectedWebsite: self.$selectedWebsite)
+    ProfileButton()
   }
 
   // MARK: Content Properties
@@ -39,22 +37,19 @@ struct Anime365HomeView: View {
             CurrentlyWatchingSection()
           }
 
-          OngoingsSection(website: .anime365)
+          OngoingsSection()
 
           ForEach(periods, id: \.self) { period in
-            SeasonalSection(
-              period: period,
-              website: .anime365,
-            )
+            SeasonalSection(period: period)
           }
 
-          TopScoredSection(website: .anime365)
+          TopScoredSection()
 
-          MostPopularSection(website: .anime365)
+          MostPopularSection()
 
           UpcomingSeasonSection(season: nextSeason)
 
-          MostAnticipatedSection(website: .anime365)
+          MostAnticipatedSection()
         }
         .horizontalSafeAreaPadding()
         #if !os(tvOS)

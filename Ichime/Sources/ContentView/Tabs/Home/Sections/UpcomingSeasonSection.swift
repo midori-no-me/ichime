@@ -34,7 +34,6 @@ struct UpcomingSeasonSection: View {
     ) { show in
       ShowPreviewCard(
         show: show,
-        website: .anime365,
         showsSeason: false,
       )
     }

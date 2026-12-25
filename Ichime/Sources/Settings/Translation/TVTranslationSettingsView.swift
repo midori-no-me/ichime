@@ -8,12 +8,9 @@
   struct TVTranslationSettingsView: View {
     // MARK: SwiftUI Properties
 
+    @Environment(.activeWebsite) private var activeWebsite
     @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
     @Environment(.episodeTranslationPreferencesRepository) private var repository
-
-    // MARK: Properties
-
-    let website: Website
 
     // MARK: Content Properties
 
@@ -49,7 +46,7 @@
         }
       }
       .onAppear {
-        self.reportAnalyticsEvent(.screenView(.settingsEpisodeTranslations(website: self.website)))
+        self.reportAnalyticsEvent(.screenView(.settingsEpisodeTranslations(website: self.activeWebsite)))
       }
       .listStyle(.grouped)
       .navigationTitle("Переводы эпизодов")
@@ -116,7 +113,7 @@
       repository.activeTypes = OrderedSet(EpisodeTranslationType.allCases.filter { $0 != .other })
     }
 
-    return TVTranslationSettingsView(website: .anime365)
+    return TVTranslationSettingsView()
       .environment(repository)
   }
 #endif

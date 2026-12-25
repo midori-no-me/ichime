@@ -9,6 +9,7 @@ import SwiftUI
 struct EpisodeListView: View {
   // MARK: SwiftUI Properties
 
+  @Environment(.activeWebsite) private var activeWebsite
   @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
   #if os(tvOS)
     @Environment(\.dismiss) private var dismiss
@@ -20,7 +21,6 @@ struct EpisodeListView: View {
 
   let episodes: [Show.Episode]
   let title: ShowTitle
-  let website: Website
 
   // MARK: Content Properties
 
@@ -34,7 +34,6 @@ struct EpisodeListView: View {
             episodeID: episode.id,
             episodeLabel: episode.label,
             showTitle: self.title,
-            website: self.website,
           ) {
             HStack {
               Text(verbatim: episode.label)
@@ -52,7 +51,7 @@ struct EpisodeListView: View {
       }
     }
     .onAppear {
-      self.reportAnalyticsEvent(.screenView(.episodeList(website: self.website)))
+      self.reportAnalyticsEvent(.screenView(.episodeList(website: self.activeWebsite)))
     }
     #if os(tvOS)
       .listStyle(.grouped)

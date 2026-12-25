@@ -5,18 +5,18 @@ import SwiftUI
 struct WebsiteSettingsView<AddressLink: View>: View {
   // MARK: SwiftUI Properties
 
+  @Environment(.activeWebsite) private var activeWebsite
   @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(.websitePreferences) private var websitePreferences
 
   // MARK: Properties
 
-  let website: Website
   let addressLink: AddressLink
 
   // MARK: Content Properties
 
   var body: some View {
-    let preferences = self.websitePreferences[self.website]
+    let preferences = self.websitePreferences[self.activeWebsite]
 
     Form {
       Section("Адрес сайта") {
@@ -27,9 +27,9 @@ struct WebsiteSettingsView<AddressLink: View>: View {
         NavigationLink("Переводы эпизодов") {
           Group {
             #if os(tvOS)
-              TVTranslationSettingsView(website: self.website)
+              TVTranslationSettingsView()
             #else
-              TranslationSettingsView(website: self.website)
+              TranslationSettingsView()
             #endif
           }
           .environment(preferences.episodeTranslations)
@@ -38,9 +38,9 @@ struct WebsiteSettingsView<AddressLink: View>: View {
         NavigationLink("Названия тайтлов") {
           Group {
             #if os(tvOS)
-              TVTitleLanguageOrderView(website: self.website)
+              TVTitleLanguageOrderView()
             #else
-              TitleLanguageOrderView(website: self.website)
+              TitleLanguageOrderView()
             #endif
           }
           .environment(preferences.titleLanguages)
@@ -59,9 +59,9 @@ struct WebsiteSettingsView<AddressLink: View>: View {
       }
     }
     .onAppear {
-      self.reportAnalyticsEvent(.screenView(.settingsWebsite(website: self.website)))
+      self.reportAnalyticsEvent(.screenView(.settingsWebsite(website: self.activeWebsite)))
     }
-    .navigationTitle(Text(verbatim: self.website.title))
+    .navigationTitle(Text(verbatim: self.activeWebsite.title))
     #if os(iOS)
       .navigationBarTitleDisplayMode(.inline)
     #endif

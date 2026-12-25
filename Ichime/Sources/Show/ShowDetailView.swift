@@ -37,6 +37,7 @@ struct ShowDetailView: View {
 
   // MARK: SwiftUI Properties
 
+  @Environment(.activeWebsite) private var activeWebsite
   @Environment(ShowDetailsService.self) private var showDetailsService
   @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
@@ -57,7 +58,6 @@ struct ShowDetailView: View {
 
   let showID: Int
   var title: ShowTitle? = nil
-  let website: Website
 
   #if os(tvOS)
     private let horizontalSizeClass: UserInterfaceSizeClass = .regular
@@ -106,7 +106,7 @@ struct ShowDetailView: View {
           "Тайтл не найден",
           systemImage: "exclamationmark.triangle",
           description: Text(
-            "Возможно, этого тайтла не существует. Либо он был удален из базы данных \(self.website.title)."
+            "Возможно, этого тайтла не существует. Либо он был удален из базы данных \(self.activeWebsite.title)."
           ),
         )
       case .failed(let error):
@@ -132,7 +132,7 @@ struct ShowDetailView: View {
           Button("Добавить в список", systemImage: "rectangle.stack.badge.plus.fill") {
           }
 
-          ShareLink(item: seriesWebsiteURL(baseURL: self.websiteBaseURLs[self.website], showID: self.showID))
+          ShareLink(item: seriesWebsiteURL(baseURL: self.websiteBaseURLs[self.activeWebsite], showID: self.showID))
         }
       }
     #endif
@@ -149,7 +149,7 @@ struct ShowDetailView: View {
       }
     }
     .onAppear {
-      self.reportAnalyticsEvent(.screenView(.show(website: self.website)))
+      self.reportAnalyticsEvent(.screenView(.show(website: self.activeWebsite)))
     }
   }
 
@@ -177,7 +177,6 @@ struct ShowDetailView: View {
               EpisodeCardsSection(
                 episodes: show.episodes,
                 title: show.title,
-                website: self.website,
               )
             }
 
@@ -199,7 +198,6 @@ struct ShowDetailView: View {
               RelatedShowsSection(
                 group: group,
                 result: self.relatedShowsResult,
-                website: self.website,
                 retry: self.resetRelatedShows,
               )
             }
@@ -207,7 +205,6 @@ struct ShowDetailView: View {
             if !show.studios.isEmpty || !show.descriptions.isEmpty {
               ShowStudioAndDescriptionCards(
                 show: show,
-                website: self.website,
               ) { description in
                 self.descriptionPresentation = .init(description: description)
               }
@@ -281,7 +278,6 @@ struct ShowDetailView: View {
             EpisodeListView(
               episodes: show.episodes,
               title: show.title,
-              website: self.website,
             )
           } label: {
             Label("Смотреть", systemImage: show.episodes.isEmpty ? "play.slash.fill" : "play.fill")
@@ -548,7 +544,7 @@ struct ShowDetailView: View {
     defer { self.isLoading = false }
 
     do {
-      let baseURL = self.websiteBaseURLs[self.website]
+      let baseURL = self.websiteBaseURLs[self.activeWebsite]
       let details = try await self.showDetailsService.load(id: self.showID, baseURL: baseURL)
       try Task.checkCancellation()
 

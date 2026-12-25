@@ -14,6 +14,7 @@ struct WatchedConfirmationAlert: ViewModifier {
 
   // MARK: SwiftUI Properties
 
+  @Environment(.activeWebsite) private var activeWebsite
   @Environment(EpisodeTranslationService.self) private var episodeTranslationService
   @Environment(.authSession) private var authSession
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
@@ -29,7 +30,6 @@ struct WatchedConfirmationAlert: ViewModifier {
   // MARK: Properties
 
   let source: Source
-  let website: Website
 
   // MARK: Computed Properties
 
@@ -110,7 +110,7 @@ struct WatchedConfirmationAlert: ViewModifier {
     do {
       try await self.episodeTranslationService.markWatched(
         translationID: entry.translationID,
-        baseURL: self.websiteBaseURLs[self.website],
+        baseURL: self.websiteBaseURLs[self.activeWebsite],
       )
       self.pendingWatchedConfirmationRepository.complete(entry)
     }

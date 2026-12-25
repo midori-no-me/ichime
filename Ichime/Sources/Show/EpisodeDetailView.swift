@@ -12,7 +12,6 @@ struct EpisodeDetailSheet: View {
   let episodeID: Int
   let episodeLabel: String
   let showTitle: ShowTitle
-  let website: Website
 
   // MARK: Content Properties
 
@@ -22,13 +21,11 @@ struct EpisodeDetailSheet: View {
         episodeID: self.episodeID,
         episodeLabel: self.episodeLabel,
         showTitle: self.showTitle,
-        website: self.website,
       )
     }
     .modifier(
       WatchedConfirmationAlert(
         source: .live,
-        website: self.website,
       )
     )
   }
@@ -45,6 +42,7 @@ struct EpisodeDetailView: View {
 
   // MARK: SwiftUI Properties
 
+  @Environment(.activeWebsite) private var activeWebsite
   @Environment(EpisodeTranslationService.self) private var episodeTranslationService
   @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.dismiss) private var dismiss
@@ -59,12 +57,11 @@ struct EpisodeDetailView: View {
   let episodeID: Int
   let episodeLabel: String
   let showTitle: ShowTitle
-  let website: Website
 
   // MARK: Computed Properties
 
   private var activeTypes: [EpisodeTranslationType] {
-    self.activeEpisodeTranslationTypes[self.website] ?? EpisodeTranslationType.allCases
+    self.activeEpisodeTranslationTypes[self.activeWebsite] ?? EpisodeTranslationType.allCases
   }
 
   private var translationSections: [(kind: EpisodeTranslation.Kind, translations: [EpisodeTranslation])] {
@@ -93,7 +90,6 @@ struct EpisodeDetailView: View {
                 TranslationQualityView(
                   translation: translation,
                   episodeLabel: self.episodeLabel,
-                  website: self.website,
                 )
               } label: {
                 HStack {
@@ -117,7 +113,7 @@ struct EpisodeDetailView: View {
       }
     }
     .onAppear {
-      self.reportAnalyticsEvent(.screenView(.episodeTranslations(website: self.website)))
+      self.reportAnalyticsEvent(.screenView(.episodeTranslations(website: self.activeWebsite)))
     }
     .refreshable {
       await self.loadTranslations(activeTypes: activeTypes)
@@ -212,7 +208,7 @@ struct EpisodeDetailView: View {
     do {
       let translations = try await self.episodeTranslationService.list(
         episodeID: self.episodeID,
-        baseURL: self.websiteBaseURLs[self.website],
+        baseURL: self.websiteBaseURLs[self.activeWebsite],
         activeTypes: activeTypes,
       )
       state = .loaded(translations, activeTypes: activeTypes)

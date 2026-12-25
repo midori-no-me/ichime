@@ -5,6 +5,10 @@ import IchimeShowDetails
 import SwiftUI
 
 struct ShowPreviewCard: View {
+  // MARK: SwiftUI Properties
+
+  @Environment(.activeWebsite) private var activeWebsite
+
   // MARK: Properties
 
   private let id: Int
@@ -13,7 +17,6 @@ struct ShowPreviewCard: View {
   private let kind: ShowKind?
   private let myAnimeListScore: Double?
   private let airingSeason: AiringSeason?
-  private let website: Website
   private let showsSeason: Bool
   private let showsDefaultKind: Bool
 
@@ -23,7 +26,7 @@ struct ShowPreviewCard: View {
     var chips: [String] = []
 
     let hiddenKind: ShowKind =
-      switch self.website {
+      switch self.activeWebsite {
       case .anime365: .tv
       case .hentai365: .ova
       }
@@ -43,7 +46,6 @@ struct ShowPreviewCard: View {
 
   init(
     show: ShowPreview,
-    website: Website,
     showsSeason: Bool = true,
   ) {
     self.id = show.id
@@ -52,22 +54,17 @@ struct ShowPreviewCard: View {
     self.kind = show.kind
     self.myAnimeListScore = show.myAnimeListScore
     self.airingSeason = show.airingSeason
-    self.website = website
     self.showsSeason = showsSeason
     self.showsDefaultKind = false
   }
 
-  init(
-    show: ShowDetails.RelatedShowPreview,
-    website: Website,
-  ) {
+  init(show: ShowDetails.RelatedShowPreview) {
     self.id = show.id
     self.title = show.title
     self.posterURL = show.posterURL
     self.kind = show.kind
     self.myAnimeListScore = show.myAnimeListScore
     self.airingSeason = show.airingSeason
-    self.website = website
     self.showsSeason = true
     self.showsDefaultKind = true
   }
@@ -79,7 +76,6 @@ struct ShowPreviewCard: View {
       ShowDetailView(
         showID: self.id,
         title: self.title,
-        website: self.website,
       )
     } label: {
       ShowCard(

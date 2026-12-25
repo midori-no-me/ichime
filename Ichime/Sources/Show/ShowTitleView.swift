@@ -32,9 +32,9 @@ struct ShowTitleView: View {
     List {
       NavigationLink("Язык названий тайтлов") {
         #if os(tvOS)
-          TVTitleLanguageOrderView(website: .anime365)
+          TVTitleLanguageOrderView()
         #else
-          TitleLanguageOrderView(website: .anime365)
+          TitleLanguageOrderView()
         #endif
       }
 

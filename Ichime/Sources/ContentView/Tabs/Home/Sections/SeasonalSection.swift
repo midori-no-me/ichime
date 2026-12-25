@@ -6,13 +6,13 @@ import SwiftUI
 struct SeasonalSection: View {
   // MARK: SwiftUI Properties
 
+  @Environment(.activeWebsite) private var activeWebsite
   @Environment(CatalogService.self) private var catalogService
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
 
   // MARK: Properties
 
   let period: CatalogService.Period
-  let website: Website
 
   // MARK: Computed Properties
 
@@ -25,15 +25,15 @@ struct SeasonalSection: View {
 
   private var gridScreen: Screen {
     switch self.period {
-    case .season: .seasonShows(website: self.website)
-    case .year: .showsByYear(website: self.website)
+    case .season: .seasonShows(website: self.activeWebsite)
+    case .year: .showsByYear(website: self.activeWebsite)
     }
   }
 
   // MARK: Content Properties
 
   var body: some View {
-    let baseURL = self.websiteBaseURLs[self.website]
+    let baseURL = self.websiteBaseURLs[self.activeWebsite]
 
     PaginatedShowCardSection(
       title: self.title,
@@ -47,8 +47,7 @@ struct SeasonalSection: View {
     ) { show in
       ShowPreviewCard(
         show: show,
-        website: self.website,
-        showsSeason: self.website == .hentai365,
+        showsSeason: self.activeWebsite == .hentai365,
       )
     }
     .id(self.period)

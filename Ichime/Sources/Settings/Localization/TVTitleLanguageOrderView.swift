@@ -8,12 +8,9 @@
   struct TVTitleLanguageOrderView: View {
     // MARK: SwiftUI Properties
 
+    @Environment(.activeWebsite) private var activeWebsite
     @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
     @Environment(.preferredTitleLanguageRepository) private var repository
-
-    // MARK: Properties
-
-    let website: Website
 
     // MARK: Content Properties
 
@@ -28,7 +25,7 @@
         }
       }
       .onAppear {
-        self.reportAnalyticsEvent(.screenView(.settingsTitleLanguageOrder(website: self.website)))
+        self.reportAnalyticsEvent(.screenView(.settingsTitleLanguageOrder(website: self.activeWebsite)))
       }
       .listStyle(.grouped)
       .navigationTitle("Названия тайтлов")

@@ -1,4 +1,3 @@
-import IchimeCore
 import SwiftUI
 
 struct Anime365ContentView: View {
@@ -13,8 +12,6 @@ struct Anime365ContentView: View {
 
   // MARK: SwiftUI Properties
 
-  @Binding var selectedWebsite: Website
-
   @AppStorage("lastSelectedTabAnime365") private var selectedTab: Tabs = .home
 
   // MARK: Content Properties
@@ -22,7 +19,7 @@ struct Anime365ContentView: View {
   var body: some View {
     TabView(selection: self.$selectedTab) {
       Tab(value: .home) {
-        Anime365HomeView(selectedWebsite: self.$selectedWebsite)
+        Anime365HomeView()
       } label: {
         Label("Anime 365", systemImage: "house")
           .tabLabelStyle()
@@ -58,7 +55,6 @@ struct Anime365ContentView: View {
     .modifier(
       WatchedConfirmationAlert(
         source: .startup,
-        website: .anime365,
       )
     )
   }

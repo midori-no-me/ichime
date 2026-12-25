@@ -34,7 +34,6 @@ struct RecentVideosSection: View {
         episodeID: video.episodeID,
         episodeLabel: video.episodeLabel,
         showTitle: video.showTitle,
-        website: .hentai365,
       ) {
         ShowCard(
           imageURL: video.posterURL,

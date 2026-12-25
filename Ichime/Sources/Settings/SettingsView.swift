@@ -18,19 +18,15 @@ struct SettingsView: View {
     Form {
       Section("Настройки сайтов") {
         NavigationLink {
-          WebsiteSettingsView(
-            website: .anime365,
-            addressLink: Anime365BaseURLSettingNavigationLink(),
-          )
+          WebsiteSettingsView(addressLink: Anime365BaseURLSettingNavigationLink())
+            .environment(\.activeWebsite, .anime365)
         } label: {
           Text(verbatim: Website.anime365.title)
         }
 
         NavigationLink {
-          WebsiteSettingsView(
-            website: .hentai365,
-            addressLink: Hentai365BaseURLSettingNavigationLink(),
-          )
+          WebsiteSettingsView(addressLink: Hentai365BaseURLSettingNavigationLink())
+            .environment(\.activeWebsite, .hentai365)
         } label: {
           Text(verbatim: Website.hentai365.title)
         }

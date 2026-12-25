@@ -49,7 +49,6 @@ struct CurrentlyWatchingSection: View {
         episodeID: episode.id,
         episodeLabel: episode.label,
         showTitle: episode.showTitle,
-        website: .anime365,
       )
     }
   }

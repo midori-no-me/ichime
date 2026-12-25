@@ -26,11 +26,13 @@ struct ContentView: View {
     Group {
       switch self.selectedWebsite {
       case .anime365:
-        Anime365ContentView(selectedWebsite: self.$selectedWebsite)
+        Anime365ContentView()
       case .hentai365:
-        Hentai365ContentView(selectedWebsite: self.$selectedWebsite)
+        Hentai365ContentView()
       }
     }
+    .environment(\.activeWebsite, self.selectedWebsite)
+    .environment(\.websiteSelection, self.$selectedWebsite)
     .environment(preferences.pendingWatchedConfirmation)
     .environment(preferences.markAsWatched)
     .environment(\.websiteBaseURLs, websiteBaseURLs)
@@ -66,6 +68,9 @@ struct WebsiteBaseURLs {
 }
 
 extension EnvironmentValues {
+  @Entry var activeWebsite: Website = .anime365
+  @Entry var websiteSelection: Binding<Website> = .constant(.anime365)
+
   @Entry var websiteBaseURLs = WebsiteBaseURLs(
     anime365: Anime365BaseURLRepository.defaultValue,
     hentai365: Hentai365BaseURLRepository.defaultValue,
@@ -73,4 +78,12 @@ extension EnvironmentValues {
   @Entry var shikimoriBaseURL: URL = ShikimoriBaseURLRepository.defaultValue
   @Entry var preferredTitleLanguageOrder = PreferredTitleLanguageRepository.defaultOrder
   @Entry var activeEpisodeTranslationTypes: [Website: [EpisodeTranslationType]] = [:]
+}
+
+extension KeyPath where Root == EnvironmentValues, Value == Website {
+  static var activeWebsite: KeyPath<EnvironmentValues, Website> { \.activeWebsite }
+}
+
+extension KeyPath where Root == EnvironmentValues, Value == Binding<Website> {
+  static var websiteSelection: KeyPath<EnvironmentValues, Value> { \.websiteSelection }
 }

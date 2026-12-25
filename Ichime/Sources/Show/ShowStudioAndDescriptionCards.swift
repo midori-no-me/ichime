@@ -1,4 +1,3 @@
-import IchimeCore
 import IchimeShow
 import IchimeShowDetails
 import SwiftUI
@@ -14,7 +13,6 @@ struct ShowStudioAndDescriptionCards: View {
   // MARK: Properties
 
   let show: ShowDetails
-  let website: Website
   let onSelectDescription: (ShowDescription) -> Void
 
   #if os(tvOS)
@@ -73,7 +71,6 @@ struct ShowStudioAndDescriptionCards: View {
               NavigationLink {
                 StudioShowsView(
                   studio: studio,
-                  website: self.website,
                 )
               } label: {
                 self.studioCard(studio)

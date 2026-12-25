@@ -6,23 +6,23 @@ import SwiftUI
 struct StudioShowsView: View {
   // MARK: SwiftUI Properties
 
+  @Environment(.activeWebsite) private var activeWebsite
   @Environment(CatalogService.self) private var catalogService
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
 
   // MARK: Properties
 
   let studio: ShowDetails.Studio
-  let website: Website
 
   // MARK: Content Properties
 
   var body: some View {
-    let baseURL = self.websiteBaseURLs[self.website]
+    let baseURL = self.websiteBaseURLs[self.activeWebsite]
 
     PaginatedShowCardGrid(
       title: "\(self.studio.name)",
       emptyDescription: "Тайтлы студии не найдены.",
-      screen: .studioShows(website: self.website),
+      screen: .studioShows(website: self.activeWebsite),
       initialCursor: 0,
       loadPage: { offset in
         let page = try await self.catalogService.loadStudioShows(
@@ -35,7 +35,6 @@ struct StudioShowsView: View {
     ) { show in
       ShowPreviewCard(
         show: show,
-        website: self.website,
       )
     }
     .id(baseURL)

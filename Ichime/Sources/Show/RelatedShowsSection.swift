@@ -1,4 +1,3 @@
-import IchimeCore
 import IchimeShowDetails
 import SwiftUI
 
@@ -7,7 +6,6 @@ struct RelatedShowsSection: View {
 
   let group: ShowDetails.RelatedShowGroup
   let result: Result<[Int: ShowDetails.RelatedShowPreview], any Error>?
-  let website: Website
   let retry: () -> Void
 
   // MARK: Computed Properties
@@ -44,7 +42,6 @@ struct RelatedShowsSection: View {
     ) { show in
       ShowPreviewCard(
         show: show,
-        website: self.website,
       )
     }
   }

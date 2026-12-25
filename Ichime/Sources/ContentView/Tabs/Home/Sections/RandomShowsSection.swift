@@ -23,10 +23,7 @@ struct RandomShowsSection: View {
         return (page.shows, page.nextOffset)
       },
     ) { show in
-      ShowPreviewCard(
-        show: show,
-        website: .hentai365,
-      )
+      ShowPreviewCard(show: show)
     }
     .id(self.shikimoriBaseURL)
     .id(baseURL)

@@ -1,5 +1,4 @@
 import IchimeAuthSession
-import IchimeCore
 import SwiftUI
 
 #if os(tvOS)
@@ -22,8 +21,6 @@ struct ProfileButton: View {
   }
 
   // MARK: SwiftUI Properties
-
-  @Binding var selectedWebsite: Website
 
   @Environment(.authSession) private var authSession
   @State private var sheet: Sheet?
@@ -49,7 +46,7 @@ struct ProfileButton: View {
         }
       }
 
-      WebsitePicker(selectedWebsite: self.$selectedWebsite)
+      WebsitePicker()
         .pickerStyle(.inline)
 
       Button("Настройки") {
@@ -67,9 +64,9 @@ struct ProfileButton: View {
       NavigationStack {
         switch sheet {
         case .signIn:
-          SignInSheet(website: self.selectedWebsite)
+          SignInSheet()
         case .profile:
-          ProfileSheet(website: self.selectedWebsite)
+          ProfileSheet()
         case .settings:
           SettingsView()
         }
@@ -107,6 +104,8 @@ struct ProfileButton: View {
           .environment(self.inheritedEnvironment[ShikimoriBaseURLRepository.self])
           .environment(self.inheritedEnvironment[WebsitePreferences.self])
           .environment(self.inheritedEnvironment[PlaybackPlayerRepository.self])
+          .environment(\.activeWebsite, self.inheritedEnvironment.activeWebsite)
+          .environment(\.websiteSelection, self.inheritedEnvironment.websiteSelection)
           .environment(\.websiteBaseURLs, self.inheritedEnvironment.websiteBaseURLs)
           .environment(\.reportAnalyticsEvent, self.inheritedEnvironment.reportAnalyticsEvent)
           .labelStyle(.iconOnly)

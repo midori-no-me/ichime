@@ -16,6 +16,7 @@ import VideoPlaybackKit
 struct TranslationQualityView: View {
   // MARK: SwiftUI Properties
 
+  @Environment(.activeWebsite) private var activeWebsite
   @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(.authSession) private var authSession
   @Environment(\.websiteBaseURLs) private var websiteBaseURLs
@@ -24,23 +25,21 @@ struct TranslationQualityView: View {
 
   let translation: EpisodeTranslation
   let episodeLabel: String
-  let website: Website
 
   // MARK: Content Properties
 
   var body: some View {
-    let baseURL = self.websiteBaseURLs[self.website]
+    let baseURL = self.websiteBaseURLs[self.activeWebsite]
 
     QualityList(
       translation: self.translation,
       episodeLabel: self.episodeLabel,
       baseURL: baseURL,
-      website: self.website,
     )
     .id(self.authSession.sessionID)
     .id(baseURL)
     .onAppear {
-      self.reportAnalyticsEvent(.screenView(.translationQuality(website: self.website)))
+      self.reportAnalyticsEvent(.screenView(.translationQuality(website: self.activeWebsite)))
     }
     .navigationTitle(Text(verbatim: self.translation.author))
     #if os(tvOS)
@@ -80,7 +79,6 @@ extension TranslationQualityView {
     let translation: EpisodeTranslation
     let episodeLabel: String
     let baseURL: URL
-    let website: Website
 
     // MARK: Content Properties
 
@@ -100,7 +98,6 @@ extension TranslationQualityView {
                 translation: self.translation,
                 episodeLabel: self.episodeLabel,
                 baseURL: self.baseURL,
-                website: self.website,
                 loadMetadata: self.loadMetadata,
                 playerOpening: self.$playerOpening,
               )
@@ -175,7 +172,6 @@ extension TranslationQualityView {
         } actions: {
           NavigationLink("Войти") {
             SignInSheet(
-              website: self.website,
               showsCloseButton: false,
             )
           }
@@ -259,6 +255,7 @@ private struct QualityRow: View {
 
   // MARK: SwiftUI Properties
 
+  @Environment(.activeWebsite) private var activeWebsite
   @Environment(EpisodeTranslationService.self) private var episodeTranslationService
   @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(.authSession) private var authSession
@@ -280,7 +277,6 @@ private struct QualityRow: View {
   let translation: EpisodeTranslation
   let episodeLabel: String
   let baseURL: URL
-  let website: Website
 
   let loadMetadata: @MainActor () async -> EpisodeTranslationMetadata?
 
@@ -346,7 +342,7 @@ private struct QualityRow: View {
     self.reportAnalyticsEvent(
       .translationPlay(
         player: player,
-        website: self.website,
+        website: self.activeWebsite,
         translationLanguage: self.translation.typeLang?.rawValue,
         translationKind: self.translation.typeKind?.rawValue,
         videoHeight: self.quality.height,
