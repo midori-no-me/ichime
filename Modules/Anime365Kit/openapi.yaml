@@ -406,9 +406,10 @@ components:
             episodeTitle: { type: string }
         series:
           type: object
-          required: [titles, posterUrlSmall]
+          required: [titles]
           properties:
             titles: { $ref: '#/components/schemas/SeriesTitles' }
+            posterUrl: { $ref: '#/components/schemas/URL' }
             posterUrlSmall: { $ref: '#/components/schemas/URL' }
 
     EpisodeWithOptionalFields:
@@ -538,7 +539,7 @@ components:
       properties:
         series:
           type: object
-          required: [id, title, posterUrl]
+          required: [id, title]
           properties:
             id: { type: integer }
             title: { type: string, example: 'Чёрный клевер / Black Clover (2017)' }

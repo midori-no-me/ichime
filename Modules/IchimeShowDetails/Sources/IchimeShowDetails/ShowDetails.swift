@@ -85,6 +85,7 @@ public struct ShowDetails: Sendable {
     public let id: Int
     public let title: ShowTitle
     public let posterURL: URL?
+    public let smallPosterURL: URL?
     public let kind: ShowKind?
     public let myAnimeListScore: Double?
     public let airingSeason: AiringSeason?
@@ -97,6 +98,7 @@ public struct ShowDetails: Sendable {
       self.id = id
       self.title = show.title
       self.posterURL = show.posterURL
+      self.smallPosterURL = show.smallPosterURL
       self.kind = show.kind
       self.myAnimeListScore = show.myAnimeListScore
       self.airingSeason = show.airingSeason
@@ -162,12 +164,18 @@ public struct ShowDetails: Sendable {
     public var id: RelationKind { self.relationKind }
   }
 
+  public struct Screenshot: Sendable {
+    public let originalURL: URL
+    public let previewURL: URL?
+  }
+
   public struct Role: Identifiable, Sendable {
     public let id: Int
     public let rolesRu: [String]
     public let rolesEn: [String]
     public let name: String
     public let posterURL: URL?
+    public let smallPosterURL: URL?
   }
 
   public struct Character: Identifiable, Sendable {
@@ -176,6 +184,7 @@ public struct ShowDetails: Sendable {
     public let rolesEn: [String]
     public let name: String
     public let posterURL: URL?
+    public let smallPosterURL: URL?
   }
 
   // MARK: Properties
@@ -200,7 +209,7 @@ public struct ShowDetails: Sendable {
   public let premiereDate: Date?
   public let nextEpisodeAt: Date?
   public let studios: [Studio]
-  public let screenshotURLs: [URL]
+  public let screenshots: [Screenshot]
   public let relatedShowGroups: [RelatedShowGroup]
   public let personRoles: [Role]
   public let characterRoles: [Character]
@@ -231,7 +240,10 @@ public struct ShowDetails: Sendable {
       guard let id = Int(studio.id), id > 0 else { return nil }
       return Studio(id: id, name: studio.name, imageURL: studio.imageUrl)
     }
-    self.screenshotURLs = metadata?.screenshots?.compactMap(\.originalUrl) ?? []
+    self.screenshots = (metadata?.screenshots ?? []).compactMap { screenshot in
+      guard let originalURL = screenshot.originalUrl else { return nil }
+      return Screenshot(originalURL: originalURL, previewURL: screenshot.x332Url)
+    }
     self.relatedShowGroups = relatedShowGroups
     self.personRoles = (metadata?.personRoles ?? []).compactMap { role in
       guard let id = Int(role.id), id > 0, let person = role.person else { return nil }
@@ -241,6 +253,7 @@ public struct ShowDetails: Sendable {
         rolesEn: Self.trimmedRoles(role.rolesEn),
         name: person.name.trimmingCharacters(in: .whitespacesAndNewlines),
         posterURL: person.poster?.mainAlt2xUrl,
+        smallPosterURL: person.poster?.mainAltUrl,
       )
     }
     self.characterRoles = (metadata?.characterRoles ?? []).compactMap { role in
@@ -251,6 +264,7 @@ public struct ShowDetails: Sendable {
         rolesEn: Self.trimmedRoles(role.rolesEn),
         name: character.name.trimmingCharacters(in: .whitespacesAndNewlines),
         posterURL: character.poster?.mainAlt2xUrl,
+        smallPosterURL: character.poster?.mainAltUrl,
       )
     }
 

@@ -10,6 +10,7 @@ struct CharacterCard: View {
   // MARK: Properties
 
   let imageURL: URL?
+  let smallImageURL: URL?
   let name: String
   let rolesRu: [String]
   let rolesEn: [String]
@@ -41,7 +42,11 @@ struct CharacterCard: View {
       .fixedSize(horizontal: false, vertical: true)
       .background(.quaternary)
       .overlay {
-        AsyncImage(url: self.imageURL, transaction: .init(animation: .default)) { phase in
+        NetworkAwareAsyncImage(
+          url: self.imageURL,
+          reducedQualityURL: self.smallImageURL,
+          transaction: .init(animation: .default),
+        ) { phase in
           if let image = phase.image {
             image.resizable()
               .scaledToFill()

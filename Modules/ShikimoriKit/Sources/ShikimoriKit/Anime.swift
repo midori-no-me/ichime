@@ -112,6 +112,7 @@ extension ShikimoriClient {
 
     public struct Screenshot: Decodable, Sendable {
       public let originalUrl: URL?
+      public let x332Url: URL?
     }
 
     public struct Related: Decodable, Sendable {
@@ -121,6 +122,7 @@ extension ShikimoriClient {
 
     public struct Poster: Decodable, Sendable {
       public let mainAlt2xUrl: URL?
+      public let mainAltUrl: URL?
     }
 
     public struct Person: Decodable, Sendable {

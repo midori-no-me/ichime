@@ -32,6 +32,12 @@ struct SettingsView: View {
         }
       }
 
+      Section("Изображения") {
+        NavigationLink("Миниатюры") {
+          ImageThumbnailsSettingsView()
+        }
+      }
+
       Section("Видео") {
         PlayerPicker()
       }
@@ -95,4 +101,5 @@ struct SettingsView: View {
   .environment(ShikimoriBaseURLRepository(userDefaults: defaults))
   .environment(WebsitePreferences(userDefaults: defaults))
   .environment(PlaybackPlayerRepository(userDefaults: defaults))
+  .environment(ImageQualityPreferenceRepository(userDefaults: defaults))
 }

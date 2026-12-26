@@ -50,7 +50,7 @@ public struct ShowDetailsService {
     let showsByID = try await self.showService.showsByMyAnimeListID(
       Array(Set(myAnimeListIDs)).sorted(),
       baseURL: baseURL,
-      fields: [.id, .titles, .posterURL, .kind, .myAnimeListScore, .airingSeason],
+      fields: [.id, .titles, .posterURL, .smallPosterURL, .kind, .myAnimeListScore, .airingSeason],
     )
     return showsByID.compactMapValues(ShowDetails.RelatedShowPreview.init(show:))
   }

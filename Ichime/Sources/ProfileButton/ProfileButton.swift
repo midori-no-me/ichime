@@ -104,6 +104,7 @@ struct ProfileButton: View {
           .environment(self.inheritedEnvironment[ShikimoriBaseURLRepository.self])
           .environment(self.inheritedEnvironment[WebsitePreferences.self])
           .environment(self.inheritedEnvironment[PlaybackPlayerRepository.self])
+          .environment(self.inheritedEnvironment[ImageQualityPreferenceRepository.self])
           .environment(\.activeWebsite, self.inheritedEnvironment.activeWebsite)
           .environment(\.websiteSelection, self.inheritedEnvironment.websiteSelection)
           .environment(\.websiteBaseURLs, self.inheritedEnvironment.websiteBaseURLs)

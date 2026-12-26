@@ -83,6 +83,7 @@ public struct Translation: Sendable {
   public let episodeTitle: String?
   public let showTitle: ShowTitle?
   public let posterURL: URL?
+  public let smallPosterURL: URL?
 
   // MARK: Lifecycle
 
@@ -100,7 +101,8 @@ public struct Translation: Sendable {
     self.episodeLabel = item.episode?.episodeFull
     self.episodeTitle = Self.nonEmpty(item.episode?.episodeTitle)
     self.showTitle = item.series.map { ShowTitle($0.titles) }
-    self.posterURL = item.series?.posterUrlSmall
+    self.posterURL = item.series?.posterUrl
+    self.smallPosterURL = item.series?.posterUrlSmall
   }
 
   // MARK: Static Functions

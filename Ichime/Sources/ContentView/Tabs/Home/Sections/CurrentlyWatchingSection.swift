@@ -68,6 +68,7 @@ struct CurrentlyWatchingCard: View {
   var body: some View {
     let card = ShowCard(
       imageURL: self.episode.posterURL,
+      smallImageURL: self.episode.posterURL,
       topChips: [],
       bottomChips: [self.episode.label],
       label: ShowTitleView(title: self.episode.showTitle),

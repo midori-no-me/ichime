@@ -16,6 +16,7 @@ struct ShowCharactersSection: View {
             Button(action: {}) {
               CharacterCard(
                 imageURL: character.posterURL,
+                smallImageURL: character.smallPosterURL,
                 name: character.name,
                 rolesRu: character.rolesRu,
                 rolesEn: character.rolesEn,

@@ -30,7 +30,7 @@ public struct CatalogService {
   // MARK: Static Properties
 
   private static let previewFields: Set<ShowService.Field> = [
-    .id, .titles, .posterURL, .kind, .myAnimeListScore, .airingSeason,
+    .id, .titles, .posterURL, .smallPosterURL, .kind, .myAnimeListScore, .airingSeason,
   ]
 
   // MARK: Properties

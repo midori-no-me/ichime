@@ -76,6 +76,7 @@ struct RecentVideoCard: View {
   var body: some View {
     let card = ShowCard(
       imageURL: self.video.posterURL,
+      smallImageURL: self.video.smallPosterURL,
       topChips: [],
       bottomChips: [self.video.translation.author, self.video.episodeTitle],
       label: ShowTitleView(title: self.video.showTitle),

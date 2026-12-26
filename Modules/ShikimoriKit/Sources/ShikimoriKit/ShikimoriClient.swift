@@ -143,19 +143,19 @@ public struct ShikimoriClient: Sendable {
           rating
           duration
           origin
-          screenshots { originalUrl }
+          screenshots { originalUrl x332Url }
           related { relationKind anime { malId } }
           personRoles {
             id
             rolesRu
             rolesEn
-            person { name poster { mainAlt2xUrl } }
+            person { name poster { mainAlt2xUrl mainAltUrl } }
           }
           characterRoles {
             id
             rolesRu
             rolesEn
-            character { name poster { mainAlt2xUrl } }
+            character { name poster { mainAlt2xUrl mainAltUrl } }
           }
         }
       }

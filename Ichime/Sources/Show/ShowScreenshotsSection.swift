@@ -1,9 +1,10 @@
+import IchimeShowDetails
 import SwiftUI
 
 struct ShowScreenshotsSection: View {
   // MARK: Properties
 
-  let screenshots: [URL]
+  let screenshots: [ShowDetails.Screenshot]
   let onSelect: (Int) -> Void
 
   // MARK: Content Properties
@@ -16,7 +17,8 @@ struct ShowScreenshotsSection: View {
             Button {
               self.onSelect(index)
             } label: {
-              ShowScreenshotCard(imageURL: self.screenshots[index])
+              let screenshot = self.screenshots[index]
+              ShowScreenshotCard(imageURL: screenshot.originalURL, previewURL: screenshot.previewURL)
                 .accessibilityLabel(Text("Скриншот \(index + 1)"))
             }
           }

@@ -12,6 +12,7 @@ struct ShowCard<Label: View>: View {
   // MARK: Properties
 
   let imageURL: URL?
+  var smallImageURL: URL?
   let topChips: [String]
   let bottomChips: [String]
   let label: Label
@@ -117,6 +118,7 @@ struct ShowCard<Label: View>: View {
     let outline = ConcentricRectangle(corners: .concentric(minimum: .fixed(self.cornerRadius)), isUniform: true)
 
     self.posterArtworkView
+      .imageQualityPreferenceOverride(.always)
       .overlay {
         // Clipping a centered stroke leaves a one-point border inside the outline.
         outline.stroke(.quinary, lineWidth: 2)
@@ -129,7 +131,11 @@ struct ShowCard<Label: View>: View {
       .aspectRatio(self.imageAspectRatio, contentMode: .fit)
       .fixedSize(horizontal: false, vertical: true)
       .overlay {
-        AsyncImage(url: self.imageURL, transaction: .init(animation: .default)) { phase in
+        NetworkAwareAsyncImage(
+          url: self.imageURL,
+          reducedQualityURL: self.smallImageURL,
+          transaction: .init(animation: .default),
+        ) { phase in
           Color.clear
             .background(.quaternary)
             .overlay {
@@ -149,7 +155,7 @@ struct ShowCard<Label: View>: View {
                     .foregroundStyle(.secondary)
                   #endif
               }
-              else if self.imageURL != nil && phase.image == nil {
+              else if self.imageURL != nil || self.smallImageURL != nil {
                 Image(systemName: "photo")
                   .font(.title2)
                   #if os(tvOS)
@@ -157,9 +163,6 @@ struct ShowCard<Label: View>: View {
                   #else
                     .foregroundStyle(.secondary)
                   #endif
-              }
-              else if self.imageURL != nil {
-                ProgressView()
               }
               else {
                 EmptyView()
@@ -358,4 +361,5 @@ extension ShowCard where Label == Text {
       .scrollIndicators(.hidden)
     }
   }
+  .imageQualityPreferenceOverride(.always)
 }

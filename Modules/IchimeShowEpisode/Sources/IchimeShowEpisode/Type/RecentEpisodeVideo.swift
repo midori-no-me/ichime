@@ -9,6 +9,7 @@ public struct RecentEpisodeVideo: Identifiable, Hashable, Sendable {
   public let episodeTitle: String
   public let showTitle: ShowTitle
   public let posterURL: URL?
+  public let smallPosterURL: URL?
 
   // MARK: Computed Properties
 
@@ -28,6 +29,7 @@ public struct RecentEpisodeVideo: Identifiable, Hashable, Sendable {
     self.episodeTitle = item.episodeTitle ?? episodeLabel
     self.showTitle = showTitle
     self.posterURL = item.posterURL
+    self.smallPosterURL = item.smallPosterURL
   }
 
   // MARK: Static Functions

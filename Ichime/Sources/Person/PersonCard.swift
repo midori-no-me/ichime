@@ -11,6 +11,7 @@ struct PersonCard: View {
   // MARK: Properties
 
   let imageURL: URL?
+  let smallImageURL: URL?
   let name: String
   let rolesRu: [String]
   let rolesEn: [String]
@@ -36,7 +37,11 @@ struct PersonCard: View {
       .aspectRatio(1, contentMode: .fit)
       .fixedSize(horizontal: false, vertical: true)
       .overlay {
-        AsyncImage(url: self.imageURL, transaction: .init(animation: .default)) { phase in
+        NetworkAwareAsyncImage(
+          url: self.imageURL,
+          reducedQualityURL: self.smallImageURL,
+          transaction: .init(animation: .default),
+        ) { phase in
           if let image = phase.image {
             GeometryReader { portrait in
               image.resizable()

@@ -179,9 +179,9 @@ struct ShowDetailView: View {
             )
           }
 
-          if !show.screenshotURLs.isEmpty {
-            ShowScreenshotsSection(screenshots: show.screenshotURLs) { index in
-              self.screenshotGallery = .init(screenshots: show.screenshotURLs, selectedIndex: index)
+          if !show.screenshots.isEmpty {
+            ShowScreenshotsSection(screenshots: show.screenshots) { index in
+              self.screenshotGallery = .init(screenshots: show.screenshots.map(\.originalURL), selectedIndex: index)
             }
           }
 

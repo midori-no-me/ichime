@@ -35,6 +35,10 @@ extension ObservableEnvironmentKey where Value == PlaybackPlayerRepository {
   static var playbackPlayerRepository: Self { Self() }
 }
 
+extension ObservableEnvironmentKey where Value == ImageQualityPreferenceRepository {
+  static var imageQualityPreferenceRepository: Self { Self() }
+}
+
 extension ObservableEnvironmentKey where Value == MarkAsWatchedPreferenceRepository {
   static var markAsWatchedPreferenceRepository: Self { Self() }
 }

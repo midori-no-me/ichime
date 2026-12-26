@@ -10,6 +10,7 @@ struct ShowScreenshotCard: View {
   // MARK: Properties
 
   let imageURL: URL
+  let previewURL: URL?
 
   #if os(tvOS)
     // Match the borderless button's image corner radius.
@@ -24,7 +25,11 @@ struct ShowScreenshotCard: View {
     Color.black
       .aspectRatio(16 / 9, contentMode: .fit)
       .overlay {
-        AsyncImage(url: self.imageURL, transaction: .init(animation: .default)) { phase in
+        NetworkAwareAsyncImage(
+          url: self.imageURL,
+          reducedQualityURL: self.previewURL,
+          transaction: .init(animation: .default),
+        ) { phase in
           if let image = phase.image {
             image.resizable()
               .scaledToFit()

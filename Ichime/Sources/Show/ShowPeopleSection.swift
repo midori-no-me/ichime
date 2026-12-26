@@ -16,6 +16,7 @@ struct ShowPeopleSection: View {
             Button(action: {}) {
               PersonCard(
                 imageURL: person.posterURL,
+                smallImageURL: person.smallPosterURL,
                 name: person.name,
                 rolesRu: person.rolesRu,
                 rolesEn: person.rolesEn,

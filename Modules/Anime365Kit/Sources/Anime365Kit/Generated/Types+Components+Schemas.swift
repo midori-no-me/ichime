@@ -537,22 +537,28 @@ extension Components {
             public struct SeriesPayload: Codable, Hashable, Sendable {
                 /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/series/titles`.
                 public var titles: Components.Schemas.SeriesTitles
+                /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/series/posterUrl`.
+                public var posterUrl: Components.Schemas.Url?
                 /// - Remark: Generated from `#/components/schemas/TranslationWithOptionalFields/series/posterUrlSmall`.
-                public var posterUrlSmall: Components.Schemas.Url
+                public var posterUrlSmall: Components.Schemas.Url?
                 /// Creates a new `SeriesPayload`.
                 ///
                 /// - Parameters:
                 ///   - titles:
+                ///   - posterUrl:
                 ///   - posterUrlSmall:
                 public init(
                     titles: Components.Schemas.SeriesTitles,
-                    posterUrlSmall: Components.Schemas.Url
+                    posterUrl: Components.Schemas.Url? = nil,
+                    posterUrlSmall: Components.Schemas.Url? = nil
                 ) {
                     self.titles = titles
+                    self.posterUrl = posterUrl
                     self.posterUrlSmall = posterUrlSmall
                 }
                 public enum CodingKeys: String, CodingKey {
                     case titles
+                    case posterUrl
                     case posterUrlSmall
                 }
             }
@@ -1099,7 +1105,7 @@ extension Components {
                 /// - Remark: Generated from `#/components/schemas/WatchNextItem/series/title`.
                 public var title: Swift.String
                 /// - Remark: Generated from `#/components/schemas/WatchNextItem/series/posterUrl`.
-                public var posterUrl: Components.Schemas.Url
+                public var posterUrl: Components.Schemas.Url?
                 /// Creates a new `SeriesPayload`.
                 ///
                 /// - Parameters:
@@ -1109,7 +1115,7 @@ extension Components {
                 public init(
                     id: Swift.Int,
                     title: Swift.String,
-                    posterUrl: Components.Schemas.Url
+                    posterUrl: Components.Schemas.Url? = nil
                 ) {
                     self.id = id
                     self.title = title

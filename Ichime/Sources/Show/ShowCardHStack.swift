@@ -86,4 +86,5 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
       .scrollIndicators(.hidden)
     }
   }
+  .imageQualityPreferenceOverride(.always)
 }

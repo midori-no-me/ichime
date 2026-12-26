@@ -14,6 +14,7 @@ struct ShowPreviewCard: View {
   private let id: Int
   private let title: ShowTitle
   private let posterURL: URL?
+  private let smallPosterURL: URL?
   private let kind: ShowKind?
   private let myAnimeListScore: Double?
   private let airingSeason: AiringSeason?
@@ -51,6 +52,7 @@ struct ShowPreviewCard: View {
     self.id = show.id
     self.title = show.title
     self.posterURL = show.posterURL
+    self.smallPosterURL = show.smallPosterURL
     self.kind = show.kind
     self.myAnimeListScore = show.myAnimeListScore
     self.airingSeason = show.airingSeason
@@ -62,6 +64,7 @@ struct ShowPreviewCard: View {
     self.id = show.id
     self.title = show.title
     self.posterURL = show.posterURL
+    self.smallPosterURL = show.smallPosterURL
     self.kind = show.kind
     self.myAnimeListScore = show.myAnimeListScore
     self.airingSeason = show.airingSeason
@@ -74,6 +77,7 @@ struct ShowPreviewCard: View {
   var body: some View {
     let card = ShowCard(
       imageURL: self.posterURL,
+      smallImageURL: self.smallPosterURL,
       topChips: self.myAnimeListScore.map { [ShowScoreFormatter.string(for: $0)] } ?? [],
       bottomChips: self.bottomChips,
       label: ShowTitleView(title: self.title),

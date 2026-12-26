@@ -8,6 +8,7 @@ import IchimeShowCatalog
 import IchimeShowDetails
 import IchimeShowEpisode
 import IchimeUtils
+import Network
 import SwiftUI
 import VideoPlaybackKit
 
@@ -29,7 +30,9 @@ struct IchimeApp: App {
   @State private var hentai365BaseURLRepository = Hentai365BaseURLRepository()
   @State private var shikimoriBaseURLRepository: ShikimoriBaseURLRepository
   @State private var playbackPlayerRepository = PlaybackPlayerRepository()
+  @State private var imageQualityPreferenceRepository = ImageQualityPreferenceRepository()
   @State private var websitePreferences = WebsitePreferences()
+  @State private var networkState: NetworkState = .unknown
 
   // MARK: Properties
 
@@ -55,7 +58,14 @@ struct IchimeApp: App {
         .analytics(profile: self.analyticsProfile)
         .videoPlayback(urlSession: Self.mediaSession)
         .environment(self.playbackPlayerRepository)
+        .environment(self.imageQualityPreferenceRepository)
         .asyncImageURLSession(Self.mediaSession)
+        .environment(\.networkState, self.networkState)
+        .task {
+          for await path in NWPathMonitor() {
+            self.networkState = NetworkState(path: path)
+          }
+        }
         .onChange(of: self.authSession.currentUser?.id, initial: true) { previousUserID, userID in
           if userID == nil || previousUserID != userID {
             self.websitePreferences.anime365.pendingWatchedConfirmation.entry = nil
