@@ -22,7 +22,7 @@ struct ShowCard<Label: View>: View {
     private let metadataChipsPadding: CGFloat = 12
     private let chipSpacing: CGFloat = 6
     private let textInsideChipPadding: CGFloat = 6
-    // Match the borderless button's image corner radius when calculating the chip corner radius.
+    // Match the borderless button's image corner radius.
     private let cornerRadius: CGFloat = 24
     private let menuPreviewWidth: CGFloat = 280
   #else
@@ -37,7 +37,7 @@ struct ShowCard<Label: View>: View {
 
   // MARK: Computed Properties
 
-  private var chipCornerRadius: CGFloat {
+  private var minimumChipCornerRadius: CGFloat {
     self.cornerRadius - self.metadataChipsPadding
   }
 
@@ -94,16 +94,17 @@ struct ShowCard<Label: View>: View {
 
   @ViewBuilder
   private var posterView: some View {
-    let artwork = self.posterArtworkView.overlay {
-      self.posterMetadataView
-    }
+    let outline = RoundedRectangle(cornerRadius: self.cornerRadius)
+    let artwork = self.posterArtworkView
+      .overlay {
+        self.posterMetadataView
+      }
+      .containerShape(outline)
 
     #if os(tvOS)
       artwork
         .hoverEffect(.highlight)
     #else
-      let outline = RoundedRectangle(cornerRadius: self.cornerRadius)
-
       artwork
         .overlay {
           // Clipping a centered stroke leaves a one-point border inside the outline.
@@ -229,7 +230,7 @@ struct ShowCard<Label: View>: View {
       .padding(self.textInsideChipPadding)
       .background(
         .thinMaterial,
-        in: .rect(corners: .concentric(minimum: .fixed(self.chipCornerRadius)), isUniform: true),
+        in: ConcentricRectangle(corners: .concentric(minimum: .fixed(self.minimumChipCornerRadius)), isUniform: true),
       )
   }
 
