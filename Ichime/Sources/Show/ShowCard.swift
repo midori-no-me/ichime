@@ -20,13 +20,11 @@ struct ShowCard<Label: View>: View {
 
   #if os(tvOS)
     private let metadataChipsPadding: CGFloat = 12
-    private let textInsideChipPadding: CGFloat = 6
     // Match the borderless button's image corner radius.
     private let cornerRadius: CGFloat = 24
     private let menuPreviewWidth: CGFloat = 280
   #else
     private let metadataChipsPadding: CGFloat = 6
-    private let textInsideChipPadding: CGFloat = 4
     private let cornerRadius: CGFloat = 12
     private let menuPreviewWidth: CGFloat = 210
   #endif
@@ -34,10 +32,6 @@ struct ShowCard<Label: View>: View {
   private let imageAspectRatio: CGFloat = 0.7123
 
   // MARK: Computed Properties
-
-  private var minimumChipCornerRadius: CGFloat {
-    self.cornerRadius - self.metadataChipsPadding
-  }
 
   private var metadataItems: [String] {
     guard let topChip = self.topChip else {
@@ -195,8 +189,10 @@ struct ShowCard<Label: View>: View {
   private var posterMetadataView: some View {
     VStack(spacing: 0) {
       if let topChip = self.topChip {
-        self.chipView(text: topChip)
-          .frame(maxWidth: .infinity, alignment: .leading)
+        DarkBorderedChip(size: .small) {
+          Text(topChip)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
       }
 
       Spacer(minLength: 0)
@@ -208,7 +204,6 @@ struct ShowCard<Label: View>: View {
           }
         }
         .foregroundStyle(.primary)
-        .colorScheme(.dark)
       }
     }
     .padding(self.metadataChipsPadding)
@@ -218,19 +213,10 @@ struct ShowCard<Label: View>: View {
         ArtworkShade()
       }
     }
+    .environment(\.colorScheme, .dark)
   }
 
   // MARK: Content Methods
-
-  private func chipView(text: String) -> some View {
-    Text(text)
-      .font(.caption2)
-      .padding(self.textInsideChipPadding)
-      .background(
-        .thinMaterial,
-        in: ConcentricRectangle(corners: .concentric(minimum: .fixed(self.minimumChipCornerRadius)), isUniform: true),
-      )
-  }
 
   private func metadataItemView(text: String) -> some View {
     Text(text)

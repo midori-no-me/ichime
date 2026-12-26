@@ -423,7 +423,7 @@ struct ShowDetailView: View {
     ScrollView(.horizontal) {
       HStack(alignment: .center, spacing: self.factChipsSpacing) {
         ForEach(facts, id: \.self) { fact in
-          self.ongoingFactChip {
+          DarkBorderedChip(size: .large) {
             switch fact {
             case .ongoing:
               Text("Онгоинг")
@@ -453,6 +453,7 @@ struct ShowDetailView: View {
           }
         }
       }
+      .containerShape(.rect)
     }
     .scrollIndicators(.hidden)
     .scrollClipDisabled()
@@ -468,20 +469,6 @@ struct ShowDetailView: View {
         RoundedRectangle(cornerRadius: 6)
           .strokeBorder(.quaternary, lineWidth: 1)
       }
-  }
-
-  private func ongoingFactChip(@ViewBuilder content: () -> some View) -> some View {
-    content()
-      .font(.caption2)
-      #if os(tvOS)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-      #else
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-      #endif
-
-      .glassEffect()
   }
 
   // MARK: Functions
