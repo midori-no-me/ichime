@@ -102,7 +102,7 @@ struct ShowCard<Label: View>: View {
       artwork
         .hoverEffect(.highlight)
     #else
-      let outline = ConcentricRectangle(corners: .concentric(minimum: .fixed(self.cornerRadius)), isUniform: true)
+      let outline = RoundedRectangle(cornerRadius: self.cornerRadius)
 
       artwork
         .overlay {
