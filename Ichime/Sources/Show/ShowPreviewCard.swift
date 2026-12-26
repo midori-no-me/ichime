@@ -23,8 +23,8 @@ struct ShowPreviewCard: View {
 
   // MARK: Computed Properties
 
-  private var bottomChips: [String] {
-    var chips: [String] = []
+  private var bottomMetadata: [String] {
+    var metadata: [String] = []
 
     let hiddenKind: ShowKind =
       switch self.activeWebsite {
@@ -33,14 +33,14 @@ struct ShowPreviewCard: View {
       }
 
     if let kind = self.kind, self.showsDefaultKind || kind != hiddenKind {
-      chips.append(kind.cardLabel)
+      metadata.append(kind.cardLabel)
     }
 
     if self.showsSeason, let season = self.airingSeason {
-      chips.append(season.cardLabel)
+      metadata.append(season.cardLabel)
     }
 
-    return chips
+    return metadata
   }
 
   // MARK: Lifecycle
@@ -78,8 +78,8 @@ struct ShowPreviewCard: View {
     let card = ShowCard(
       imageURL: self.posterURL,
       smallImageURL: self.smallPosterURL,
-      topChips: self.myAnimeListScore.map { [ShowScoreFormatter.string(for: $0)] } ?? [],
-      bottomChips: self.bottomChips,
+      topChip: self.myAnimeListScore.map { ShowScoreFormatter.string(for: $0) },
+      bottomMetadata: self.bottomMetadata,
       label: ShowTitleView(title: self.title),
     )
 

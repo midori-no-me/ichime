@@ -13,21 +13,19 @@ struct ShowCard<Label: View>: View {
 
   let imageURL: URL?
   var smallImageURL: URL?
-  let topChips: [String]
-  let bottomChips: [String]
+  let topChip: String?
+  let bottomMetadata: [String]
   let label: Label
   var isPlaceholder = false
 
   #if os(tvOS)
     private let metadataChipsPadding: CGFloat = 12
-    private let chipSpacing: CGFloat = 6
     private let textInsideChipPadding: CGFloat = 6
     // Match the borderless button's image corner radius.
     private let cornerRadius: CGFloat = 24
     private let menuPreviewWidth: CGFloat = 280
   #else
     private let metadataChipsPadding: CGFloat = 6
-    private let chipSpacing: CGFloat = 4
     private let textInsideChipPadding: CGFloat = 4
     private let cornerRadius: CGFloat = 12
     private let menuPreviewWidth: CGFloat = 210
@@ -42,11 +40,11 @@ struct ShowCard<Label: View>: View {
   }
 
   private var metadataItems: [String] {
-    var metadata: [String] = []
-    metadata.append(contentsOf: self.topChips)
-    metadata.append(contentsOf: self.bottomChips)
+    guard let topChip = self.topChip else {
+      return self.bottomMetadata
+    }
 
-    return metadata
+    return [topChip] + self.bottomMetadata
   }
 
   // MARK: Content Properties
@@ -196,19 +194,17 @@ struct ShowCard<Label: View>: View {
 
   private var posterMetadataView: some View {
     VStack(spacing: 0) {
-      HStack(spacing: self.chipSpacing) {
-        ForEach(self.topChips, id: \.self) { chip in
-          self.chipView(text: chip)
-        }
+      if let topChip = self.topChip {
+        self.chipView(text: topChip)
+          .frame(maxWidth: .infinity, alignment: .leading)
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
 
       Spacer(minLength: 0)
 
-      if !self.bottomChips.isEmpty {
+      if !self.bottomMetadata.isEmpty {
         VStack(alignment: .trailing) {
-          ForEach(self.bottomChips.indices, id: \.self) { index in
-            self.metadataItemView(text: self.bottomChips[index])
+          ForEach(self.bottomMetadata.indices, id: \.self) { index in
+            self.metadataItemView(text: self.bottomMetadata[index])
           }
         }
         .foregroundStyle(.primary)
@@ -218,7 +214,7 @@ struct ShowCard<Label: View>: View {
     .padding(self.metadataChipsPadding)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     .background {
-      if !self.bottomChips.isEmpty {
+      if !self.bottomMetadata.isEmpty {
         ArtworkShade()
       }
     }
@@ -286,11 +282,11 @@ extension ShowCard where Label == Text {
     Placeholder()
   }
 
-  init(imageURL: URL?, topChips: [String], bottomChips: [String], label: String, isPlaceholder: Bool = false) {
+  init(imageURL: URL?, topChip: String?, bottomMetadata: [String], label: String, isPlaceholder: Bool = false) {
     self.init(
       imageURL: imageURL,
-      topChips: topChips,
-      bottomChips: bottomChips,
+      topChip: topChip,
+      bottomMetadata: bottomMetadata,
       label: Text(verbatim: label),
       isPlaceholder: isPlaceholder,
     )
@@ -306,8 +302,8 @@ extension ShowCard where Label == Text {
     var body: some View {
       ShowCard(
         imageURL: nil,
-        topChips: [],
-        bottomChips: [],
+        topChip: nil,
+        bottomMetadata: [],
         label: String(repeating: ".", count: self.labelLength),
         isPlaceholder: true,
       )
@@ -320,26 +316,26 @@ extension ShowCard where Label == Text {
     nil,
     .init(
       imageURL: URL(string: "https://smotret-anime.app/posters/35594.18010109794.jpg")!,
-      topChips: ["9.05"],
-      bottomChips: ["Фильм", "Осень 2025"],
+      topChip: "9.05",
+      bottomMetadata: ["Фильм", "Осень 2025"],
       label: "Chainsaw Man Movie: Reze-hen",
     ),
     .init(
       imageURL: URL(string: "https://smotret-anime.app/posters/38695.19793837204.jpg")!,
-      topChips: ["6.80"],
-      bottomChips: ["Осень 2026"],
+      topChip: "6.80",
+      bottomMetadata: ["Осень 2026"],
       label: "Mezametara Saikyou Soubi to Uchuusenmochi Datta node, Ikkodate Mezashite Youhei toshite Jiyuu ni Ikitai",
     ),
     .init(
       imageURL: URL(string: "https://smotret-anime.app/posters/43887.15308912024.jpg")!,
-      topChips: ["8.35"],
-      bottomChips: ["ONA", "Осень 2026"],
+      topChip: "8.35",
+      bottomMetadata: ["ONA", "Осень 2026"],
       label: "Fool Night",
     ),
     .init(
       imageURL: URL(string: "https://smotret-anime.app/posters/37484.7695567764.jpg")!,
-      topChips: ["7.40"],
-      bottomChips: ["Осень 2026"],
+      topChip: "7.40",
+      bottomMetadata: ["Осень 2026"],
       label: "Romelia Senki",
     ),
   ]

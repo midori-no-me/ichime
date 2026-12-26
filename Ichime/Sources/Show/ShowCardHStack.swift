@@ -48,26 +48,26 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
   let cards: [ShowCard<Text>] = [
     .init(
       imageURL: URL(string: "https://smotret-anime.app/posters/35594.18010109794.jpg")!,
-      topChips: ["9.05"],
-      bottomChips: ["Фильм", "Осень 2025"],
+      topChip: "9.05",
+      bottomMetadata: ["Фильм", "Осень 2025"],
       label: "Chainsaw Man Movie: Reze-hen",
     ),
     .init(
       imageURL: URL(string: "https://smotret-anime.app/posters/38695.19793837204.jpg")!,
-      topChips: ["6.80"],
-      bottomChips: ["Осень 2026"],
+      topChip: "6.80",
+      bottomMetadata: ["Осень 2026"],
       label: "Mezametara Saikyou Soubi to Uchuusenmochi Datta node, Ikkodate Mezashite Youhei toshite Jiyuu ni Ikitai",
     ),
     .init(
       imageURL: URL(string: "https://smotret-anime.app/posters/43887.15308912024.jpg")!,
-      topChips: ["8.35"],
-      bottomChips: ["ONA", "Осень 2026"],
+      topChip: "8.35",
+      bottomMetadata: ["ONA", "Осень 2026"],
       label: "Fool Night",
     ),
     .init(
       imageURL: URL(string: "https://smotret-anime.app/posters/37484.7695567764.jpg")!,
-      topChips: ["7.40"],
-      bottomChips: ["Осень 2026"],
+      topChip: "7.40",
+      bottomMetadata: ["Осень 2026"],
       label: "Romelia Senki",
     ),
   ]
