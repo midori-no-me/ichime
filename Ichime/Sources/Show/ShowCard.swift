@@ -79,13 +79,16 @@ struct ShowCard<Label: View>: View {
     VStack(alignment: .leading, spacing: 8) {
       self.posterForContextMenuView
 
-      self.captionForContextMenuView
-        .frame(maxWidth: .infinity, alignment: .leading)
-
-      if !self.metadataItems.isEmpty {
-        self.metadataLineForContextMenuView(self.metadataItems)
+      VStack(alignment: .leading, spacing: 4) {
+        self.captionForContextMenuView
           .frame(maxWidth: .infinity, alignment: .leading)
+
+        if !self.metadataItems.isEmpty {
+          self.metadataLineForContextMenuView(self.metadataItems)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
       }
+      .font(.callout)
     }
     .frame(width: self.menuPreviewWidth)
     .padding(16)
@@ -189,7 +192,6 @@ struct ShowCard<Label: View>: View {
   private var captionForContextMenuView: some View {
     self.label
       .multilineTextAlignment(.leading)
-      .font(.subheadline)
   }
 
   private var posterMetadataView: some View {
@@ -244,7 +246,6 @@ struct ShowCard<Label: View>: View {
   private func metadataLineForContextMenuView(_ items: [String]) -> some View {
     Text(items.joined(separator: " • "))
       .multilineTextAlignment(.leading)
-      .font(.subheadline)
       .foregroundStyle(.secondary)
   }
 }
