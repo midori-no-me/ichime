@@ -25,15 +25,13 @@ enum MyListSection: Comparable, Hashable {
     }
   }
 
-  #if os(iOS)
-    var indexLabel: String? {
-      switch self {
-      case .letter: self.label
-      case .score(let score): score.map(String.init) ?? "∅"
-      case .month: nil
-      }
+  var hasValue: Bool {
+    switch self {
+    case .letter(let value): value != nil
+    case .score(let value): value != nil
+    case .month(let value): value != nil
     }
-  #endif
+  }
 
   private var kind: Int {
     switch self {

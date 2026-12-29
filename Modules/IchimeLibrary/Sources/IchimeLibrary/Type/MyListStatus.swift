@@ -1,4 +1,5 @@
 import Anime365Kit
+import SwiftUI
 
 public enum MyListStatus: String, CaseIterable, Sendable {
   case watching
@@ -16,6 +17,16 @@ public enum MyListStatus: String, CaseIterable, Sendable {
     case .onHold: .onHold
     case .dropped: .dropped
     case .planned: .planned
+    }
+  }
+
+  public var color: Color {
+    switch self {
+    case .watching: .green
+    case .completed: .blue
+    case .onHold: .yellow
+    case .dropped: .red
+    case .planned: .gray
     }
   }
 }
