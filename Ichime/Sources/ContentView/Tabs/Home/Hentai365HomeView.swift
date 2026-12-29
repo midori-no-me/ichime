@@ -1,5 +1,6 @@
 import IchimeAnalytics
 import IchimeCore
+import IchimeLibrary
 import IchimeShow
 import IchimeShowCatalog
 import SwiftUI
@@ -11,6 +12,8 @@ struct Hentai365HomeView: View {
   #if os(iOS)
     @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   #endif
+
+  @Environment(\.myShowList) private var myShowList
 
   @State private var refreshRevision = 0
 
@@ -64,6 +67,9 @@ struct Hentai365HomeView: View {
       .navigationTitle(.init(verbatim: "Hentai 365"))
       .navigationSubtitle(.init(verbatim: self.websiteBaseURLs.hentai365.host() ?? ""))
     #endif
+    .task {
+      await self.myShowList.syncIfStale()
+    }
     .onAppear {
       self.reportAnalyticsEvent(.screenView(.home(website: .hentai365)))
     }

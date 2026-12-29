@@ -16,8 +16,6 @@ struct PaginatedShowCardGrid<Item: Hashable & Sendable, Cursor, Card: View>: Vie
   let loadPage: ShowCardPages<Item, Cursor>.LoadPage
   @ViewBuilder let renderCard: (Item) -> Card
 
-  private var layout = ShowCardLayout()
-
   // MARK: Lifecycle
 
   init(configuration: PaginatedShowCardConfiguration<Item, Cursor, Card>) {
@@ -106,10 +104,7 @@ struct PaginatedShowCardGrid<Item: Hashable & Sendable, Cursor, Card: View>: Vie
   #endif
 
   private func grid(_ items: [Item]) -> some View {
-    let column = GridItem(.flexible(minimum: 0), spacing: self.layout.spacing, alignment: .top)
-    let columns = Array(repeating: column, count: self.layout.columnCount)
-
-    return LazyVGrid(columns: columns, spacing: self.layout.spacing) {
+    ShowCardGrid {
       ForEach(items, id: \.self) { item in
         let isLast = item == items.last
 

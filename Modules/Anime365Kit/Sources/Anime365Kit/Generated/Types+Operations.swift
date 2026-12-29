@@ -521,6 +521,425 @@ public enum Operations {
             }
         }
     }
+    /// Получить все записи своего списка
+    ///
+    /// - Remark: HTTP `GET /me/anime-list`.
+    /// - Remark: Generated from `#/paths//me/anime-list/get(listMyAnime)`.
+    public enum ListMyAnime {
+        public static let id: Swift.String = "listMyAnime"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/me/anime-list/GET/query`.
+            public struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/me/anime-list/GET/query/access_token`.
+                public var accessToken: Components.Parameters.AccessTokenRequired
+                /// - Remark: Generated from `#/paths/me/anime-list/GET/query/limit`.
+                public var limit: Components.Parameters.PaginationLimit?
+                /// - Remark: Generated from `#/paths/me/anime-list/GET/query/offset`.
+                public var offset: Components.Parameters.PaginationOffset?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - accessToken:
+                ///   - limit:
+                ///   - offset:
+                public init(
+                    accessToken: Components.Parameters.AccessTokenRequired,
+                    limit: Components.Parameters.PaginationLimit? = nil,
+                    offset: Components.Parameters.PaginationOffset? = nil
+                ) {
+                    self.accessToken = accessToken
+                    self.limit = limit
+                    self.offset = offset
+                }
+            }
+            public var query: Operations.ListMyAnime.Input.Query
+            /// - Remark: Generated from `#/paths/me/anime-list/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListMyAnime.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListMyAnime.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.ListMyAnime.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - query:
+            ///   - headers:
+            public init(
+                query: Operations.ListMyAnime.Input.Query,
+                headers: Operations.ListMyAnime.Input.Headers = .init()
+            ) {
+                self.query = query
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/me/anime-list/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/me/anime-list/GET/responses/200/content/json`.
+                    public struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/me/anime-list/GET/responses/200/content/json/data`.
+                        public var data: [Components.Schemas.AnimeListEntry]
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        public init(data: [Components.Schemas.AnimeListEntry]) {
+                            self.data = data
+                        }
+                        public enum CodingKeys: String, CodingKey {
+                            case data
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/me/anime-list/GET/responses/200/content/application\/json`.
+                    case json(Operations.ListMyAnime.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Operations.ListMyAnime.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.ListMyAnime.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.ListMyAnime.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Записи списка.
+            ///
+            /// - Remark: Generated from `#/paths//me/anime-list/get(listMyAnime)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.ListMyAnime.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.ListMyAnime.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct Forbidden: Sendable, Hashable {
+                /// Creates a new `Forbidden`.
+                public init() {}
+            }
+            /// Требуется авторизация.
+            ///
+            /// - Remark: Generated from `#/paths//me/anime-list/get(listMyAnime)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.ListMyAnime.Output.Forbidden)
+            /// Требуется авторизация.
+            ///
+            /// - Remark: Generated from `#/paths//me/anime-list/get(listMyAnime)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            public static var forbidden: Self {
+                .forbidden(.init())
+            }
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Operations.ListMyAnime.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Получить запись списка по ID тайтла
+    ///
+    /// - Remark: HTTP `GET /me/anime-list/{seriesId}`.
+    /// - Remark: Generated from `#/paths//me/anime-list/{seriesId}/get(getMyAnimeEntry)`.
+    public enum GetMyAnimeEntry {
+        public static let id: Swift.String = "getMyAnimeEntry"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/me/anime-list/{seriesId}/GET/path`.
+            public struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/me/anime-list/{seriesId}/GET/path/seriesId`.
+                public var seriesId: Swift.Int
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - seriesId:
+                public init(seriesId: Swift.Int) {
+                    self.seriesId = seriesId
+                }
+            }
+            public var path: Operations.GetMyAnimeEntry.Input.Path
+            /// - Remark: Generated from `#/paths/me/anime-list/{seriesId}/GET/query`.
+            public struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/me/anime-list/{seriesId}/GET/query/access_token`.
+                public var accessToken: Components.Parameters.AccessTokenRequired
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - accessToken:
+                public init(accessToken: Components.Parameters.AccessTokenRequired) {
+                    self.accessToken = accessToken
+                }
+            }
+            public var query: Operations.GetMyAnimeEntry.Input.Query
+            /// - Remark: Generated from `#/paths/me/anime-list/{seriesId}/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetMyAnimeEntry.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetMyAnimeEntry.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.GetMyAnimeEntry.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - query:
+            ///   - headers:
+            public init(
+                path: Operations.GetMyAnimeEntry.Input.Path,
+                query: Operations.GetMyAnimeEntry.Input.Query,
+                headers: Operations.GetMyAnimeEntry.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.query = query
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/me/anime-list/{seriesId}/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/me/anime-list/{seriesId}/GET/responses/200/content/json`.
+                    public struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/me/anime-list/{seriesId}/GET/responses/200/content/json/data`.
+                        public var data: Components.Schemas.AnimeListEntry
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - data:
+                        public init(data: Components.Schemas.AnimeListEntry) {
+                            self.data = data
+                        }
+                        public enum CodingKeys: String, CodingKey {
+                            case data
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/me/anime-list/{seriesId}/GET/responses/200/content/application\/json`.
+                    case json(Operations.GetMyAnimeEntry.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Operations.GetMyAnimeEntry.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetMyAnimeEntry.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetMyAnimeEntry.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Запись списка.
+            ///
+            /// - Remark: Generated from `#/paths//me/anime-list/{seriesId}/get(getMyAnimeEntry)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetMyAnimeEntry.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.GetMyAnimeEntry.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct Forbidden: Sendable, Hashable {
+                /// Creates a new `Forbidden`.
+                public init() {}
+            }
+            /// Требуется авторизация.
+            ///
+            /// - Remark: Generated from `#/paths//me/anime-list/{seriesId}/get(getMyAnimeEntry)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.GetMyAnimeEntry.Output.Forbidden)
+            /// Требуется авторизация.
+            ///
+            /// - Remark: Generated from `#/paths//me/anime-list/{seriesId}/get(getMyAnimeEntry)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            public static var forbidden: Self {
+                .forbidden(.init())
+            }
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Operations.GetMyAnimeEntry.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct NotFound: Sendable, Hashable {
+                /// Creates a new `NotFound`.
+                public init() {}
+            }
+            /// Тайтл недоступен или отсутствует в списке.
+            ///
+            /// - Remark: Generated from `#/paths//me/anime-list/{seriesId}/get(getMyAnimeEntry)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.GetMyAnimeEntry.Output.NotFound)
+            /// Тайтл недоступен или отсутствует в списке.
+            ///
+            /// - Remark: Generated from `#/paths//me/anime-list/{seriesId}/get(getMyAnimeEntry)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            public static var notFound: Self {
+                .notFound(.init())
+            }
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            public var notFound: Operations.GetMyAnimeEntry.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
     /// Список тайтлов
     ///
     /// - Remark: HTTP `GET /series`.

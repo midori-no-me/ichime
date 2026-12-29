@@ -1,6 +1,8 @@
 import Anime365Kit
 import IchimeAnalytics
+import IchimeAuthSession
 import IchimeCore
+import IchimeLibrary
 import IchimeSettings
 import IchimeShow
 import IchimeShowDetails
@@ -37,6 +39,8 @@ struct ShowDetailView: View {
 
   // MARK: SwiftUI Properties
 
+  @Environment(.authSession) private var authSession
+  @Environment(\.myShowList) private var myShowList
   @Environment(.activeWebsite) private var activeWebsite
   @Environment(ShowDetailsService.self) private var showDetailsService
   @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
@@ -147,6 +151,9 @@ struct ShowDetailView: View {
       if case .loading = self.state {
         await self.load()
       }
+    }
+    .task(id: self.authSession.sessionID) {
+      await self.myShowList.sync(showID: self.showID)
     }
     .onAppear {
       self.reportAnalyticsEvent(.screenView(.show(website: self.activeWebsite)))

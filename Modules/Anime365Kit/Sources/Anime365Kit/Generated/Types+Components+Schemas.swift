@@ -1096,6 +1096,144 @@ extension Components {
         }
         /// - Remark: Generated from `#/components/schemas/URL`.
         public typealias Url = Foundation.URL
+        /// - Remark: Generated from `#/components/schemas/AnimeListStatus`.
+        @frozen public enum AnimeListStatus: String, Codable, Hashable, Sendable, CaseIterable {
+            case planned = "planned"
+            case watching = "watching"
+            case completed = "completed"
+            case onHold = "on_hold"
+            case dropped = "dropped"
+            case rewatching = "rewatching"
+        }
+        /// - Remark: Generated from `#/components/schemas/AnimeListStatusOpen`.
+        public struct AnimeListStatusOpen: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AnimeListStatusOpen/value1`.
+            public var value1: Components.Schemas.AnimeListStatus?
+            /// - Remark: Generated from `#/components/schemas/AnimeListStatusOpen/value2`.
+            public var value2: Swift.String?
+            /// Creates a new `AnimeListStatusOpen`.
+            ///
+            /// - Parameters:
+            ///   - value1:
+            ///   - value2:
+            public init(
+                value1: Components.Schemas.AnimeListStatus? = nil,
+                value2: Swift.String? = nil
+            ) {
+                self.value1 = value1
+                self.value2 = value2
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                var errors: [any Swift.Error] = []
+                do {
+                    self.value1 = try decoder.decodeFromSingleValueContainer()
+                } catch {
+                    errors.append(error)
+                }
+                do {
+                    self.value2 = try decoder.decodeFromSingleValueContainer()
+                } catch {
+                    errors.append(error)
+                }
+                try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
+                    [
+                        self.value1,
+                        self.value2
+                    ],
+                    type: Self.self,
+                    codingPath: decoder.codingPath,
+                    errors: errors
+                )
+            }
+            public func encode(to encoder: any Swift.Encoder) throws {
+                try encoder.encodeFirstNonNilValueToSingleValueContainer([
+                    self.value1,
+                    self.value2
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/AnimeListEntry`.
+        public struct AnimeListEntry: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AnimeListEntry/seriesId`.
+            public var seriesId: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/AnimeListEntry/status`.
+            public var status: Components.Schemas.AnimeListStatusOpen
+            /// - Remark: Generated from `#/components/schemas/AnimeListEntry/episodes`.
+            public var episodes: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/AnimeListEntry/score`.
+            public var score: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/AnimeListEntry/startedDateTime`.
+            public var startedDateTime: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/AnimeListEntry/endedDateTime`.
+            public var endedDateTime: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/AnimeListEntry/updatedDateTime`.
+            public var updatedDateTime: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/AnimeListEntry/series`.
+            public struct SeriesPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/AnimeListEntry/series/title`.
+                public var title: Swift.String
+                /// - Remark: Generated from `#/components/schemas/AnimeListEntry/series/posterUrl`.
+                public var posterUrl: Components.Schemas.Url?
+                /// Creates a new `SeriesPayload`.
+                ///
+                /// - Parameters:
+                ///   - title:
+                ///   - posterUrl:
+                public init(
+                    title: Swift.String,
+                    posterUrl: Components.Schemas.Url? = nil
+                ) {
+                    self.title = title
+                    self.posterUrl = posterUrl
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case title
+                    case posterUrl
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/AnimeListEntry/series`.
+            public var series: Components.Schemas.AnimeListEntry.SeriesPayload
+            /// Creates a new `AnimeListEntry`.
+            ///
+            /// - Parameters:
+            ///   - seriesId:
+            ///   - status:
+            ///   - episodes:
+            ///   - score:
+            ///   - startedDateTime:
+            ///   - endedDateTime:
+            ///   - updatedDateTime:
+            ///   - series:
+            public init(
+                seriesId: Swift.Int,
+                status: Components.Schemas.AnimeListStatusOpen,
+                episodes: Swift.Int,
+                score: Swift.Int,
+                startedDateTime: Swift.String? = nil,
+                endedDateTime: Swift.String? = nil,
+                updatedDateTime: Swift.String? = nil,
+                series: Components.Schemas.AnimeListEntry.SeriesPayload
+            ) {
+                self.seriesId = seriesId
+                self.status = status
+                self.episodes = episodes
+                self.score = score
+                self.startedDateTime = startedDateTime
+                self.endedDateTime = endedDateTime
+                self.updatedDateTime = updatedDateTime
+                self.series = series
+            }
+            public enum CodingKeys: String, CodingKey {
+                case seriesId
+                case status
+                case episodes
+                case score
+                case startedDateTime
+                case endedDateTime
+                case updatedDateTime
+                case series
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/WatchNextItem`.
         public struct WatchNextItem: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/WatchNextItem/series`.

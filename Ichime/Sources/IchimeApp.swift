@@ -36,6 +36,7 @@ struct IchimeApp: App {
 
   // MARK: Properties
 
+  private let myShowList: MyShowList
   private let currentlyWatchingService: CurrentlyWatchingService
   private let showDetailsService: ShowDetailsService
   private let episodeTranslationService: EpisodeTranslationService
@@ -47,6 +48,7 @@ struct IchimeApp: App {
     WindowGroup {
       ContentView()
         .environment(self.authSession)
+        .environment(self.myShowList)
         .environment(self.currentlyWatchingService)
         .environment(self.showDetailsService)
         .environment(self.episodeTranslationService)
@@ -65,6 +67,9 @@ struct IchimeApp: App {
           for await path in NWPathMonitor() {
             self.networkState = NetworkState(path: path)
           }
+        }
+        .task(id: self.authSession.sessionID) {
+          try? await self.myShowList.sync()
         }
         .onChange(of: self.authSession.currentUser?.id, initial: true) { previousUserID, userID in
           if userID == nil || previousUserID != userID {
@@ -89,6 +94,7 @@ struct IchimeApp: App {
     self.anime365BaseURLRepository = anime365BaseURLRepository
     self.shikimoriBaseURLRepository = shikimoriBaseURLRepository
     let showService = ShowService()
+    self.myShowList = MyShowList(anime365BaseURLRepository: anime365BaseURLRepository, authSession: authSession)
     self.currentlyWatchingService = CurrentlyWatchingService(
       anime365BaseURLRepository: anime365BaseURLRepository,
       authSession: authSession,

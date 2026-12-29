@@ -3,7 +3,7 @@ import Foundation
 import IchimeSettings
 import OrderedCollections
 
-public struct ShowTitle: Hashable, Sendable {
+public struct ShowTitle: Codable, Hashable, Sendable {
   // MARK: Properties
 
   public let japanese: String?

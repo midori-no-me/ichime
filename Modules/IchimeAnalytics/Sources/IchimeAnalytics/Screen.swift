@@ -9,6 +9,7 @@ public enum Screen {
   case settingsShikimoriDomain
   case settingsImageThumbnails
   case home(website: Website)
+  case myList(website: Website)
   case show(website: Website)
   case profile
   case signIn
@@ -39,6 +40,7 @@ public enum Screen {
       case .settingsShikimoriDomain: ("settings_shikimori_domain", nil)
       case .settingsImageThumbnails: ("settings_image_thumbnails", nil)
       case .home(let website): ("home", website)
+      case .myList(let website): ("my_list", website)
       case .show(let website): ("show", website)
       case .profile: ("profile", nil)
       case .signIn: ("sign_in", nil)

@@ -1,6 +1,7 @@
 import IchimeAnalytics
 import IchimeAuthSession
 import IchimeCore
+import IchimeLibrary
 import IchimeShow
 import IchimeShowCatalog
 import SwiftUI
@@ -13,6 +14,8 @@ struct Anime365HomeView: View {
     @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   #endif
   @Environment(.authSession) private var authSession
+
+  @Environment(\.myShowList) private var myShowList
 
   @State private var refreshRevision = 0
 
@@ -74,6 +77,9 @@ struct Anime365HomeView: View {
       .navigationTitle(.init(verbatim: "Anime 365"))
       .navigationSubtitle(.init(verbatim: self.websiteBaseURLs.anime365.host() ?? ""))
     #endif
+    .task {
+      await self.myShowList.syncIfStale()
+    }
     .onAppear {
       self.reportAnalyticsEvent(.screenView(.home(website: .anime365)))
     }

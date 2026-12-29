@@ -27,6 +27,16 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /me/watch-next`.
     /// - Remark: Generated from `#/paths//me/watch-next/get(getWatchNext)`.
     func getWatchNext(_ input: Operations.GetWatchNext.Input) async throws -> Operations.GetWatchNext.Output
+    /// Получить все записи своего списка
+    ///
+    /// - Remark: HTTP `GET /me/anime-list`.
+    /// - Remark: Generated from `#/paths//me/anime-list/get(listMyAnime)`.
+    func listMyAnime(_ input: Operations.ListMyAnime.Input) async throws -> Operations.ListMyAnime.Output
+    /// Получить запись списка по ID тайтла
+    ///
+    /// - Remark: HTTP `GET /me/anime-list/{seriesId}`.
+    /// - Remark: Generated from `#/paths//me/anime-list/{seriesId}/get(getMyAnimeEntry)`.
+    func getMyAnimeEntry(_ input: Operations.GetMyAnimeEntry.Input) async throws -> Operations.GetMyAnimeEntry.Output
     /// Список тайтлов
     ///
     /// - Remark: HTTP `GET /series`.
@@ -96,6 +106,34 @@ extension APIProtocol {
         headers: Operations.GetWatchNext.Input.Headers = .init()
     ) async throws -> Operations.GetWatchNext.Output {
         try await getWatchNext(Operations.GetWatchNext.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Получить все записи своего списка
+    ///
+    /// - Remark: HTTP `GET /me/anime-list`.
+    /// - Remark: Generated from `#/paths//me/anime-list/get(listMyAnime)`.
+    public func listMyAnime(
+        query: Operations.ListMyAnime.Input.Query,
+        headers: Operations.ListMyAnime.Input.Headers = .init()
+    ) async throws -> Operations.ListMyAnime.Output {
+        try await listMyAnime(Operations.ListMyAnime.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Получить запись списка по ID тайтла
+    ///
+    /// - Remark: HTTP `GET /me/anime-list/{seriesId}`.
+    /// - Remark: Generated from `#/paths//me/anime-list/{seriesId}/get(getMyAnimeEntry)`.
+    public func getMyAnimeEntry(
+        path: Operations.GetMyAnimeEntry.Input.Path,
+        query: Operations.GetMyAnimeEntry.Input.Query,
+        headers: Operations.GetMyAnimeEntry.Input.Headers = .init()
+    ) async throws -> Operations.GetMyAnimeEntry.Output {
+        try await getMyAnimeEntry(Operations.GetMyAnimeEntry.Input(
+            path: path,
             query: query,
             headers: headers
         ))

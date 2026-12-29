@@ -74,6 +74,54 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponseBody' }
 
+  /me/anime-list:
+    get:
+      operationId: listMyAnime
+      summary: 'Получить все записи своего списка'
+      parameters:
+        - $ref: '#/components/parameters/AccessTokenRequired'
+        - $ref: '#/components/parameters/PaginationLimit'
+        - $ref: '#/components/parameters/PaginationOffset'
+      responses:
+        '200':
+          description: 'Записи списка.'
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/AnimeListEntry' }
+        '403':
+          description: 'Требуется авторизация.'
+
+  /me/anime-list/{seriesId}:
+    get:
+      operationId: getMyAnimeEntry
+      summary: 'Получить запись списка по ID тайтла'
+      parameters:
+        - $ref: '#/components/parameters/AccessTokenRequired'
+        - name: seriesId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: 'Запись списка.'
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/AnimeListEntry' }
+        '403':
+          description: 'Требуется авторизация.'
+        '404':
+          description: 'Тайтл недоступен или отсутствует в списке.'
+
   /series:
     get:
       operationId: listSeries
@@ -532,6 +580,33 @@ components:
     URL:
       type: string
       format: uri
+
+    AnimeListStatus:
+      type: string
+      enum: [planned, watching, completed, on_hold, dropped, rewatching]
+
+    AnimeListStatusOpen:
+      anyOf:
+        - $ref: '#/components/schemas/AnimeListStatus'
+        - type: string
+
+    AnimeListEntry:
+      type: object
+      required: [seriesId, status, episodes, score, series]
+      properties:
+        seriesId: { type: integer }
+        status: { $ref: '#/components/schemas/AnimeListStatusOpen' }
+        episodes: { type: integer }
+        score: { type: integer }
+        startedDateTime: { type: [string, 'null'] }
+        endedDateTime: { type: [string, 'null'] }
+        updatedDateTime: { type: [string, 'null'] }
+        series:
+          type: object
+          required: [title]
+          properties:
+            title: { type: string }
+            posterUrl: { $ref: '#/components/schemas/URL' }
 
     WatchNextItem:
       type: object

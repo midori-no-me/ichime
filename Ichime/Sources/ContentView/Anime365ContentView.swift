@@ -47,7 +47,7 @@ struct Anime365ContentView: View {
 
       Tab(value: .myLists) {
         AppNavigationStack(path: self.$myListsPath) {
-          Text("Мой список")
+          MyListView()
         }
       } label: {
         Label("Мой список", systemImage: "rectangle.stack")

@@ -21,10 +21,15 @@ extension View {
 }
 
 extension EnvironmentValues {
+  @Entry fileprivate var injectedMyShowList: MyShowList?
   @Entry fileprivate var currentlyWatchingService: CurrentlyWatchingService?
   @Entry fileprivate var showDetailsService: ShowDetailsService?
   @Entry fileprivate var episodeTranslationService: EpisodeTranslationService?
   @Entry fileprivate var catalogService: CatalogService?
+
+  var myShowList: MyShowList {
+    self[requiredService: \.injectedMyShowList]
+  }
 
   fileprivate subscript<Service>(requiredService keyPath: KeyPath<Self, Service?>) -> Service {
     guard let service = self[keyPath: keyPath] else {
@@ -32,6 +37,10 @@ extension EnvironmentValues {
     }
     return service
   }
+}
+
+extension MyShowList: EnvironmentService {
+  nonisolated static var environmentKeyPath: WritableKeyPath<EnvironmentValues, MyShowList?> { \.injectedMyShowList }
 }
 
 extension CurrentlyWatchingService: EnvironmentService {

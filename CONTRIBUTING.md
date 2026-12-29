@@ -30,6 +30,8 @@ Ichime supports only the latest major versions of iOS, iPadOS, and tvOS.
 
 Major releases may introduce changes that are incompatible with previously stored data. Users may need to sign in again or reconfigure some settings.
 
+Currently, the app is in active development. Storage keys and schema may be freely changed. Code should not account for backward compatibility.
+
 ## Platform considerations
 
 Ichime provides first-class support for iOS, iPadOS, and tvOS.
