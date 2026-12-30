@@ -70,6 +70,7 @@ import Network
         listener.stateUpdateHandler = { state in
           Task { @MainActor in
             guard listener.stateUpdateHandler != nil else { return }
+
             switch state {
             case .ready:
               listener.stateUpdateHandler = nil
@@ -113,6 +114,7 @@ import Network
           connection.cancel()
           return
         }
+
         self.connections[ObjectIdentifier(connection)] = (host, connection)
         connection.start(queue: .main)
         self.receive(on: connection)
@@ -125,6 +127,7 @@ import Network
       guard let url = URL(string: "http://\(host):\(port.rawValue)\(self.prefix)master.m3u8") else {
         throw HLSStreamError.unavailable
       }
+
       return url
     }
     catch {
@@ -193,6 +196,7 @@ import Network
       case .fragment(let fragment):
         try await self.send(Self.header(length: fragment.size, mimeType: "video/mp4"), on: connection)
         guard fields[0] == "GET" else { return }
+
         await self.cache.startPrefetching()
         try await self.send(fragment.header, on: connection)
         for range in fragment.ranges {

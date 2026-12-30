@@ -7,7 +7,6 @@ public enum BaseURL {
     guard let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme) else {
       throw BaseURLValidationError.unsupportedScheme
     }
-
     guard url.host() != nil else {
       throw BaseURLValidationError.missingHost
     }

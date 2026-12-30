@@ -59,6 +59,7 @@ final class MP4RangeSource: Sendable {
       guard let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= limit else {
         throw HLSStreamError.unavailable
       }
+
       return try Data(contentsOf: url)
     }
 
@@ -71,6 +72,7 @@ final class MP4RangeSource: Sendable {
     guard let http = response as? HTTPURLResponse, http.statusCode == 200,
       let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize, size <= limit
     else { throw HLSStreamError.unavailable }
+
     return try Data(contentsOf: file)
   }
 
@@ -92,6 +94,7 @@ final class MP4RangeSource: Sendable {
         size == nil || size == total,
         try file.resourceValues(forKeys: [.fileSizeKey]).fileSize == range.count
       else { throw HLSStreamError.invalidRange }
+
       return (file, total)
     }
     catch {
@@ -105,12 +108,14 @@ final class MP4RangeSource: Sendable {
       guard let size = try self.url.resourceValues(forKeys: [.fileSizeKey]).fileSize,
         range.lowerBound >= 0, range.upperBound <= size
       else { throw HLSStreamError.invalidRange }
+
       let handle = try FileHandle(forReadingFrom: self.url)
       defer { try? handle.close() }
       try handle.seek(toOffset: UInt64(range.lowerBound))
       guard let data = try handle.read(upToCount: range.count), data.count == range.count else {
         throw HLSStreamError.invalidRange
       }
+
       return (data, size)
     }
 

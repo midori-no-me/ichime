@@ -100,6 +100,7 @@ extension ShikimoriGraphQLClient {
         calendar.timeZone = .gmt
         let components = DateComponents(year: year, month: month, day: day)
         guard components.isValidDate(in: calendar) else { return nil }
+
         return calendar.date(from: components)
       }
     }

@@ -44,6 +44,7 @@ struct InitialsLabel: View {
     guard let image = renderer.uiImage, image.size.width > 0, image.size.height > 0 else {
       return Image(systemName: "person.crop.circle")
     }
+
     let side = self.iconSide
     let scale = min(1, side / max(image.size.width, image.size.height))
     let width = image.size.width * scale

@@ -34,6 +34,7 @@ public struct EpisodeTranslationMetadata: Sendable {
   public func episodeSubtitle(fallbackLabel: String) -> String {
     let label = self.episodeLabel ?? fallbackLabel
     guard let episodeTitle = self.episodeTitle, episodeTitle != label else { return label }
+
     return "\(label) • \(episodeTitle)"
   }
 

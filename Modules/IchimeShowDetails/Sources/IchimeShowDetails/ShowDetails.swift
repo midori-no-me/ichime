@@ -238,15 +238,18 @@ public struct ShowDetails: Sendable {
     self.nextEpisodeAt = metadata?.nextEpisodeAt.flatMap { try? Date.ISO8601FormatStyle().parse($0) }
     self.studios = (metadata?.studios ?? []).compactMap { studio in
       guard let id = Int(studio.id), id > 0 else { return nil }
+
       return Studio(id: id, name: studio.name, imageURL: studio.imageUrl)
     }
     self.screenshots = (metadata?.screenshots ?? []).compactMap { screenshot in
       guard let originalURL = screenshot.originalUrl else { return nil }
+
       return Screenshot(originalURL: originalURL, previewURL: screenshot.x332Url)
     }
     self.relatedShowGroups = relatedShowGroups
     self.personRoles = (metadata?.personRoles ?? []).compactMap { role in
       guard let id = Int(role.id), id > 0, let person = role.person else { return nil }
+
       return Role(
         id: id,
         rolesRu: Self.trimmedRoles(role.rolesRu),
@@ -258,6 +261,7 @@ public struct ShowDetails: Sendable {
     }
     self.characterRoles = (metadata?.characterRoles ?? []).compactMap { role in
       guard let id = Int(role.id), id > 0, let character = role.character else { return nil }
+
       return Character(
         id: id,
         rolesRu: Self.trimmedRoles(role.rolesRu),

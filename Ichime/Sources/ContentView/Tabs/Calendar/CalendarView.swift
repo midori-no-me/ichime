@@ -256,6 +256,7 @@ struct CalendarView: View {
 
   private func load(showLoading: Bool = true) async {
     guard !Task.isCancelled else { return }
+
     let id = UUID()
     self.loadID = id
     if showLoading {

@@ -109,6 +109,7 @@ enum HLSPlaylist {
 
   private static func tag(_ name: String, value: (any CustomStringConvertible)? = nil) -> String {
     guard let value else { return "#\(name)" }
+
     return "#\(name):\(value)"
   }
 

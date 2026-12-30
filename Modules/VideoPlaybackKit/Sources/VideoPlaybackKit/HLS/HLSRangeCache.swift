@@ -40,6 +40,7 @@ actor HLSRangeCache {
 
   private var hasDiskSpace: Bool {
     guard let directory else { return false }
+
     let available = try? directory.resourceValues(forKeys: [.volumeAvailableCapacityKey]).volumeAvailableCapacity
     return (available ?? 0) >= Self.diskReserve + Self.blockSize
   }
@@ -59,6 +60,7 @@ actor HLSRangeCache {
       let available = try temporary.resourceValues(forKeys: [.volumeAvailableCapacityKey]).volumeAvailableCapacity ?? 0
       let budget = min(available - Self.diskReserve, Self.maximumCacheBytes)
       guard budget >= 8 * Self.blockSize else { throw HLSStreamError.unavailable }
+
       self.maximumBlocks = budget / Self.blockSize
       let directory = Self.root.appending(path: UUID().uuidString, directoryHint: .isDirectory)
       self.directory = directory
@@ -74,6 +76,7 @@ actor HLSRangeCache {
 
   func startPrefetching() {
     guard !self.source.isLocal, self.prefetchTask == nil, !self.stopped else { return }
+
     self.prefetchTask = Task { [weak self, mediaRanges] in
       for range in mediaRanges {
         let first = range.lowerBound / Self.blockSize
@@ -87,6 +90,7 @@ actor HLSRangeCache {
 
   func read(from offset: Int, upTo limit: Int) async throws -> Data {
     guard !self.stopped else { throw CancellationError() }
+
     if self.source.isLocal {
       return try await self.source.read(offset..<min(limit, offset + 128 * 1_024)).data
     }
@@ -94,8 +98,10 @@ actor HLSRangeCache {
     let blockStart = index * Self.blockSize
     let count = min(limit - offset, blockStart + Self.blockSize - offset, 128 * 1_024)
     guard count > 0 else { throw HLSStreamError.invalidRange }
+
     try await self.fetchBlock(index)
     guard let block = self.blocks[index], !self.stopped else { throw HLSStreamError.unavailable }
+
     self.accessCount += 1
     self.blocks[index]?.lastRead = self.accessCount
 
@@ -105,6 +111,7 @@ actor HLSRangeCache {
     guard let data = try file.read(upToCount: count), data.count == count else {
       throw HLSStreamError.invalidRange
     }
+
     return data
   }
 
@@ -120,8 +127,10 @@ actor HLSRangeCache {
 
   private func prefetchBlock(_ index: Int) async -> Bool {
     guard !self.stopped, index * Self.blockSize < self.size else { return false }
+
     if self.blocks[index] != nil { return true }
     guard self.blocks.count + self.downloads.count < self.maximumBlocks, self.hasDiskSpace else { return false }
+
     do {
       try await self.fetchBlock(index)
       return true
@@ -133,6 +142,7 @@ actor HLSRangeCache {
 
   private func fetchBlock(_ index: Int) async throws {
     guard !self.stopped, let directory else { throw CancellationError() }
+
     if self.blocks[index] != nil { return }
 
     let download: Task<URL, any Error>
@@ -144,6 +154,7 @@ actor HLSRangeCache {
         guard let oldest = self.blocks.min(by: { $0.value.lastRead < $1.value.lastRead }) else {
           throw HLSStreamError.unavailable
         }
+
         try FileManager.default.removeItem(at: oldest.value.url)
         self.blocks.removeValue(forKey: oldest.key)
       }
@@ -151,6 +162,7 @@ actor HLSRangeCache {
 
       let start = index * Self.blockSize
       guard start < self.size else { throw HLSStreamError.invalidRange }
+
       let range = start..<min(self.size, start + Self.blockSize)
       let file = directory.appending(path: String(index))
       download = Task { [source = self.source, size = self.size] in
@@ -166,6 +178,7 @@ actor HLSRangeCache {
     do {
       let file = try await download.value
       guard !self.stopped else { throw CancellationError() }
+
       if self.blocks[index] == nil {
         self.accessCount += 1
         self.blocks[index] = Block(url: file, lastRead: self.accessCount)

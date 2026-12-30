@@ -33,11 +33,13 @@ struct MP4Box {
   static func header(_ data: Data, remaining: Int) throws -> (String, Int, Int) {
     let length = try data.mp4UInt32(0)
     guard data.count >= 8 else { throw HLSStreamError.unsupportedMP4 }
+
     let type = String(decoding: data.dropFirst(4).prefix(4), as: UTF8.self)
     let headerSize = length == 1 ? 16 : 8
     let extendedSize = length == 1 ? try data.mp4UInt64(8) : UInt64(length)
     let size = length == 0 ? remaining : Int(clamping: extendedSize)
     guard size >= headerSize, size <= remaining else { throw HLSStreamError.unsupportedMP4 }
+
     return (type, size, headerSize)
   }
 
@@ -62,6 +64,7 @@ struct MP4Box {
     guard let box = try Self.children(in: self.payload).first(where: { $0.type == type }) else {
       throw HLSStreamError.unsupportedMP4
     }
+
     return box
   }
 }
@@ -69,11 +72,13 @@ struct MP4Box {
 extension Data {
   func mp4UInt32(_ offset: Int) throws -> UInt32 {
     guard offset >= 0, offset <= self.count - 4 else { throw HLSStreamError.unsupportedMP4 }
+
     return self.withUnsafeBytes { UInt32(bigEndian: $0.loadUnaligned(fromByteOffset: offset, as: UInt32.self)) }
   }
 
   func mp4UInt64(_ offset: Int) throws -> UInt64 {
     guard offset >= 0, offset <= self.count - 8 else { throw HLSStreamError.unsupportedMP4 }
+
     return self.withUnsafeBytes { UInt64(bigEndian: $0.loadUnaligned(fromByteOffset: offset, as: UInt64.self)) }
   }
 

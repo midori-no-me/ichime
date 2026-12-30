@@ -40,6 +40,7 @@ struct PaginatedShowCardSection<Item: Hashable & Sendable, Cursor, Card: View>: 
   private var loadMoreAction: (() async -> Void)? {
     #if os(tvOS)
       guard case .paginated(_, let loadPage, _) = self.source else { return nil }
+
       return { await self.pages.loadMore(using: loadPage) }
     #else
       return nil
@@ -160,6 +161,7 @@ struct PaginatedShowCardSection<Item: Hashable & Sendable, Cursor, Card: View>: 
 
   private func reload() async {
     guard case .paginated(let initialCursor, let loadPage, _) = self.source else { return }
+
     await self.pages.reload(from: initialCursor, using: loadPage)
   }
 }

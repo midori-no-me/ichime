@@ -27,6 +27,7 @@ public struct EpisodeTranslationPlayback: Sendable {
     var seen: Set<Quality> = []
     self.qualities = embed.stream.compactMap { stream in
       guard stream.height > 0, let url = stream.urls.first else { return nil }
+
       let quality = Quality(height: stream.height, videoURL: url)
       return seen.insert(quality).inserted ? quality : nil
     }.sorted { $0.height > $1.height }

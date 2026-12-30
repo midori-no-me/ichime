@@ -75,6 +75,7 @@ public struct EpisodeTranslationService: Sendable {
 
   private static func requestedFields(_ fields: Set<Field>?) -> String? {
     guard let fields, !fields.isEmpty else { return nil }
+
     return fields.map(\.rawValue).sorted().joined(separator: ",")
   }
 
@@ -188,6 +189,7 @@ public struct EpisodeTranslationService: Sendable {
       translations.append(contentsOf: pageTranslations.filter { seenIDs.insert($0.id).inserted })
 
       guard page.count == pageSize else { break }
+
       offset += page.count
     }
 

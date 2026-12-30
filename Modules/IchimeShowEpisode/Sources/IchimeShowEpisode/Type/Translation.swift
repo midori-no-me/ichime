@@ -28,6 +28,7 @@ public struct Translation: Sendable {
       case .voice: self = .voice
       case nil:
         guard let rawValue = apiKind.value2 else { return nil }
+
         self = .unknown(rawValue)
       }
     }
@@ -62,6 +63,7 @@ public struct Translation: Sendable {
       case .ja: self = .japanese
       case nil:
         guard let rawValue = apiLanguage.value2 else { return nil }
+
         self = .unknown(rawValue)
       }
     }
@@ -109,6 +111,7 @@ public struct Translation: Sendable {
 
   private static func nonEmpty(_ value: String?) -> String? {
     guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else { return nil }
+
     return value
   }
 }

@@ -30,6 +30,7 @@ struct MP4Track {
 
   var duration: TimeInterval {
     guard let last = self.samples.last else { return 0 }
+
     return Double(last.decodeTime + UInt64(last.duration)) / Double(self.timescale)
   }
 
@@ -55,6 +56,7 @@ struct MP4Track {
     guard descriptions.count == 1, let description = descriptions.first else {
       throw HLSStreamError.unsupportedMP4
     }
+
     self.codec = try Self.codec(description, isVideo: self.isVideo)
     self.samples = try Self.readSamples(table, mediaRanges: mediaRanges)
 
@@ -91,6 +93,7 @@ struct MP4Track {
     let offset = payload.first == 1 ? version1Offset : version0Offset
     let length = payload.first == 1 ? 8 : 4
     guard offset + length <= payload.count else { throw HLSStreamError.unsupportedMP4 }
+
     payload.replaceSubrange(offset..<(offset + length), with: repeatElement(UInt8(0), count: length))
     return MP4Box.make(box.type, payload)
   }
@@ -109,10 +112,13 @@ struct MP4Track {
       guard stream.count >= 3, stream[stream.startIndex + 2] & 0xE0 == 0 else {
         throw HLSStreamError.unsupportedMP4
       }
+
       let decoder = try Self.descriptor(in: stream.dropFirst(3), tag: 4)
       guard decoder.first == 0x40 else { throw HLSStreamError.unsupportedMP4 }
+
       let audio = try Self.descriptor(in: decoder.dropFirst(13), tag: 5)
       guard audio.first.map({ $0 >> 3 }) == 2 else { throw HLSStreamError.unsupportedMP4 }
+
       return "mp4a.40.2"
     }
     throw HLSStreamError.unsupportedMP4
@@ -120,6 +126,7 @@ struct MP4Track {
 
   private static func descriptor(in data: Data, tag: UInt8) throws -> Data {
     guard data.first == tag else { throw HLSStreamError.unsupportedMP4 }
+
     var length = 0
     for (index, byte) in data.dropFirst().prefix(4).enumerated() {
       length = (length << 7) | Int(byte & 127)
@@ -143,12 +150,14 @@ struct MP4Track {
     let sync = try children.first(where: { $0.type == "stss" }).map { box in
       let count = Int(try box.payload.mp4UInt32(4))
       guard count <= (box.payload.count - 8) / 4 else { throw HLSStreamError.unsupportedMP4 }
+
       return try Set((0..<count).map { Int(try box.payload.mp4UInt32(8 + 4 * $0)) - 1 })
     }
 
     guard let offsets = children.first(where: { $0.type == "co64" || $0.type == "stco" }) else {
       throw HLSStreamError.unsupportedMP4
     }
+
     let offsetWidth = offsets.type == "co64" ? 8 : 4
     let chunkCount = Int(try offsets.payload.mp4UInt32(4))
     guard chunkCount <= count, chunkCount <= (offsets.payload.count - 8) / offsetWidth else {
@@ -160,6 +169,7 @@ struct MP4Track {
     guard mapCount > 0, mapCount <= chunkCount, mapCount <= (map.count - 8) / 12 else {
       throw HLSStreamError.unsupportedMP4
     }
+
     let layouts = try (0..<mapCount).map { index in
       let offset = 8 + index * 12
       let first = Int(try map.mp4UInt32(offset))
@@ -167,6 +177,7 @@ struct MP4Track {
       guard first > 0, sampleCount > 0, try map.mp4UInt32(offset + 8) == 1 else {
         throw HLSStreamError.unsupportedMP4
       }
+
       return ChunkLayout(firstChunk: first, sampleCount: sampleCount)
     }
     guard layouts[0].firstChunk == 1,
@@ -195,6 +206,7 @@ struct MP4Track {
         guard size > 0, Int(size) <= media.upperBound - position, duration > 0 else {
           throw HLSStreamError.unsupportedMP4
         }
+
         samples.append(
           Sample(
             offset: position,
@@ -210,20 +222,24 @@ struct MP4Track {
       }
     }
     guard samples.count == count else { throw HLSStreamError.unsupportedMP4 }
+
     return samples
   }
 
   private static func expandRuns(_ data: Data, count: Int) throws -> [UInt32] {
     let runCount = Int(try data.mp4UInt32(4))
     guard runCount <= count, runCount <= (data.count - 8) / 8 else { throw HLSStreamError.unsupportedMP4 }
+
     var output: [UInt32] = []
     output.reserveCapacity(count)
     for index in 0..<runCount {
       let length = Int(try data.mp4UInt32(8 + index * 8))
       guard length <= count - output.count else { throw HLSStreamError.unsupportedMP4 }
+
       output.append(contentsOf: repeatElement(try data.mp4UInt32(12 + index * 8), count: length))
     }
     guard output.count == count else { throw HLSStreamError.unsupportedMP4 }
+
     return output
   }
 }

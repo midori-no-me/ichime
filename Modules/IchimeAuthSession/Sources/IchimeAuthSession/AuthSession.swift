@@ -43,11 +43,13 @@ import Observation
 
   public var currentUser: CurrentUser? {
     guard case .signedIn(let user) = self.state else { return nil }
+
     return user
   }
 
   public var accessToken: String? {
     guard case .signedIn = self.state else { return nil }
+
     return self.apiCredentials?.accessToken
   }
 
@@ -96,6 +98,7 @@ import Observation
     let currentUser = try await self.api.getCurrentUser(baseURL: baseURL, accessToken: accessToken)
 
     guard self.signInAttemptID == attemptID else { return }
+
     try self.accessTokenKeychainRepository.save(accessToken)
     self.apiCredentials = apiCredentials
     self.currentUserCache.update(entry: .init(user: currentUser, tokenDigest: apiCredentials.digest))
@@ -118,6 +121,7 @@ import Observation
     }
     catch .identifiedAsGuest {
       guard self.apiCredentials === credentials, !self.isSigningIn else { return }
+
       self.signOut()
       return
     }

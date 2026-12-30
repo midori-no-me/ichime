@@ -67,6 +67,7 @@ import UIKit
     guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode) else {
       throw URLError(.badServerResponse)
     }
+
     // URLSession decodes the HTTP content encoding before handing us the subtitle bytes.
     guard !data.isEmpty, !data.starts(with: [0x1F, 0x8B]), response.mimeType != "text/html" else {
       throw URLError(.cannotDecodeContentData)
@@ -108,6 +109,7 @@ import UIKit
           connection.cancel()
           return
         }
+
         self.connections[ObjectIdentifier(connection)] = connection
         connection.start(queue: .main)
         self.receive(on: connection)
@@ -129,6 +131,7 @@ import UIKit
               continuation.resume(throwing: URLError(.cannotConnectToHost))
               return
             }
+
             components.port = Int(port.rawValue)
             if let url = components.url {
               continuation.resume(returning: url)
@@ -161,6 +164,7 @@ import UIKit
     self.stopTask = Task {
       try? await Task.sleep(for: .seconds(30))
       guard !Task.isCancelled else { return }
+
       self.stop()
     }
   }

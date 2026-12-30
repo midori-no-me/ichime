@@ -86,6 +86,7 @@ struct ShowDetailView: View {
       return nil
     #else
       guard self.horizontalSizeClass == .regular else { return nil }
+
       if case .loaded(let show, _) = self.state { return show.title }
       return self.title
     #endif
@@ -541,6 +542,7 @@ struct ShowDetailView: View {
 
   private func load() async {
     guard !self.isLoading else { return }
+
     self.isLoading = true
     defer { self.isLoading = false }
 
@@ -576,6 +578,7 @@ struct ShowDetailView: View {
 
   private func loadRelatedShows(for show: ShowDetails, baseURL: URL, loadID: UUID) async {
     guard loadID == self.relatedShowsLoadID, self.relatedShowsResult == nil else { return }
+
     let ids = show.relatedShowGroups.flatMap(\.myAnimeListIDs)
     guard !ids.isEmpty else { return }
 
@@ -590,6 +593,7 @@ struct ShowDetailView: View {
     }
 
     guard !Task.isCancelled, loadID == self.relatedShowsLoadID else { return }
+
     self.relatedShowsResult = result
   }
 }

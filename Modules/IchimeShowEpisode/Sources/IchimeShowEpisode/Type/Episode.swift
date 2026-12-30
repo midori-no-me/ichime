@@ -20,6 +20,7 @@ struct Episode: Sendable {
 
   private static func nonEmpty(_ text: String?) -> String? {
     guard let text = text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
+
     return text
   }
 }

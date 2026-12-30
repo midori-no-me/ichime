@@ -75,6 +75,7 @@ public struct ShikimoriGraphQLClient: Sendable {
 
     var failureReason: String? {
       guard case .graphQL(let messages) = self else { return nil }
+
       return messages.joined(separator: "\n")
     }
   }
@@ -130,6 +131,7 @@ public struct ShikimoriGraphQLClient: Sendable {
 
     return try animes.map { anime in
       guard let value = anime.id, let id = Int(value), id > 0 else { throw RequestError.invalidResponse }
+
       return id
     }
   }

@@ -244,6 +244,7 @@ extension TranslationQualityView {
 
       let metadata = await self.episodeTranslationService.metadata(for: self.translation, baseURL: self.baseURL)
       guard !Task.isCancelled else { return nil }
+
       self.metadata = metadata
       return metadata
     }
@@ -265,6 +266,7 @@ extension TranslationQualityView {
       }
 
       guard !Task.isCancelled else { return }
+
       withAnimation {
         self.state = state
       }
@@ -369,6 +371,7 @@ private struct QualityRow: View {
 
   private func openPlayback() {
     guard self.playerOpening == nil else { return }
+
     let player = self.playbackPlayerRepository.get()
     self.reportAnalyticsEvent(
       .translationPlay(
@@ -466,9 +469,11 @@ private struct QualityRow: View {
       subtitlesLanguage: self.translation.typeLang?.rawValue,
       progressMilestone: .init(fraction: 0.8) {
         guard authSession.sessionID == sessionID, preference.get() == .automatic else { return }
+
         do {
           try await service.markWatched(translationID: translationID, baseURL: baseURL)
           guard authSession.sessionID == sessionID else { return }
+
           repository.complete(translationID: translationID)
         }
         catch {
@@ -494,6 +499,7 @@ private struct QualityRow: View {
       guard self.authSession.currentUser != nil else {
         throw EpisodeTranslationService.PlaybackError.authenticationRequired
       }
+
       if let subtitleURL = self.playback.subtitlesURL ?? self.playback.subtitlesVTTURL {
         hostedSubtitle = try await InfuseSubtitleServer.serve(
           sourceURL: subtitleURL,
@@ -509,6 +515,7 @@ private struct QualityRow: View {
           filename: filename,
         )
       else { throw URLError(.badURL) }
+
       url = playbackURL
     }
     catch {
@@ -568,6 +575,7 @@ private struct QualityRow: View {
 
   private func saveWatchedConfirmation(showTitle: String?, episodeLabel: String) {
     guard self.markAsWatchedPreferenceRepository.get() == .automatic else { return }
+
     self.pendingWatchedConfirmationRepository.entry = .init(
       showTitle: showTitle ?? String(localized: "Отметить серию просмотренной?"),
       episodeLabel: episodeLabel,

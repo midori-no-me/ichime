@@ -41,6 +41,7 @@ public struct ShowTitle: Codable, Hashable, Sendable {
 
   private static func normalizedTitle(_ value: String?) -> String? {
     guard let title = value?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty else { return nil }
+
     return title
   }
 
@@ -68,6 +69,7 @@ public struct ShowTitle: Codable, Hashable, Sendable {
         case .russian: self.russian
         }
       guard let title, seenTitles.insert(title).inserted else { continue }
+
       titles[language] = title
     }
     return titles

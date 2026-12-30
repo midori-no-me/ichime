@@ -66,6 +66,7 @@ struct EpisodeDetailView: View {
 
   private var translationSections: [(kind: EpisodeTranslation.Kind, translations: [EpisodeTranslation])] {
     guard case .loaded(let translations, _) = self.state else { return [] }
+
     let byKind = Dictionary(grouping: translations, by: \.kind)
     let sections = byKind.sorted { $0.key.title < $1.key.title }
     let activeTypes = self.activeTypes
@@ -218,6 +219,7 @@ struct EpisodeDetailView: View {
     }
 
     guard !Task.isCancelled else { return }
+
     withAnimation {
       self.state = state
     }

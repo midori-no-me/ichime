@@ -38,6 +38,7 @@ struct HLSWebVTT {
       }
     }
     guard !cues.isEmpty else { return nil }
+
     self.header = header.joined(separator: "\n")
     self.cues = cues
   }
@@ -48,14 +49,17 @@ struct HLSWebVTT {
     guard let first = block.first, first != "NOTE", !first.hasPrefix("NOTE "), !first.hasPrefix("NOTE\t") else {
       return nil
     }
+
     let timingLine = first.contains("-->") ? block.startIndex : block.index(after: block.startIndex)
     guard timingLine < block.endIndex else { return nil }
+
     let timing = block[timingLine].components(separatedBy: "-->")
     guard timing.count == 2,
       let start = Self.seconds(timing[0].trimmingCharacters(in: .whitespaces)),
       let stop = timing[1].split(whereSeparator: \.isWhitespace).first,
       let end = Self.seconds(String(stop)), end > start
     else { return nil }
+
     return Cue(start: start, end: end, text: block.joined(separator: "\n"))
   }
 
@@ -67,6 +71,7 @@ struct HLSWebVTT {
 
     let hours = fields.count == 3 ? Int(fields[0]) : 0
     guard let hours, hours >= 0 else { return nil }
+
     return Double(hours) * 3_600 + Double(minutes) * 60 + seconds
   }
 

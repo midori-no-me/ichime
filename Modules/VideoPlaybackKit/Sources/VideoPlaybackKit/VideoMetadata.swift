@@ -18,6 +18,7 @@ extension OpenVideoAction.Metadata {
     // Empty overrides mask embedded metadata in externally supplied HLS streams.
     var items: [AVMetadataItem] = strings.compactMap { identifier, value in
       guard overridesMissingFields || value?.isEmpty == false else { return nil }
+
       return Self.item(identifier, value: (value ?? "") as NSString)
     }
     if artwork != nil || overridesMissingFields {

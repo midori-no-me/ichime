@@ -51,6 +51,7 @@ struct MP4Movie {
       }
       if type == "moov" {
         guard movie == nil, length <= 12 * 1_024 * 1_024 else { throw HLSStreamError.unsupportedMP4 }
+
         let data = try await source.read(offset..<(offset + length)).data
         movie = MP4Box(type: type, data: data, headerSize: headerSize)
       }
@@ -59,6 +60,7 @@ struct MP4Movie {
     }
 
     guard offset == fileSize, let movie, !media.isEmpty else { throw HLSStreamError.unsupportedMP4 }
+
     let tracks = try MP4Box.children(in: movie.payload).filter { $0.type == "trak" }
       .map { try MP4Track($0, mediaRanges: media) }
     guard tracks.filter(\.isVideo).count == 1, tracks.count <= 2,
@@ -126,6 +128,7 @@ struct MP4Movie {
       guard boundary > start, boundary - start <= 60, size <= 128 * 1_024 * 1_024 else {
         throw HLSStreamError.unsupportedMP4
       }
+
       result.append(
         Segment(
           start: start,

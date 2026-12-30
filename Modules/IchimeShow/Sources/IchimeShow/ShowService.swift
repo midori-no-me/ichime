@@ -92,6 +92,7 @@ public struct ShowService {
 
   private static func requestedFields(_ fields: Set<Field>?) -> String? {
     guard let fields, !fields.isEmpty else { return nil }
+
     return Field.allCases.filter(fields.contains).map(\.rawValue).joined(separator: ",")
   }
 
@@ -209,6 +210,7 @@ public struct ShowService {
       )
       for show in page.shows {
         guard let id = show.myAnimeListID else { continue }
+
         if let existing = showsByID[id] {
           guard
             show.id != nil,

@@ -45,6 +45,7 @@ final class ShowCardPages<Item: Hashable & Sendable, Cursor> {
     }
     catch {
       guard !Task.isCancelled else { return }
+
       withAnimation {
         self.state = .failed(error)
       }
@@ -87,6 +88,7 @@ final class ShowCardPages<Item: Hashable & Sendable, Cursor> {
     }
     catch {
       guard !Task.isCancelled, self.nextPageRequest == request else { return }
+
       self.state = .loaded(items: items, nextCursor: nextCursor)
     }
   }

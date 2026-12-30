@@ -47,10 +47,12 @@ import UIKit
 
   private var presenter: UIViewController? {
     guard var presenter = self.anchor?.window?.rootViewController else { return nil }
+
     while let presented = presenter.presentedViewController {
       presenter = presented
     }
     guard !presenter.isBeingDismissed, !presenter.isBeingPresented else { return nil }
+
     return presenter
   }
 
@@ -73,11 +75,13 @@ import UIKit
     guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode) else {
       throw URLError(.badServerResponse)
     }
+
     return data
   }
 
   private static func loadSubtitles(_ url: URL?, urlSession: URLSession) async -> Data? {
     guard let url else { return nil }
+
     return try? await MP4RangeSource.subtitleData(from: url, urlSession: urlSession)
   }
 
@@ -97,6 +101,7 @@ import UIKit
       completion(false)
       return
     }
+
     self.preparationTask?.cancel()
     self.preparationTask = nil
 
@@ -133,6 +138,7 @@ import UIKit
           completion(false)
           return
         }
+
         self.preparationTask = nil
         self.startHLS(
           playlistURL,
@@ -189,6 +195,7 @@ import UIKit
       completionHandler(false)
       return
     }
+
     if playerViewController.presentingViewController != nil {
       completionHandler(true)
     }
@@ -245,8 +252,10 @@ import UIKit
     let play: (Bool) -> Void = { [weak self, weak item] presented in
       completion(presented)
       guard presented else { return }
+
       Task { [weak self, weak item] in
         guard let self, let item, self.player.currentItem === item else { return }
+
         await self.setPlaybackAudioSessionActive(true).value
         guard self.player.currentItem === item else { return }
 
@@ -255,6 +264,7 @@ import UIKit
           if let stream {
             self.airPlayMonitor = AirPlayRouteMonitor(player: self.player) { [weak self, weak stream] route in
               guard let self, let stream, self.stream === stream else { return }
+
               self.updateAirPlay(route, stream: stream, loopbackURL: url, metadata: metadata)
             }
           }
@@ -302,6 +312,7 @@ import UIKit
       }
       let address = route.usesAirPlay ? route.wifiAddress : nil
       guard self.airPlayAddress != address else { return }
+
       self.airPlayTask?.cancel()
       if let previous = self.airPlayAddress {
         stream.stopListening(on: previous)
@@ -310,6 +321,7 @@ import UIKit
 
       self.airPlayTask = Task { [weak self, weak stream] in
         guard let stream else { return }
+
         let url: URL
         do {
           if let address {
@@ -321,12 +333,14 @@ import UIKit
         }
         catch {
           guard !Task.isCancelled, let self, self.stream === stream else { return }
+
           self.player.allowsExternalPlayback = false
           await self.switchPlaybackURL(to: loopbackURL, metadata: metadata)
           return
         }
 
         guard !Task.isCancelled, let self, self.stream === stream else { return }
+
         await self.switchPlaybackURL(to: url, metadata: metadata)
       }
     }
@@ -363,6 +377,7 @@ import UIKit
         await self.player.seek(to: position.time, toleranceBefore: .zero, toleranceAfter: .zero)
       }
       guard !Task.isCancelled, self.player.currentItem === item else { return }
+
       self.handoffPosition = nil
       if position.rate > 0 { self.player.rate = position.rate }
     }
@@ -375,6 +390,7 @@ import UIKit
         image: UIImage(systemName: "goforward.90"),
       ) { [weak self] _ in
         guard let player = self?.player, let item = player.currentItem, item.status == .readyToPlay else { return }
+
         let currentTime = player.currentTime()
         guard currentTime.isNumeric else { return }
 
@@ -395,6 +411,7 @@ import UIKit
     #if !os(tvOS)
       let observer = VideoDismissalObserver { [weak self, weak controller] in
         guard let controller else { return }
+
         self?.playerDidDismiss(controller)
       }
       controller.addChild(observer)
@@ -418,11 +435,13 @@ import UIKit
 
   private func loadArtwork(_ metadata: OpenVideoAction.Metadata, for item: AVPlayerItem) {
     guard let url = metadata.artworkURL else { return }
+
     self.artworkTask = Task { [weak self, weak item, urlSession] in
       guard let data = try? await Self.resourceData(from: url, session: urlSession),
         !Task.isCancelled, let self, let item, self.player.currentItem === item,
         let artwork = UIImage(data: data)?.jpegData(compressionQuality: 0.85)
       else { return }
+
       item.externalMetadata = metadata.items(overridesMissingFields: self.stream == nil, artwork: artwork)
     }
   }
@@ -439,6 +458,7 @@ import UIKit
           guard let group = try? await item.asset.loadMediaSelectionGroup(for: .legible),
             let self, !Task.isCancelled, self.player.currentItem === item
           else { return }
+
           item.select(enabled ? group.options.first : nil, in: group)
           #if os(iOS)
             self.subtitleSelectionGroup = group
@@ -486,6 +506,7 @@ import UIKit
 
   private func playerDidDismiss(_ controller: AVPlayerViewController) {
     guard self.controller === controller, !self.isInPictureInPicture else { return }
+
     self.clearItem()
     self.controller = nil
     if self.audioSessionChange != nil {
@@ -520,6 +541,7 @@ import UIKit
     override func viewDidDisappear(_ animated: Bool) {
       super.viewDidDisappear(animated)
       guard let parent = self.parent, parent.isBeingDismissed || parent.presentingViewController == nil else { return }
+
       self.onDismiss()
     }
   }

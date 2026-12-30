@@ -81,6 +81,7 @@ public struct MyListDateFormatter: FormatStyle {
     guard let first = fields.first, let last = fields.last else {
       return String(formatted.characters)
     }
+
     return String(formatted.characters[first.range.lowerBound..<last.range.upperBound])
   }
 }

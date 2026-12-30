@@ -35,6 +35,7 @@ extension EnvironmentValues {
     guard let service = self[keyPath: keyPath] else {
       preconditionFailure("Missing \(Service.self) in the SwiftUI environment")
     }
+
     return service
   }
 }

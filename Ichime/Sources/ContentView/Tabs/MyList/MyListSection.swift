@@ -48,6 +48,7 @@ enum MyListSection: Comparable, Hashable {
     case (.letter(let left), .letter(let right)):
       guard let left else { return false }
       guard let right else { return true }
+
       let order = left.localizedStandardCompare(right)
       return order == .orderedSame ? left < right : order == .orderedAscending
     case (.score(let left), .score(let right)):

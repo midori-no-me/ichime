@@ -62,6 +62,7 @@ public struct SeriesChips: Sendable {
       guard !token.isEmpty, !token.contains(where: { ",;=".contains($0) }) else {
         throw BuildError.invalidValue(token)
       }
+
       return token
     }
 

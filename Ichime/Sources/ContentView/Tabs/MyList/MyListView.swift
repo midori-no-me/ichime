@@ -94,6 +94,7 @@
         return [comparator]
       } set: { comparators in
         guard let comparator = comparators.first else { return }
+
         self.options.sort = comparator.sort
         self.options.reversesSort = comparator.order != comparator.sort.defaultOrder
       }

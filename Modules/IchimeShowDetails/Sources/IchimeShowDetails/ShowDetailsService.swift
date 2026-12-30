@@ -64,6 +64,7 @@ public struct ShowDetailsService {
   {
     let links = relations.compactMap { relation -> (kind: ShowDetails.RelationKind, malID: Int)? in
       guard let value = relation.anime?.malId, let id = Int(value), id > 0 else { return nil }
+
       return (ShowDetails.RelationKind(shikimoriKind: relation.relationKind), id)
     }
 

@@ -175,6 +175,7 @@ struct ProfileButton: View {
         super.viewIsAppearing(animated)
 
         guard self.host.parent == nil, let tabController = self.tabBarController else { return }
+
         tabController.addChild(self.host)
         self.placeButton(in: tabController.tabBar.leadingAccessoryView)
         self.host.didMove(toParent: tabController)
@@ -189,6 +190,7 @@ struct ProfileButton: View {
 
       func removeButton() {
         guard self.host.parent != nil else { return }
+
         self.host.willMove(toParent: nil)
         self.accessoryView.removeFromSuperview()
         self.host.removeFromParent()
@@ -218,6 +220,7 @@ struct ProfileButton: View {
 
       private func placeButton(in accessory: UIView) {
         guard self.accessoryView.superview !== accessory else { return }
+
         accessory.addSubview(self.accessoryView)
         NSLayoutConstraint.activate([
           self.accessoryView.leadingAnchor.constraint(equalTo: accessory.leadingAnchor),

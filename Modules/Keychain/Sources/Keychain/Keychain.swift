@@ -44,6 +44,7 @@ public struct Keychain: Sendable {
     guard let data = result as? Data else {
       throw Failure(status: errSecDecode)
     }
+
     return data
   }
 

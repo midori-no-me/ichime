@@ -74,6 +74,7 @@ public struct CatalogService {
       guard let episode = entry.nextEpisode, let releaseDate = entry.nextEpisodeAt, releaseDate >= cutoff else {
         return nil
       }
+
       return (entry.anime.id, episode, releaseDate)
     }
     let ids = Set(upcoming.map(\.myAnimeListID)).sorted()
@@ -86,6 +87,7 @@ public struct CatalogService {
 
     return upcoming.compactMap { entry in
       guard let show = showsByID[entry.myAnimeListID].flatMap(ShowPreview.init(show:)) else { return nil }
+
       return CalendarEpisode(show: show, episode: entry.episode, releaseDate: entry.releaseDate)
     }
   }

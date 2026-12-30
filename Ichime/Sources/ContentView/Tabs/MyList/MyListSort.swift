@@ -49,6 +49,7 @@ enum MyListSort: String, CaseIterable {
       switch self {
       case .title:
         guard let first = item.title.first, first.isLetter else { return .letter(nil) }
+
         return .letter(first.uppercased())
       case .episodes:
         return nil
@@ -62,6 +63,7 @@ enum MyListSort: String, CaseIterable {
 
     grouped.sort { lhs, rhs in
       guard let left = lhs.key, let right = rhs.key else { return false }
+
       if left.hasValue != right.hasValue {
         return left.hasValue
       }
@@ -127,6 +129,7 @@ struct MyListSortComparator: SortComparator {
     guard let lhs else { return rhs == nil ? .orderedSame : .orderedDescending }
     guard let rhs else { return .orderedAscending }
     guard lhs != rhs else { return .orderedSame }
+
     let isAscending = order == .forward ? lhs < rhs : rhs < lhs
     return isAscending ? .orderedAscending : .orderedDescending
   }

@@ -38,6 +38,7 @@
       self.network.pathUpdateHandler = { [weak self] path in
         Task { @MainActor in
           guard let self, self.notification != nil else { return }
+
           self.wifiAddress = Self.wifiAddress(on: path)
           self.update(immediately: true)
         }
@@ -59,9 +60,11 @@
 
     private static func wifiAddress(on path: NWPath) -> String? {
       guard path.status == .satisfied, path.usesInterfaceType(.wifi) else { return nil }
+
       let interfaces = Set(path.availableInterfaces.filter { $0.type == .wifi }.map(\.name))
       var list: UnsafeMutablePointer<ifaddrs>?
       guard getifaddrs(&list) == 0 else { return nil }
+
       defer { freeifaddrs(list) }
 
       var current = list
@@ -116,6 +119,7 @@
         self.updateTask = Task { [weak self] in
           try? await Task.sleep(for: .milliseconds(900))
           guard !Task.isCancelled, let self else { return }
+
           self.publish(self.route)
         }
       }
@@ -123,6 +127,7 @@
 
     private func publish(_ route: Route) {
       guard self.currentRoute != route else { return }
+
       self.currentRoute = route
       self.onChange(route)
     }

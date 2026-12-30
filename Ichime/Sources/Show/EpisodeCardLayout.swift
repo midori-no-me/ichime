@@ -17,6 +17,7 @@ struct EpisodeCardLayout: DynamicProperty {
       guard UIDevice.current.userInterfaceIdiom == .phone || self.horizontalSizeClass == .compact else {
         return 18
       }
+
       return 12
     #endif
   }

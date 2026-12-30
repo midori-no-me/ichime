@@ -44,6 +44,7 @@ public struct EpisodeTranslation: Identifiable, Sendable {
 
     init?(_ apiType: Components.Schemas.TranslationTypeOpen) {
       guard let kind = apiType.value1.map(Self.init(apiType:)) ?? apiType.value2.map(Self.unknown) else { return nil }
+
       self = kind
     }
 
@@ -65,6 +66,7 @@ public struct EpisodeTranslation: Identifiable, Sendable {
 
     static func apiTypes(for preferences: [EpisodeTranslationType]) -> [String]? {
       guard !preferences.isEmpty, !preferences.contains(.other) else { return nil }
+
       return Components.Schemas.TranslationType.allCases
         .filter { preferences.contains(Self(apiType: $0).preference) }
         .map(\.rawValue).sorted()

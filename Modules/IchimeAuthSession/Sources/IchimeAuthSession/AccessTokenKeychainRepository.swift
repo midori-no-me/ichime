@@ -14,6 +14,7 @@ struct AccessTokenKeychainRepository {
     guard let token = String(data: data, encoding: .utf8), !token.isEmpty else {
       return nil
     }
+
     return token
   }
 

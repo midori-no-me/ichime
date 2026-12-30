@@ -113,6 +113,7 @@ public final class MyShowList {
 
   public func setUpStorage(_ result: Result<ModelContainer, any Error>) {
     guard self.store == nil else { return }
+
     self.store = result.map { MyListStore(modelContext: $0.mainContext) }
   }
 
@@ -152,8 +153,10 @@ public final class MyShowList {
       }
 
       guard self.session == session else { return }
+
       let entries = try await Self.fetchAll(client: client, token: token)
       guard self.session == session else { return }
+
       try store.replace(userID: session.userID, entries: entries)
 
       self.lastFullSyncAt = .now
@@ -164,12 +167,14 @@ public final class MyShowList {
 
   public func sync(showID: Int) async {
     guard let session = self.session, let token = self.authSession.accessToken else { return }
+
     self.prepare(for: session)
     if let pendingTitle = self.titleSyncs[showID] {
       return await pendingTitle.value
     }
 
     guard let store = try? self.store?.get() else { return }
+
     let client = self.client
     let pendingFullSync = self.fullSync
     let job = Task(priority: .utility) {
@@ -181,6 +186,7 @@ public final class MyShowList {
 
       _ = await pendingFullSync?.result
       guard self.session == session else { return }
+
       do {
         let entry: MyListEntry?
         switch try await client.getMyAnimeEntry(path: .init(seriesId: showID), query: .init(accessToken: token)) {
@@ -193,6 +199,7 @@ public final class MyShowList {
         }
 
         guard self.session == session else { return }
+
         try store.update(userID: session.userID, showID: showID, entry: entry)
       }
       catch {
@@ -205,6 +212,7 @@ public final class MyShowList {
 
   private func prepare(for session: Session?) {
     guard self.syncSession != session else { return }
+
     self.fullSync?.cancel()
     self.titleSyncs.values.forEach { $0.cancel() }
     self.fullSync = nil

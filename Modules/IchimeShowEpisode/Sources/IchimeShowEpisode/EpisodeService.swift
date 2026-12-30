@@ -46,6 +46,7 @@ struct EpisodeService: Sendable {
 
   private static func requestedFields(_ fields: Set<Field>?) -> String? {
     guard let fields, !fields.isEmpty else { return nil }
+
     return Field.allCases.filter(fields.contains).map(\.rawValue).joined(separator: ",")
   }
 
