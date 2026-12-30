@@ -96,6 +96,9 @@ struct MyListView: View {
   @AppStorage("myListFilter") private var filter: MyListStatus?
   @AppStorage("myListSort") private var sort: MyListSort = .title
   @AppStorage("myListSortReversed") private var reversesSort = false
+  #if os(iOS)
+    @State private var searchText = ""
+  #endif
   @State private var selectedEntry: MyListEntry?
   @State private var refreshFailure: (sessionID: UUID, error: any Error)?
 
@@ -131,6 +134,14 @@ struct MyListView: View {
   }
 
   private var filterLabel: String { self.filter?.label ?? String(localized: "Все тайтлы") }
+
+  private var searchQuery: String {
+    #if os(tvOS)
+      ""
+    #else
+      self.searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+    #endif
+  }
 
   private var showsCompactMetadata: Bool {
     #if os(tvOS)
@@ -223,6 +234,10 @@ struct MyListView: View {
     .refreshable {
       Task { await self.refresh() }
     }
+    #if os(iOS)
+      // Apply .searchable after .refreshable to prevent layout bugs.
+      .searchable(text: self.$searchText, prompt: "Поиск по списку")
+    #endif
   }
 
   // MARK: Content Methods
@@ -324,12 +339,17 @@ struct MyListView: View {
     case .loaded:
       if isEmpty {
         self.statusPlaceholder {
-          ContentUnavailableView {
-            Label("Список пуст", systemImage: "rectangle.stack")
-          } actions: {
-            Button("Обновить") {
-              Task { await self.refresh() }
+          if self.searchQuery.isEmpty {
+            ContentUnavailableView {
+              Label("Список пуст", systemImage: "rectangle.stack")
+            } actions: {
+              Button("Обновить") {
+                Task { await self.refresh() }
+              }
             }
+          }
+          else {
+            ContentUnavailableView.search(text: self.searchQuery)
           }
         }
       }
@@ -386,13 +406,16 @@ struct MyListView: View {
   // MARK: Functions
 
   private func visibleSections(for entries: [MyListEntry]) -> Sections {
-    let filteredEntries =
-      if let filter = self.filter {
-        entries.filter { $0.status == filter }
-      }
-      else {
-        entries
-      }
+    let filter = self.filter
+    let query = self.searchQuery
+    let filteredEntries = entries.filter { entry in
+      guard filter == nil || entry.status == filter else { return false }
+
+      return query.isEmpty
+        || entry.title.orderedTitles(using: self.titleLanguages).values.contains {
+          $0.localizedStandardContains(query)
+        }
+    }
 
     return self.sort.sections(for: filteredEntries, reversed: self.reversesSort) { entry in
       entry.title.preferredTitle(using: self.titleLanguages)
