@@ -1,7 +1,6 @@
 import Foundation
-import IchimeUtils
 
-public struct ShikimoriClient: Sendable {
+public struct ShikimoriGraphQLClient: Sendable {
   // MARK: Nested Types
 
   public enum OrderEnum: String, Encodable, Sendable {
@@ -83,15 +82,17 @@ public struct ShikimoriClient: Sendable {
   // MARK: Properties
 
   private let endpoint: URL
+  private let userAgent: String
   private let session: URLSession
 
   // MARK: Lifecycle
 
-  public init(baseURL: URL, session: URLSession = .shared) {
+  public init(baseURL: URL, userAgent: String, session: URLSession = .shared) {
     self.endpoint =
       baseURL
       .appendingPathComponent("api", isDirectory: true)
       .appendingPathComponent("graphql", isDirectory: false)
+    self.userAgent = userAgent
     self.session = session
   }
 
@@ -170,7 +171,7 @@ public struct ShikimoriClient: Sendable {
     request.httpMethod = "POST"
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
     request.setValue("application/json", forHTTPHeaderField: "Accept")
-    request.setValue(AppInfo.userAgent, forHTTPHeaderField: "User-Agent")
+    request.setValue(self.userAgent, forHTTPHeaderField: "User-Agent")
     request.httpBody = try JSONEncoder().encode(query)
 
     let (data, response) = try await self.session.data(for: request)

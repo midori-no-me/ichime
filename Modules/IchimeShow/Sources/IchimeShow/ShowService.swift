@@ -1,7 +1,8 @@
 import Anime365Kit
 import Foundation
 import IchimeUtils
-import ShikimoriKit
+
+import struct ShikimoriKit.ShikimoriGraphQLClient
 
 @MainActor
 public struct ShowService {
@@ -36,7 +37,7 @@ public struct ShowService {
 
     // MARK: Computed Properties
 
-    fileprivate var graphQLValue: ShikimoriClient.OrderEnum {
+    fileprivate var graphQLValue: ShikimoriGraphQLClient.OrderEnum {
       switch self {
       case .popularity: .popularity
       case .random: .random
@@ -177,7 +178,7 @@ public struct ShowService {
       case .autumn: "fall_\(season.year)"
       }
     }
-    let client = ShikimoriClient(baseURL: shikimoriBaseURL)
+    let client = ShikimoriGraphQLClient(baseURL: shikimoriBaseURL, userAgent: AppInfo.userAgent)
     let ids = try await client.animeIDs(
       rating: hentaiOnly ? "rx" : "!rx",
       censored: !hentaiOnly,

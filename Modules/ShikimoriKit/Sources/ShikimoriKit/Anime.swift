@@ -10,7 +10,7 @@ extension ShikimoriResponseEnum {
   }
 }
 
-extension ShikimoriClient {
+extension ShikimoriGraphQLClient {
   public struct Anime: Decodable, Sendable {
     // MARK: Nested Types
 

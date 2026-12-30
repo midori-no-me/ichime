@@ -1,6 +1,7 @@
 import Foundation
 import IchimeSettings
 import IchimeShow
+import IchimeUtils
 import ShikimoriKit
 
 @MainActor
@@ -29,9 +30,12 @@ public struct ShowDetailsService {
       ],
     )
 
-    var metadata: ShikimoriClient.Anime?
+    var metadata: ShikimoriGraphQLClient.Anime?
     if let myAnimeListID = show.myAnimeListID, myAnimeListID > 0 {
-      let client = ShikimoriClient(baseURL: self.shikimoriBaseURLRepository.baseURL)
+      let client = ShikimoriGraphQLClient(
+        baseURL: self.shikimoriBaseURLRepository.baseURL,
+        userAgent: AppInfo.userAgent
+      )
       metadata = try? await client.animeMetadata(myAnimeListID: myAnimeListID)
       try Task.checkCancellation()
     }
@@ -55,7 +59,9 @@ public struct ShowDetailsService {
     return showsByID.compactMapValues(ShowDetails.RelatedShowPreview.init(show:))
   }
 
-  private func relatedShowGroups(from relations: [ShikimoriClient.Anime.Related]) -> [ShowDetails.RelatedShowGroup] {
+  private func relatedShowGroups(from relations: [ShikimoriGraphQLClient.Anime.Related]) -> [ShowDetails
+    .RelatedShowGroup]
+  {
     let links = relations.compactMap { relation -> (kind: ShowDetails.RelationKind, malID: Int)? in
       guard let value = relation.anime?.malId, let id = Int(value), id > 0 else { return nil }
       return (ShowDetails.RelationKind(shikimoriKind: relation.relationKind), id)
@@ -75,7 +81,7 @@ public struct ShowDetailsService {
 }
 
 extension ShowDetails.RelationKind {
-  fileprivate init(shikimoriKind: ShikimoriClient.Anime.RelationKindEnum) {
+  fileprivate init(shikimoriKind: ShikimoriGraphQLClient.Anime.RelationKindEnum) {
     self =
       switch shikimoriKind {
       case .adaptation: .adaptation

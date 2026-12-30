@@ -7,10 +7,7 @@ let package = Package(
   products: [
     .library(name: "ShikimoriKit", targets: ["ShikimoriKit"])
   ],
-  dependencies: [
-    .package(path: "../IchimeUtils")
-  ],
   targets: [
-    .target(name: "ShikimoriKit", dependencies: ["IchimeUtils"])
+    .target(name: "ShikimoriKit")
   ],
 )

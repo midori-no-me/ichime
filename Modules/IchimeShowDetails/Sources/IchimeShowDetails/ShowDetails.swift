@@ -216,7 +216,7 @@ public struct ShowDetails: Sendable {
 
   // MARK: Lifecycle
 
-  init(show: Show, metadata: ShikimoriClient.Anime?, relatedShowGroups: [RelatedShowGroup]) {
+  init(show: Show, metadata: ShikimoriGraphQLClient.Anime?, relatedShowGroups: [RelatedShowGroup]) {
     self.title = show.title
     self.posterURL = show.posterURL
     self.smallPosterURL = show.smallPosterURL
