@@ -37,7 +37,7 @@ struct IchimeApp: App {
 
   // MARK: Properties
 
-  private let myShowList: MyShowList
+  private let myListSyncService: MyListSyncService
   private let currentlyWatchingService: CurrentlyWatchingService
   private let showDetailsService: ShowDetailsService
   private let episodeTranslationService: EpisodeTranslationService
@@ -49,7 +49,7 @@ struct IchimeApp: App {
     WindowGroup {
       ContentView()
         .environment(self.authSession)
-        .environment(self.myShowList)
+        .environment(self.myListSyncService)
         .environment(self.currentlyWatchingService)
         .environment(self.showDetailsService)
         .environment(self.episodeTranslationService)
@@ -69,9 +69,9 @@ struct IchimeApp: App {
             self.networkState = NetworkState(path: path)
           }
         }
-        .task(id: self.myShowList.isStorageReady ? self.authSession.sessionID : nil) {
-          if self.myShowList.isStorageReady {
-            try? await self.myShowList.sync()
+        .task(id: self.myListSyncService.isStorageReady ? self.authSession.sessionID : nil) {
+          if self.myListSyncService.isStorageReady {
+            try? await self.myListSyncService.sync()
           }
         }
         .onChange(of: self.authSession.currentUser?.id, initial: true) { previousUserID, userID in
@@ -83,7 +83,7 @@ struct IchimeApp: App {
     }
     .modelContainer(for: MyListRecord.self) { result in
       Task { @MainActor in
-        self.myShowList.setUpStorage(result)
+        self.myListSyncService.setUpStorage(result)
       }
     }
   }
@@ -102,7 +102,10 @@ struct IchimeApp: App {
     self.anime365BaseURLRepository = anime365BaseURLRepository
     self.shikimoriBaseURLRepository = shikimoriBaseURLRepository
     let showService = ShowService()
-    self.myShowList = MyShowList(anime365BaseURLRepository: anime365BaseURLRepository, authSession: authSession)
+    self.myListSyncService = MyListSyncService(
+      anime365BaseURLRepository: anime365BaseURLRepository,
+      authSession: authSession,
+    )
     self.currentlyWatchingService = CurrentlyWatchingService(
       anime365BaseURLRepository: anime365BaseURLRepository,
       authSession: authSession,

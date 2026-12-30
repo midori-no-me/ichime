@@ -7,7 +7,7 @@ import Observation
 import SwiftData
 
 @Observable @MainActor
-public final class MyShowList {
+public final class MyListSyncService {
   // MARK: Nested Types
 
   private enum LoadError: LocalizedError {
@@ -36,7 +36,7 @@ public final class MyShowList {
 
   private let authSession: AuthSession
   private let anime365BaseURLRepository: Anime365BaseURLRepository
-  private var store: Result<MyListStore, any Error>?
+  private var storage: Result<ModelContext, any Error>?
 
   private var syncSession: Session?
   private var fullSync: Task<Void, any Error>?
@@ -46,7 +46,7 @@ public final class MyShowList {
   // MARK: Computed Properties
 
   public var isStorageReady: Bool {
-    if case .success = self.store {
+    if case .success = self.storage {
       true
     }
     else {
@@ -55,7 +55,7 @@ public final class MyShowList {
   }
 
   public var storageError: (any Error)? {
-    if case .failure(let error) = self.store {
+    if case .failure(let error) = self.storage {
       error
     }
     else {
@@ -112,9 +112,9 @@ public final class MyShowList {
   // MARK: Functions
 
   public func setUpStorage(_ result: Result<ModelContainer, any Error>) {
-    guard self.store == nil else { return }
+    guard self.storage == nil else { return }
 
-    self.store = result.map { MyListStore(modelContext: $0.mainContext) }
+    self.storage = result.map(\.mainContext)
   }
 
   public func syncIfStale() async {
@@ -130,7 +130,7 @@ public final class MyShowList {
   public func sync() async throws {
     let currentSession = self.session
     self.prepare(for: currentSession)
-    guard let session = currentSession, let token = self.authSession.accessToken, let storage = self.store else {
+    guard let session = currentSession, let token = self.authSession.accessToken, let storage = self.storage else {
       return
     }
 
@@ -138,7 +138,7 @@ public final class MyShowList {
       return try await fullSync.value
     }
 
-    let store = try storage.get()
+    let modelContext = try storage.get()
     let client = self.client
     // Later lookups wait for this sync, which waits for earlier lookups.
     let pendingTitles = Array(self.titleSyncs.values)
@@ -157,7 +157,7 @@ public final class MyShowList {
       let entries = try await Self.fetchAll(client: client, token: token)
       guard self.session == session else { return }
 
-      try store.replace(userID: session.userID, entries: entries)
+      try self.replaceEntries(entries, userID: session.userID, in: modelContext)
 
       self.lastFullSyncAt = .now
     }
@@ -173,7 +173,7 @@ public final class MyShowList {
       return await pendingTitle.value
     }
 
-    guard let store = try? self.store?.get() else { return }
+    guard let modelContext = try? self.storage?.get() else { return }
 
     let client = self.client
     let pendingFullSync = self.fullSync
@@ -200,7 +200,7 @@ public final class MyShowList {
 
         guard self.session == session else { return }
 
-        try store.update(userID: session.userID, showID: showID, entry: entry)
+        try self.updateEntry(entry, userID: session.userID, showID: showID, in: modelContext)
       }
       catch {
         // A failed background lookup leaves the cached entry available.
@@ -219,5 +219,55 @@ public final class MyShowList {
     self.titleSyncs.removeAll()
     self.lastFullSyncAt = nil
     self.syncSession = session
+  }
+
+  private func replaceEntries(_ entries: [Int: MyListEntry], userID: Int, in modelContext: ModelContext) throws {
+    try self.write(in: modelContext) {
+      let descriptor = FetchDescriptor<MyListRecord>(predicate: #Predicate { $0.userID == userID })
+      var remaining = entries
+      for record in try modelContext.fetch(descriptor) {
+        if let entry = remaining.removeValue(forKey: record.showID) {
+          record.update(from: entry)
+        }
+        else {
+          modelContext.delete(record)
+        }
+      }
+      for entry in remaining.values {
+        modelContext.insert(MyListRecord(userID: userID, entry: entry))
+      }
+    }
+  }
+
+  private func updateEntry(_ entry: MyListEntry?, userID: Int, showID: Int, in modelContext: ModelContext) throws {
+    try self.write(in: modelContext) {
+      var descriptor = FetchDescriptor<MyListRecord>(
+        predicate: #Predicate { $0.userID == userID && $0.showID == showID }
+      )
+      descriptor.fetchLimit = 1
+      let record = try modelContext.fetch(descriptor).first
+
+      if let entry {
+        if let record {
+          record.update(from: entry)
+        }
+        else {
+          modelContext.insert(MyListRecord(userID: userID, entry: entry))
+        }
+      }
+      else if let record {
+        modelContext.delete(record)
+      }
+    }
+  }
+
+  private func write(in modelContext: ModelContext, _ changes: () throws -> Void) throws {
+    do {
+      try modelContext.transaction(block: changes)
+    }
+    catch {
+      modelContext.rollback()
+      throw error
+    }
   }
 }

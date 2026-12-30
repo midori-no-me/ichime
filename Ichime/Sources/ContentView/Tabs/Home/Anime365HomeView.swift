@@ -15,7 +15,7 @@ struct Anime365HomeView: View {
   #endif
   @Environment(.authSession) private var authSession
 
-  @Environment(\.myShowList) private var myShowList
+  @Environment(\.myListSyncService) private var myListSyncService
 
   @State private var refreshRevision = 0
 
@@ -78,7 +78,7 @@ struct Anime365HomeView: View {
       .navigationSubtitle(.init(verbatim: self.websiteBaseURLs.anime365.host() ?? ""))
     #endif
     .task {
-      await self.myShowList.syncIfStale()
+      await self.myListSyncService.syncIfStale()
     }
     .onAppear {
       self.reportAnalyticsEvent(.screenView(.home(website: .anime365)))

@@ -13,7 +13,7 @@ struct Hentai365HomeView: View {
     @Environment(\.websiteBaseURLs) private var websiteBaseURLs
   #endif
 
-  @Environment(\.myShowList) private var myShowList
+  @Environment(\.myListSyncService) private var myListSyncService
 
   @State private var refreshRevision = 0
 
@@ -68,7 +68,7 @@ struct Hentai365HomeView: View {
       .navigationSubtitle(.init(verbatim: self.websiteBaseURLs.hentai365.host() ?? ""))
     #endif
     .task {
-      await self.myShowList.syncIfStale()
+      await self.myListSyncService.syncIfStale()
     }
     .onAppear {
       self.reportAnalyticsEvent(.screenView(.home(website: .hentai365)))

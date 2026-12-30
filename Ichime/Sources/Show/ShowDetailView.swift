@@ -40,7 +40,7 @@ struct ShowDetailView: View {
   // MARK: SwiftUI Properties
 
   @Environment(.authSession) private var authSession
-  @Environment(\.myShowList) private var myShowList
+  @Environment(\.myListSyncService) private var myListSyncService
   @Environment(.activeWebsite) private var activeWebsite
   @Environment(ShowDetailsService.self) private var showDetailsService
   @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
@@ -154,7 +154,7 @@ struct ShowDetailView: View {
       }
     }
     .task(id: self.authSession.sessionID) {
-      await self.myShowList.sync(showID: self.showID)
+      await self.myListSyncService.sync(showID: self.showID)
     }
     .onAppear {
       self.reportAnalyticsEvent(.screenView(.show(website: self.activeWebsite)))

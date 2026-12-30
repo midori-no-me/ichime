@@ -9,7 +9,7 @@ struct MyListContent<Content: View>: View {
 
   @Environment(.activeWebsite) private var activeWebsite
   @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
-  @Environment(\.myShowList) private var myShowList
+  @Environment(\.myListSyncService) private var myListSyncService
   @Environment(.authSession) private var authSession
 
   // MARK: Properties
@@ -18,6 +18,8 @@ struct MyListContent<Content: View>: View {
   @Binding var selectedEntry: MyListEntry?
 
   @ViewBuilder let content: ([MyListEntry]) -> Content
+
+  @MyListEntriesQuery private var entries: [Int: MyListEntry]
 
   // MARK: Content Properties
 
@@ -35,30 +37,28 @@ struct MyListContent<Content: View>: View {
             }
           }
       }
-      else if let error = self.myShowList.storageError {
+      else if let error = self.myListSyncService.storageError {
         self.content([])
           .overlay { self.storageError(error) }
       }
-      else if !self.myShowList.isStorageReady {
+      else if !self.myListSyncService.isStorageReady {
         self.content([])
           .overlay { self.statusOverlay { ProgressView() } }
       }
       else {
-        MyListQuery(status: self.filter) { result in
-          switch result {
-          case .success(let entries):
-            self.content(entries)
-              .overlay {
-                if entries.isEmpty {
-                  self.statusOverlay(allowsHitTesting: false) {
-                    ContentUnavailableView("Список пуст", systemImage: "rectangle.stack")
-                  }
+        switch self.$entries.result(status: self.filter) {
+        case .success(let entries):
+          self.content(entries)
+            .overlay {
+              if entries.isEmpty {
+                self.statusOverlay(allowsHitTesting: false) {
+                  ContentUnavailableView("Список пуст", systemImage: "rectangle.stack")
                 }
               }
-          case .failure(let error):
-            self.content([])
-              .overlay { self.storageError(error) }
-          }
+            }
+        case .failure(let error):
+          self.content([])
+            .overlay { self.storageError(error) }
         }
       }
     }
@@ -97,7 +97,7 @@ struct MyListContent<Content: View>: View {
   // MARK: Functions
 
   private func refresh() async {
-    try? await self.myShowList.sync()
+    try? await self.myListSyncService.sync()
   }
 }
 
