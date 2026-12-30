@@ -29,12 +29,10 @@ struct ShowStudioAndDescriptionCards: View {
     #if os(tvOS)
       48
     #else
-      if UIDevice.current.userInterfaceIdiom == .phone || self.horizontalSizeClass == .compact {
-        return 12
-      }
-      else {
+      guard UIDevice.current.userInterfaceIdiom == .phone || self.horizontalSizeClass == .compact else {
         return 18
       }
+      return 12
     #endif
   }
 

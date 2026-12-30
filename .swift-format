@@ -1,29 +1,37 @@
 {
-    "version": 1,
-    "lineLength": 120,
-    "indentation": {
-        "spaces": 2
-    },
-    "maximumBlankLines": 1,
-    "respectsExistingLineBreaks": true,
-    "lineBreakBeforeControlFlowKeywords": true,
-    "lineBreakBeforeEachArgument": true,
-    "multilineTrailingCommaBehavior": "alwaysUsed",
-    "rules": {
-      "AlwaysUseLiteralForEmptyCollectionInit": true,
-      "DoNotUseSemicolons": true,
-      "FileScopedDeclarationPrivacy": true,
-      "FullyIndirectEnum": true,
-      "GroupNumericLiterals": true,
-      "NoAccessLevelOnExtensionDeclaration": true,
-      "NoEmptyTrailingClosureParentheses": true,
-      "NoParensAroundConditions": true,
-      "OmitExplicitReturns": true,
-      "OneCasePerLine": true,
-      "OneVariableDeclarationPerLine": true,
-      "OrderedImports": true,
-      "ReturnVoidInsteadOfEmptyTuple": true,
-      "UseShorthandTypeNames": true,
-      "UseSingleLinePropertyGetter": true
-    }
+  "indentation": {
+    "spaces": 2
+  },
+  "lineBreakBeforeControlFlowKeywords": true,
+  "lineBreakBeforeEachArgument": true,
+  "lineLength": 120,
+  "maximumBlankLines": 1,
+  "multilineTrailingCommaBehavior": "alwaysUsed",
+  "respectsExistingLineBreaks": true,
+  "rules": {
+    "AlwaysUseLiteralForEmptyCollectionInit": true,
+    "AlwaysUseLowerCamelCase": true,
+    "DoNotUseSemicolons": true,
+    "DontRepeatTypeInStaticProperties": true,
+    "FileScopedDeclarationPrivacy": true,
+    "FullyIndirectEnum": true,
+    "GroupNumericLiterals": true,
+    "IdentifiersMustBeASCII": true,
+    "NoAccessLevelOnExtensionDeclaration": true,
+    "NoEmptyLinesOpeningClosingBraces": true,
+    "NoEmptyTrailingClosureParentheses": true,
+    "NoParensAroundConditions": true,
+    "OmitExplicitReturns": true,
+    "OneCasePerLine": true,
+    "OneVariableDeclarationPerLine": true,
+    "OrderedImports": true,
+    "ReturnVoidInsteadOfEmptyTuple": true,
+    "TypeNamesShouldBeCapitalized": true,
+    "UseEarlyExits": true,
+    "UseLetInEveryBoundCaseVariable": true,
+    "UseShorthandTypeNames": true,
+    "UseSingleLinePropertyGetter": true,
+    "UseWhereClausesInForLoops": true
+  },
+  "version": 1
 }
