@@ -42,7 +42,7 @@ public struct MyListDateFormatter: FormatStyle {
       to: self.calendar.startOfDay(for: date),
     )
 
-    if dayOffset.day == 0 || dayOffset.day == -1 {
+    if let days = dayOffset.day, (-1...1).contains(days) {
       let formatter = RelativeDateTimeFormatter()
       formatter.locale = self.formattingLocale
       formatter.calendar = self.calendar
