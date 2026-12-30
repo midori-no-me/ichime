@@ -12,11 +12,13 @@ let package = Package(
     .package(path: "../IchimeCore"),
     .package(path: "../IchimeSettings"),
     .package(path: "../IchimeShow"),
+    .package(path: "../IchimeUtils"),
+    .package(path: "../ShikimoriKit"),
   ],
   targets: [
     .target(
       name: "IchimeShowCatalog",
-      dependencies: ["Anime365Kit", "IchimeCore", "IchimeSettings", "IchimeShow"],
+      dependencies: ["Anime365Kit", "IchimeCore", "IchimeSettings", "IchimeShow", "IchimeUtils", "ShikimoriKit"],
     )
   ],
 )

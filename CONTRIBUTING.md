@@ -86,6 +86,8 @@ For example, the Shikimori GraphQL client preserves unrecognized relation kinds 
 
 ### OpenAPI
 
+Run `make gen-anime365` or `make gen-shikimori` after editing the corresponding OpenAPI specification. Both commands use the generator version pinned in Anime365Kit.
+
 Declare a closed schema that lists the known values and a companion schema with the `Open` suffix. In the open schema, use `anyOf` with a reference to the closed enum first and its underlying scalar type second. Reference the open schema from response fields. When mapping the generated Swift model, check the closed enum branch first and use the scalar branch for unrecognized values.
 
 ## Comments

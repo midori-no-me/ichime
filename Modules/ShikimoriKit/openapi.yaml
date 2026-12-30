@@ -1,0 +1,55 @@
+openapi: 3.1.2
+
+info:
+  title: 'Shikimori API'
+  version: '1.0'
+
+paths:
+  /api/calendar:
+    get:
+      operationId: getCalendar
+      summary: 'Show a calendar'
+      externalDocs:
+        url: https://shikimori.io/api/doc/1.0/calendars/show.html
+      parameters:
+        - $ref: '#/components/parameters/UserAgent'
+      responses:
+        '200':
+          description: 'Anime calendar entries'
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CalendarEntry' }
+
+components:
+  parameters:
+    UserAgent:
+      name: User-Agent
+      in: header
+      required: true
+      description: |
+        Set the `User-Agent` header to your application name, including for public requests.
+
+        Don’t mimic a browser.
+
+        Your IP address may be banned if you use API without properly set `User-Agent` header.
+      schema: { type: string }
+
+  schemas:
+    CalendarEntry:
+      type: object
+      required: [anime]
+      properties:
+        next_episode:
+          type: [integer, 'null']
+        next_episode_at:
+          type: [string, 'null']
+          format: date-time
+        anime: { $ref: '#/components/schemas/CalendarAnime' }
+
+    CalendarAnime:
+      type: object
+      required: [id]
+      properties:
+        id: { type: integer }

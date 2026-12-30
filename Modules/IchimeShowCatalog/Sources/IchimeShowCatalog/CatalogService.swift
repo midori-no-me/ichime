@@ -3,6 +3,8 @@ import Foundation
 import IchimeCore
 import IchimeSettings
 import IchimeShow
+import IchimeUtils
+import ShikimoriKit
 
 @MainActor
 public struct CatalogService {
@@ -27,6 +29,16 @@ public struct CatalogService {
     }
   }
 
+  private struct ShikimoriStatusError: LocalizedError {
+    // MARK: Properties
+
+    let code: Int
+
+    // MARK: Computed Properties
+
+    var errorDescription: String? { String(localized: "Shikimori вернул статус-код \(self.code).") }
+  }
+
   // MARK: Static Properties
 
   private static let previewFields: Set<ShowService.Field> = [
@@ -47,13 +59,44 @@ public struct CatalogService {
 
   // MARK: Functions
 
+  public func loadCalendar(baseURL: URL, shikimoriBaseURL: URL) async throws -> [CalendarEpisode] {
+    let client = ShikimoriKit.Client.shikimori(baseURL: shikimoriBaseURL)
+    let entries: [ShikimoriKit.Components.Schemas.CalendarEntry]
+    switch try await client.getCalendar(headers: .init(userAgent: AppInfo.userAgent)) {
+    case .ok(let response):
+      entries = try response.body.json
+    case .undocumented(let status, _):
+      throw ShikimoriStatusError(code: status)
+    }
+
+    let cutoff = Date.now.addingTimeInterval(-CalendarEpisode.releaseGracePeriod)
+    let upcoming = entries.compactMap { entry -> (myAnimeListID: Int, episode: Int, releaseDate: Date)? in
+      guard let episode = entry.nextEpisode, let releaseDate = entry.nextEpisodeAt, releaseDate >= cutoff else {
+        return nil
+      }
+      return (entry.anime.id, episode, releaseDate)
+    }
+    let ids = Set(upcoming.map(\.myAnimeListID)).sorted()
+
+    let showsByID = try await self.showService.showsByMyAnimeListID(
+      ids,
+      baseURL: baseURL,
+      fields: [.id, .titles, .posterURL, .smallPosterURL],
+    )
+
+    return upcoming.compactMap { entry in
+      guard let show = showsByID[entry.myAnimeListID].flatMap(ShowPreview.init(show:)) else { return nil }
+      return CalendarEpisode(show: show, episode: entry.episode, releaseDate: entry.releaseDate)
+    }
+  }
+
   public func loadOngoings(
     baseURL: URL,
     offset: Int = 0,
     currentSeason: AiringSeason = .current(),
   ) async throws -> Page {
     let startSeason = currentSeason.shifted(by: -4)
-    let excludedTypes: [Components.Schemas.SeriesType] = [.music, .pv, .cm]
+    let excludedTypes: [Anime365Kit.Components.Schemas.SeriesType] = [.music, .pv, .cm]
 
     var chips = SeriesChips()
     chips.add(.type, values: excludedTypes.map { .init($0.rawValue) }, matching: .exclude)

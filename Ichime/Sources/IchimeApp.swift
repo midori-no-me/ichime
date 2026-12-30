@@ -9,6 +9,7 @@ import IchimeShowDetails
 import IchimeShowEpisode
 import IchimeUtils
 import Network
+import SwiftData
 import SwiftUI
 import VideoPlaybackKit
 
@@ -68,8 +69,10 @@ struct IchimeApp: App {
             self.networkState = NetworkState(path: path)
           }
         }
-        .task(id: self.authSession.sessionID) {
-          try? await self.myShowList.sync()
+        .task(id: self.myShowList.isStorageReady ? self.authSession.sessionID : nil) {
+          if self.myShowList.isStorageReady {
+            try? await self.myShowList.sync()
+          }
         }
         .onChange(of: self.authSession.currentUser?.id, initial: true) { previousUserID, userID in
           if userID == nil || previousUserID != userID {
@@ -77,6 +80,11 @@ struct IchimeApp: App {
             self.websitePreferences.hentai365.pendingWatchedConfirmation.entry = nil
           }
         }
+    }
+    .modelContainer(for: MyListRecord.self) { result in
+      Task { @MainActor in
+        self.myShowList.setUpStorage(result)
+      }
     }
   }
 

@@ -21,7 +21,7 @@ struct SectionHeader: View {
 
       var body: some View {
         NavigationLink(value: self.value) {
-          SectionHeader(self.title, showsChevron: true)
+          SectionHeader(Text(self.title), showsChevron: true)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -31,7 +31,7 @@ struct SectionHeader: View {
 
   // MARK: Properties
 
-  let title: LocalizedStringKey
+  private let title: Text
 
   #if !os(tvOS)
     private let showsChevron: Bool
@@ -40,6 +40,10 @@ struct SectionHeader: View {
   // MARK: Lifecycle
 
   init(_ title: LocalizedStringKey) {
+    self.init(Text(title))
+  }
+
+  init(_ title: Text) {
     self.title = title
     #if !os(tvOS)
       self.showsChevron = false
@@ -47,7 +51,7 @@ struct SectionHeader: View {
   }
 
   #if !os(tvOS)
-    private init(_ title: LocalizedStringKey, showsChevron: Bool) {
+    private init(_ title: Text, showsChevron: Bool) {
       self.title = title
       self.showsChevron = showsChevron
     }
@@ -57,26 +61,25 @@ struct SectionHeader: View {
 
   var body: some View {
     #if os(tvOS)
-      Text(self.title)
+      self.title
         .font(.headline)
         .fontWeight(.bold)
         .multilineTextAlignment(.leading)
         .foregroundStyle(.secondary)
-        .accessibilityLabel(title)
+        .accessibilityLabel(self.title)
         .accessibilityAddTraits(.isHeader)
     #else
       let chevron = Text(Image(systemName: "chevron.forward"))
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(.secondary)
 
-      let title = Text(self.title)
-      let label = self.showsChevron ? Text("\(title)\u{00A0}\(chevron)") : title
+      let label = self.showsChevron ? Text("\(self.title)\u{00A0}\(chevron)") : self.title
 
       label
         .font(.title3)
         .fontWeight(.semibold)
         .multilineTextAlignment(.leading)
-        .accessibilityLabel(title)
+        .accessibilityLabel(self.title)
         .accessibilityAddTraits(.isHeader)
     #endif
   }

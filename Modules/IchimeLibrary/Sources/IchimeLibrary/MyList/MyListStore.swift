@@ -3,7 +3,7 @@ import IchimeShow
 import SwiftData
 
 @Model
-final class MyListRecord {
+public final class MyListRecord {
   #Unique<MyListRecord>([\.userID, \.showID])
   #Index<MyListRecord>([\.userID, \.status])
 
@@ -11,6 +11,7 @@ final class MyListRecord {
 
   private(set) var userID: Int
   private(set) var showID: Int
+
   var status = ""
   var episodes = 0
   var title: ShowTitle
@@ -59,14 +60,11 @@ final class MyListRecord {
   }
 }
 
-@ModelActor
-actor MyListStore {
-  // MARK: Static Functions
+@MainActor
+struct MyListStore {
+  // MARK: Properties
 
-  static func open() throws -> MyListStore {
-    let container = try ModelContainer(for: MyListRecord.self, configurations: ModelConfiguration("MyListEntries"))
-    return MyListStore(modelContainer: container)
-  }
+  let modelContext: ModelContext
 
   // MARK: Functions
 

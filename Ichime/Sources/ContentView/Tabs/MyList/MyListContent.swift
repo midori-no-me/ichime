@@ -2,7 +2,6 @@ import IchimeAnalytics
 import IchimeAuthSession
 import IchimeCore
 import IchimeLibrary
-import SwiftData
 import SwiftUI
 
 struct MyListContent<Content: View>: View {
@@ -36,31 +35,30 @@ struct MyListContent<Content: View>: View {
             }
           }
       }
+      else if let error = self.myShowList.storageError {
+        self.content([])
+          .overlay { self.storageError(error) }
+      }
+      else if !self.myShowList.isStorageReady {
+        self.content([])
+          .overlay { self.statusOverlay { ProgressView() } }
+      }
       else {
-        switch self.myShowList.modelContainerResult {
-        case .success(let container):
-          MyListQuery(status: self.filter) { result in
-            switch result {
-            case .success(let entries):
-              self.content(entries)
-                .overlay {
-                  if entries.isEmpty {
-                    self.statusOverlay(allowsHitTesting: false) {
-                      ContentUnavailableView("Список пуст", systemImage: "rectangle.stack")
-                    }
+        MyListQuery(status: self.filter) { result in
+          switch result {
+          case .success(let entries):
+            self.content(entries)
+              .overlay {
+                if entries.isEmpty {
+                  self.statusOverlay(allowsHitTesting: false) {
+                    ContentUnavailableView("Список пуст", systemImage: "rectangle.stack")
                   }
                 }
-            case .failure(let error):
-              self.content([])
-                .overlay { self.storageError(error) }
-            }
+              }
+          case .failure(let error):
+            self.content([])
+              .overlay { self.storageError(error) }
           }
-          .modelContainer(container)
-        case .failure(let error):
-          self.content([])
-            .overlay { self.storageError(error) }
-        case nil:
-          self.content([])
         }
       }
     }

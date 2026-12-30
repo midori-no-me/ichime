@@ -26,3 +26,12 @@ gen-anime365: ## Regenerates the Anime365 client with swift-openapi-generator
 		generate "$(ANIME365_KIT_MODULE)/openapi.yaml" \
 		--config "$(ANIME365_KIT_MODULE)/openapi-generator-config.yaml" \
 		--output-directory "$(ANIME365_KIT_MODULE)/Sources/Anime365Kit/Generated"
+
+SHIKIMORI_KIT_MODULE := $(abspath Modules/ShikimoriKit)
+
+.PHONY: gen-shikimori
+gen-shikimori: ## Regenerates the Shikimori client with swift-openapi-generator
+	swift run --package-path $(ANIME365_KIT_MODULE) swift-openapi-generator \
+		generate "$(SHIKIMORI_KIT_MODULE)/openapi.yaml" \
+		--config "$(SHIKIMORI_KIT_MODULE)/openapi-generator-config.yaml" \
+		--output-directory "$(SHIKIMORI_KIT_MODULE)/Sources/ShikimoriKit/Generated"

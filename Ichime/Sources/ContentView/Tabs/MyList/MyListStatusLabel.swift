@@ -11,7 +11,6 @@ struct MyListStatusLabel: View {
   var body: some View {
     Label {
       Text(self.status?.label ?? String(localized: "Список неизвестен"))
-        .foregroundStyle(.secondary)
     } icon: {
       Image(systemName: "circlebadge.fill")
         .foregroundStyle(self.status?.color ?? .secondary)

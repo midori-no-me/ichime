@@ -54,7 +54,6 @@ struct ShowTableRow<MetadataItems: View>: View {
                   ForEach(items.prefix(count)) { item in
                     if item.id != first.id {
                       Text(verbatim: "•")
-                        .foregroundStyle(.secondary)
                         .accessibilityHidden(true)
                     }
 
@@ -66,6 +65,7 @@ struct ShowTableRow<MetadataItems: View>: View {
 
               first
             }
+            .foregroundStyle(.secondary)
             .font(self.metadataFont)
             .lineLimit(1)
           }

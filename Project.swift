@@ -80,6 +80,8 @@ let project: Project = .init(
         "Makefile",
         "Modules/Anime365Kit/openapi-generator-config.yaml",
         "Modules/Anime365Kit/openapi.yaml",
+        "Modules/ShikimoriKit/openapi-generator-config.yaml",
+        "Modules/ShikimoriKit/openapi.yaml",
         "Modules/VideoPlaybackKit/README.md",
         "README.md",
       ],

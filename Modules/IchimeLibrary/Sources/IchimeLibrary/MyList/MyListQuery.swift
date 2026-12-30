@@ -2,6 +2,30 @@ import IchimeAuthSession
 import SwiftData
 import SwiftUI
 
+@MainActor @propertyWrapper
+public struct MyListEntriesQuery: DynamicProperty {
+  // MARK: SwiftUI Properties
+
+  @Environment(AuthSession.self) private var authSession
+  @Query private var records: [MyListRecord]
+
+  // MARK: Computed Properties
+
+  public var wrappedValue: [Int: MyListEntry] {
+    guard let userID = self.authSession.currentUser?.id else { return [:] }
+
+    var entries: [Int: MyListEntry] = [:]
+    for record in self.records where record.userID == userID {
+      entries[record.showID] = record.entry
+    }
+    return entries
+  }
+
+  // MARK: Lifecycle
+
+  public init() {}
+}
+
 public struct MyListQuery<Content: View>: View {
   // MARK: SwiftUI Properties
 

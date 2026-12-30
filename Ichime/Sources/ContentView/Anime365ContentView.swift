@@ -38,7 +38,7 @@ struct Anime365ContentView: View {
 
       Tab(value: .calendar) {
         AppNavigationStack(path: self.$calendarPath) {
-          Text("Календарь")
+          CalendarView()
         }
       } label: {
         Label("Календарь", systemImage: "calendar")

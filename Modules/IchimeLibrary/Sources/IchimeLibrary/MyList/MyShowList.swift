@@ -34,11 +34,9 @@ public final class MyShowList {
 
   // MARK: Properties
 
-  public private(set) var modelContainerResult: Result<ModelContainer, any Error>?
-
   private let authSession: AuthSession
   private let anime365BaseURLRepository: Anime365BaseURLRepository
-  private let store = Task.detached(priority: .utility) { try MyListStore.open() }
+  private var store: Result<MyListStore, any Error>?
 
   private var syncSession: Session?
   private var fullSync: Task<Void, any Error>?
@@ -46,6 +44,24 @@ public final class MyShowList {
   @ObservationIgnored private var titleSyncs: [Int: Task<Void, Never>] = [:]
 
   // MARK: Computed Properties
+
+  public var isStorageReady: Bool {
+    if case .success = self.store {
+      true
+    }
+    else {
+      false
+    }
+  }
+
+  public var storageError: (any Error)? {
+    if case .failure(let error) = self.store {
+      error
+    }
+    else {
+      nil
+    }
+  }
 
   private var client: Client {
     Client.anime365(baseURL: self.anime365BaseURLRepository.baseURL, userAgent: AppInfo.userAgent)
@@ -60,11 +76,6 @@ public final class MyShowList {
   public init(anime365BaseURLRepository: Anime365BaseURLRepository, authSession: AuthSession) {
     self.anime365BaseURLRepository = anime365BaseURLRepository
     self.authSession = authSession
-
-    Task { [weak self, store = self.store] in
-      let result = await store.result
-      self?.modelContainerResult = result.map(\.modelContainer)
-    }
   }
 
   // MARK: Static Functions
@@ -100,11 +111,15 @@ public final class MyShowList {
 
   // MARK: Functions
 
-  public func entry(showID: Int) async throws -> MyListEntry? {
-    guard let session = self.session else { return nil }
+  public func setUpStorage(_ result: Result<ModelContainer, any Error>) {
+    guard self.store == nil else { return }
+    self.store = result.map { MyListStore(modelContext: $0.mainContext) }
+  }
 
-    let entry = try await self.store.value.entry(userID: session.userID, showID: showID)
-    return self.session == session ? entry : nil
+  public func entry(showID: Int) async throws -> MyListEntry? {
+    guard let session = self.session, let store = self.store else { return nil }
+
+    return try store.get().entry(userID: session.userID, showID: showID)
   }
 
   public func syncIfStale() async {
@@ -120,12 +135,15 @@ public final class MyShowList {
   public func sync() async throws {
     let currentSession = self.session
     self.prepare(for: currentSession)
-    guard let session = currentSession, let token = self.authSession.accessToken else { return }
+    guard let session = currentSession, let token = self.authSession.accessToken, let storage = self.store else {
+      return
+    }
 
     if let fullSync = self.fullSync {
       return try await fullSync.value
     }
 
+    let store = try storage.get()
     let client = self.client
     // Later lookups wait for this sync, which waits for earlier lookups.
     let pendingTitles = Array(self.titleSyncs.values)
@@ -141,10 +159,8 @@ public final class MyShowList {
 
       guard self.session == session else { return }
       let entries = try await Self.fetchAll(client: client, token: token)
-      let store = try await self.store.value
       guard self.session == session else { return }
-      try await store.replace(userID: session.userID, entries: entries)
-      guard self.session == session else { return }
+      try store.replace(userID: session.userID, entries: entries)
 
       self.lastFullSyncAt = .now
     }
@@ -159,6 +175,7 @@ public final class MyShowList {
       return await pendingTitle.value
     }
 
+    guard let store = try? self.store?.get() else { return }
     let client = self.client
     let pendingFullSync = self.fullSync
     let job = Task(priority: .utility) {
@@ -181,9 +198,8 @@ public final class MyShowList {
           return
         }
 
-        let store = try await self.store.value
         guard self.session == session else { return }
-        try await store.update(userID: session.userID, showID: showID, entry: entry)
+        try store.update(userID: session.userID, showID: showID, entry: entry)
       }
       catch {
         // A failed background lookup leaves the cached entry available.

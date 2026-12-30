@@ -214,12 +214,10 @@
         if self.horizontalSizeClass == .compact {
           if let date = self.options.sort.date(for: entry) {
             Text(date, format: MyListDateFormatter(style: .compact))
-              .foregroundStyle(.secondary)
           }
 
           if let episodes = self.options.sort.episodeCount(for: entry) {
             Text("\(episodes) эп.")
-              .foregroundStyle(.secondary)
           }
 
           if let score = entry.score {
