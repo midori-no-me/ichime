@@ -70,7 +70,7 @@ struct WatchedConfirmationAlert: ViewModifier {
       .alert(
         confirmation?.episodeLabel ?? "",
         isPresented: self.$showsConfirmation,
-        presenting: confirmation
+        presenting: confirmation,
       ) { entry in
         Button("Отметить просмотренным") {
           self.isMarkingWatched = true

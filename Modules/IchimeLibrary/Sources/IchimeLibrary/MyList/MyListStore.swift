@@ -115,7 +115,7 @@ struct MyListStore {
 
   private func record(userID: Int, showID: Int) throws -> MyListRecord? {
     var descriptor = FetchDescriptor<MyListRecord>(
-      predicate: #Predicate { $0.userID == userID && $0.showID == showID },
+      predicate: #Predicate { $0.userID == userID && $0.showID == showID }
     )
     descriptor.fetchLimit = 1
     return try self.modelContext.fetch(descriptor).first

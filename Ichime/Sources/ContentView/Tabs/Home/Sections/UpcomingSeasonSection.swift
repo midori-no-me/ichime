@@ -42,7 +42,7 @@ struct UpcomingSeasonFeed<Content: View>: View {
         let page = try await self.catalogService.loadUpcomingSeason(
           baseURL: baseURL,
           season: self.season,
-          offset: offset
+          offset: offset,
         )
         return (page.shows, page.nextOffset)
       },

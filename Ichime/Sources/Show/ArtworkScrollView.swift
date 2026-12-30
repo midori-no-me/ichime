@@ -179,7 +179,7 @@ struct ArtworkScrollView<Content: View, Footer: View>: View {
         self.artworkBackground(
           viewportHeight: viewport.size.height,
           insets: insets,
-          transitionHeight: transitionHeight
+          transitionHeight: transitionHeight,
         )
       }
       .scrollBounceBehavior(.always)
@@ -236,7 +236,7 @@ struct ArtworkScrollView<Content: View, Footer: View>: View {
             ArtworkBackdrop(
               image: image,
               frameSize: CGSize(width: geometry.size.width, height: blurHeight),
-              height: height
+              height: height,
             )
             .offset(y: -self.scrollDistance)
             .transition(.opacity)

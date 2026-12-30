@@ -87,7 +87,7 @@ public struct EpisodeTranslationService: Sendable {
     let client = Client.anime365(baseURL: baseURL, userAgent: AppInfo.userAgent)
     switch try await client.markTranslationWatched(
       path: .init(id: translationID),
-      query: .init(accessToken: accessToken)
+      query: .init(accessToken: accessToken),
     ) {
     case .ok:
       return
@@ -174,7 +174,7 @@ public struct EpisodeTranslationService: Sendable {
           limit: pageSize,
           offset: offset,
           fields: Self.requestedFields(fields),
-        ),
+        )
       )
       let page: [Components.Schemas.TranslationWithOptionalFields]
       switch response {
@@ -231,7 +231,7 @@ public struct EpisodeTranslationService: Sendable {
         limit: pageSize,
         offset: offset,
         fields: Self.requestedFields(fields),
-      ),
+      )
     )
 
     switch response {

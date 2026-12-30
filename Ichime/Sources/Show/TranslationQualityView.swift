@@ -203,7 +203,7 @@ extension TranslationQualityView {
         } actions: {
           NavigationLink("Войти") {
             SignInSheet(
-              showsCloseButton: false,
+              showsCloseButton: false
             )
           }
         }
@@ -441,7 +441,7 @@ private struct QualityRow: View {
           description: metadata?.description,
           genre: metadata.flatMap { $0.genres.isEmpty ? nil : $0.genres.joined(separator: ", ") },
           releaseYear: metadata?.year,
-        ),
+        )
       )
     #if os(iOS)
       case .browser:

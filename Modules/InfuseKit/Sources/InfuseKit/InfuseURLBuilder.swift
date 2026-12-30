@@ -31,7 +31,7 @@ public enum InfuseURLBuilder {
     components.percentEncodedQueryItems = items.map { item in
       URLQueryItem(
         name: item.name,
-        value: item.value?.addingPercentEncoding(withAllowedCharacters: self.unreservedQueryCharacters)
+        value: item.value?.addingPercentEncoding(withAllowedCharacters: self.unreservedQueryCharacters),
       )
     }
     return components.url

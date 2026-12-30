@@ -72,7 +72,7 @@ struct ShowScreenshotGallery: View {
             .focusable()
             .frame(
               maxWidth: .infinity,
-              maxHeight: .infinity
+              maxHeight: .infinity,
             )
             .ignoresSafeArea()
             .tag(index)
@@ -112,7 +112,7 @@ struct ShowScreenshotGallery: View {
               self.selectedIndex = index
             }
           },
-        ),
+        )
       )
       .ignoresSafeArea(.container)
     }

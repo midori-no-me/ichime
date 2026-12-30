@@ -210,7 +210,7 @@ struct ShowDetailView: View {
 
           if !show.studios.isEmpty || !show.descriptions.isEmpty {
             ShowStudioAndDescriptionCards(
-              show: show,
+              show: show
             ) { description in
               self.descriptionPresentation = .init(description: description)
             }

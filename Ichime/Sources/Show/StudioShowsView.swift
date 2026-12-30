@@ -34,7 +34,7 @@ struct StudioShowsView: View {
       },
     ) { show in
       ShowPreviewCard(
-        show: show,
+        show: show
       )
     }
 

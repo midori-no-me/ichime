@@ -43,7 +43,7 @@ struct ContentView: View {
       [
         .anime365: Array(self.websitePreferences.anime365.episodeTranslations.activeTypes),
         .hentai365: Array(self.websitePreferences.hentai365.episodeTranslations.activeTypes),
-      ]
+      ],
     )
     .task(id: baseURL) {
       try? await self.authSession.refresh(baseURL: baseURL)

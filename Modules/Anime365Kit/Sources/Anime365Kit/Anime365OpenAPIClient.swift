@@ -8,7 +8,7 @@ extension Client {
       task: URLSessionTask,
       willPerformHTTPRedirection response: HTTPURLResponse,
       newRequest request: URLRequest,
-      completionHandler: @escaping @Sendable (URLRequest?) -> Void
+      completionHandler: @escaping @Sendable (URLRequest?) -> Void,
     ) {
       completionHandler(nil)
     }

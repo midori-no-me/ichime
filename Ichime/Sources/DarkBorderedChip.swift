@@ -82,7 +82,7 @@ struct DarkBorderedChip<Content: View>: View {
   var body: some View {
     let shape = ConcentricRectangle(
       corners: .concentric(minimum: .fixed(self.minimumCornerRadius)),
-      isUniform: true
+      isUniform: true,
     )
 
     self.content

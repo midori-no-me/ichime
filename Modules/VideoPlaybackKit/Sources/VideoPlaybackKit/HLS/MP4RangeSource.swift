@@ -82,7 +82,7 @@ final class MP4RangeSource: Sendable {
     request.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
     let (file, response) = try await self.urlSession.download(
       for: request,
-      delegate: DownloadLimit(count: range.count, expectedStatus: 206)
+      delegate: DownloadLimit(count: range.count, expectedStatus: 206),
     )
     do {
       let prefix = "bytes \(range.lowerBound)-\(range.upperBound - 1)/"

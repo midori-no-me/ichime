@@ -123,7 +123,7 @@ import UIKit
           movie: movie,
           source: source,
           subtitles: textTrack,
-          language: subtitles?.language
+          language: subtitles?.language,
         )
         stream = local
         let playlistURL = try await local.start()

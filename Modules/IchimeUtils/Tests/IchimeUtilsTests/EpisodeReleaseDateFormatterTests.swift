@@ -106,7 +106,7 @@ func formatsEpisodeReleaseDates(
     expectedCompact: String,
     expectedShort: String,
     expectedLong: String,
-  ),
+  )
 ) throws {
   let iso8601 = Date.ISO8601FormatStyle()
   let currentDate = try iso8601.parse(scenario.currentDate)

@@ -39,7 +39,7 @@ func formatsPremiereDateInBothStyles(
     localeIdentifier: String,
     expectedShort: String,
     expectedLong: String,
-  ),
+  )
 ) throws {
   let dateToFormat = try Date.ISO8601FormatStyle().parse(scenario.dateToFormat)
   let locale = Locale(identifier: scenario.localeIdentifier)

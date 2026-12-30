@@ -36,7 +36,7 @@ struct MostPopularFeed<Content: View>: View {
         let page = try await self.catalogService.loadMostPopular(
           website: self.activeWebsite,
           baseURL: baseURL,
-          offset: offset
+          offset: offset,
         )
         return (page.shows, page.nextOffset)
       },

@@ -25,7 +25,7 @@ struct EpisodeDetailSheet: View {
     }
     .modifier(
       WatchedConfirmationAlert(
-        source: .live,
+        source: .live
       )
     )
   }

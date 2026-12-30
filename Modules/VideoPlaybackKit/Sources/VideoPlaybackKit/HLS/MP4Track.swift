@@ -68,19 +68,19 @@ struct MP4Track {
     let newInfo = MP4Box.make(
       "minf",
       infoBoxes.reduce(into: Data()) { $0.append($1.data) }
-        + MP4Box.make("stbl", emptyTable)
+        + MP4Box.make("stbl", emptyTable),
     )
     let mediaBoxes = try MP4Box.children(in: media.payload).filter { $0.type != "minf" && $0.type != "mdhd" }
     let newMedia = MP4Box.make(
       "mdia",
       try Self.zeroDuration(mediaHeader, version0Offset: 16, version1Offset: 24)
-        + mediaBoxes.reduce(into: Data()) { $0.append($1.data) } + newInfo
+        + mediaBoxes.reduce(into: Data()) { $0.append($1.data) } + newInfo,
     )
     let edits = try MP4Box.children(in: track.payload).filter { $0.type == "edts" }
     self.initialization = MP4Box.make(
       "trak",
       try Self.zeroDuration(header, version0Offset: 20, version1Offset: 28)
-        + edits.reduce(into: Data()) { $0.append($1.data) } + newMedia
+        + edits.reduce(into: Data()) { $0.append($1.data) } + newMedia,
     )
   }
 

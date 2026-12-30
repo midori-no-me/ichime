@@ -41,7 +41,7 @@ struct RelatedShowsSection: View {
       retry: self.retry,
     ) { show in
       ShowPreviewCard(
-        show: show,
+        show: show
       )
     }
   }

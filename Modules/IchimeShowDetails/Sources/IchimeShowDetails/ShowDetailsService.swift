@@ -34,7 +34,7 @@ public struct ShowDetailsService {
     if let myAnimeListID = show.myAnimeListID, myAnimeListID > 0 {
       let client = ShikimoriGraphQLClient(
         baseURL: self.shikimoriBaseURLRepository.baseURL,
-        userAgent: AppInfo.userAgent
+        userAgent: AppInfo.userAgent,
       )
       metadata = try? await client.animeMetadata(myAnimeListID: myAnimeListID)
       try Task.checkCancellation()

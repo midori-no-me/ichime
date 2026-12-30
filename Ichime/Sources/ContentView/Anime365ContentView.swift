@@ -69,7 +69,7 @@ struct Anime365ContentView: View {
     }
     .modifier(
       WatchedConfirmationAlert(
-        source: .startup,
+        source: .startup
       )
     )
   }

@@ -17,7 +17,7 @@ actor HLSRangeCache {
     let appName = Bundle.main.infoDictionary?["CFBundleName"] as? String ?? "VideoPlaybackKit"
     let directory = FileManager.default.temporaryDirectory.appending(
       component: "\(appName)HLS",
-      directoryHint: .isDirectory
+      directoryHint: .isDirectory,
     )
     try? FileManager.default.removeItem(at: directory)
     return directory

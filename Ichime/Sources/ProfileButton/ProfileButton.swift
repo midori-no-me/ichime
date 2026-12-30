@@ -200,7 +200,7 @@ struct ProfileButton: View {
           alongsideTransition: nil,
           completion: { [weak self] _ in
             self?.restoreButton()
-          }
+          },
         ) != true {
           self.restoreButton()
         }

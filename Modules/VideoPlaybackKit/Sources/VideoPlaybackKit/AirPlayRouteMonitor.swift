@@ -72,7 +72,15 @@
         else { continue }
 
         var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
-        if getnameinfo(address, socklen_t(address.pointee.sa_len), &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST)
+        if getnameinfo(
+          address,
+          socklen_t(address.pointee.sa_len),
+          &host,
+          socklen_t(host.count),
+          nil,
+          0,
+          NI_NUMERICHOST,
+        )
           == 0
         {
           return String(decoding: host.prefix(while: { $0 != 0 }).map(UInt8.init(bitPattern:)), as: UTF8.self)

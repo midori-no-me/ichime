@@ -180,7 +180,7 @@ import Network
     else {
       _ = try? await self.send(
         Data("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".utf8),
-        on: connection
+        on: connection,
       )
       return
     }
@@ -240,7 +240,10 @@ import Network
     let segments = self.movie.segments.enumerated().map { index, segment in
       HLSPlaylist.MediaSegment(duration: segment.duration, uri: "\(index).\(fileExtension)")
     }
-    return HLSPlaylist.vodMediaPlaylist(segments: segments, mediaInitializationSectionURI: subtitles ? nil : "init.mp4")
+    return HLSPlaylist.vodMediaPlaylist(
+      segments: segments,
+      mediaInitializationSectionURI: subtitles ? nil : "init.mp4",
+    )
   }
 
   private func send(_ data: Data, on connection: NWConnection) async throws {
@@ -254,7 +257,7 @@ import Network
           else {
             continuation.resume()
           }
-        }
+        },
       )
     }
   }

@@ -127,7 +127,13 @@ struct MP4Movie {
         throw HLSStreamError.unsupportedMP4
       }
       result.append(
-        Segment(start: start, duration: boundary - start, video: first..<end, audio: firstAudio..<nextAudio, size: size)
+        Segment(
+          start: start,
+          duration: boundary - start,
+          video: first..<end,
+          audio: firstAudio..<nextAudio,
+          size: size,
+        )
       )
       firstAudio = nextAudio
     }
