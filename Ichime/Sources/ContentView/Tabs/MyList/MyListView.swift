@@ -19,6 +19,28 @@ struct MyListView: View {
     case loaded([MyListEntry])
     case failed(any Error)
     case authenticationRequired
+
+    // MARK: Nested Types
+
+    enum Phase: Equatable {
+      case loading
+      case syncing
+      case loaded
+      case failed
+      case authenticationRequired
+    }
+
+    // MARK: Computed Properties
+
+    var phase: Phase {
+      switch self {
+      case .loading: .loading
+      case .syncing: .syncing
+      case .loaded: .loaded
+      case .failed: .failed
+      case .authenticationRequired: .authenticationRequired
+      }
+    }
   }
 
   #if os(iOS)
@@ -223,7 +245,12 @@ struct MyListView: View {
           }
       #endif
     }
-    .overlay { self.statusView(loadState, isEmpty: sections.isEmpty) }
+    .overlay {
+      self.statusView(loadState, isEmpty: sections.isEmpty)
+        .id(loadState.phase)
+        .transition(.opacity)
+    }
+    .animation(.default, value: loadState.phase)
     .adaptiveSheet(item: self.$selectedEntry) { entry in
       MyListEntrySheet(showID: entry.id)
     }
