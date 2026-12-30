@@ -23,7 +23,6 @@ struct ShowTableRow<MetadataItems: View>: View {
     private let artworkAndTextSpacing: CGFloat = 12
     private let titlesSpacing: CGFloat = 2
     private let metadataSpacing: CGFloat = 6
-
   #endif
 
   // MARK: Content Properties
@@ -76,12 +75,6 @@ struct ShowTableRow<MetadataItems: View>: View {
 }
 
 private struct ShowTableRowArtwork: View {
-  // MARK: SwiftUI Properties
-
-  #if os(iOS)
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-  #endif
-
   // MARK: Properties
 
   let imageURL: URL?

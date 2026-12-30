@@ -68,10 +68,6 @@ struct MyListStore {
 
   // MARK: Functions
 
-  func entry(userID: Int, showID: Int) throws -> MyListEntry? {
-    try self.record(userID: userID, showID: showID)?.entry
-  }
-
   func replace(userID: Int, entries: [Int: MyListEntry]) throws {
     try self.write {
       var remaining = entries

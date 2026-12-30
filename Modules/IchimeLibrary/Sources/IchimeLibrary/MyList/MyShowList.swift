@@ -116,12 +116,6 @@ public final class MyShowList {
     self.store = result.map { MyListStore(modelContext: $0.mainContext) }
   }
 
-  public func entry(showID: Int) async throws -> MyListEntry? {
-    guard let session = self.session, let store = self.store else { return nil }
-
-    return try store.get().entry(userID: session.userID, showID: showID)
-  }
-
   public func syncIfStale() async {
     if self.syncSession == self.session, let lastFullSyncAt = self.lastFullSyncAt,
       lastFullSyncAt.duration(to: .now) < .seconds(60)
