@@ -203,6 +203,7 @@ public struct ShowService {
       let page = try await self.list(
         baseURL: baseURL,
         offset: pageOffset,
+        limit: 100,
         fields: lookupFields,
         myAnimeListIDs: ids,
       )
