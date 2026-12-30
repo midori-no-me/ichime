@@ -2,6 +2,7 @@ import Anime365Kit
 import Foundation
 import IchimeAuthSession
 import IchimeSettings
+import IchimeUtils
 import Observation
 import SwiftData
 
@@ -47,7 +48,7 @@ public final class MyShowList {
   // MARK: Computed Properties
 
   private var client: Client {
-    Client.anime365(baseURL: self.anime365BaseURLRepository.baseURL)
+    Client.anime365(baseURL: self.anime365BaseURLRepository.baseURL, userAgent: AppInfo.userAgent)
   }
 
   private var session: Session? {

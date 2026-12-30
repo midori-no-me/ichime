@@ -12,6 +12,7 @@ let package = Package(
     .package(path: "../IchimeAuthSession"),
     .package(path: "../IchimeSettings"),
     .package(path: "../IchimeShow"),
+    .package(path: "../IchimeUtils"),
     .package(url: "https://github.com/apple/swift-collections.git", exact: "1.7.8"),
   ],
   targets: [
@@ -22,6 +23,7 @@ let package = Package(
         "IchimeAuthSession",
         "IchimeSettings",
         "IchimeShow",
+        "IchimeUtils",
         .product(name: "OrderedCollections", package: "swift-collections"),
       ],
     )

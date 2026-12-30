@@ -1,5 +1,6 @@
 import Anime365Kit
 import Foundation
+import IchimeUtils
 import ShikimoriKit
 
 @MainActor
@@ -96,7 +97,7 @@ public struct ShowService {
   // MARK: Functions
 
   public func get(id: Int, baseURL: URL, fields: Set<Field>? = nil) async throws -> Show {
-    let client = Client.anime365(baseURL: baseURL)
+    let client = Client.anime365(baseURL: baseURL, userAgent: AppInfo.userAgent)
     let response = try await client.getSeries(
       path: .init(id: id),
       query: .init(fields: Self.requestedFields(fields)),
@@ -128,7 +129,7 @@ public struct ShowService {
     isAiring: Bool? = nil,
     year: Int? = nil,
   ) async throws -> Page {
-    let client = Client.anime365(baseURL: baseURL)
+    let client = Client.anime365(baseURL: baseURL, userAgent: AppInfo.userAgent)
     let response = try await client.listSeries(
       query: .init(
         limit: limit,

@@ -1,5 +1,6 @@
 import Anime365Kit
 import Foundation
+import IchimeUtils
 
 struct EpisodeService: Sendable {
   // MARK: Nested Types
@@ -52,7 +53,7 @@ struct EpisodeService: Sendable {
 
   /// Omitting `fields` uses the server's default field selection.
   func get(id: Int, baseURL: URL, fields: Set<Field>? = nil) async throws -> Episode {
-    let client = Client.anime365(baseURL: baseURL)
+    let client = Client.anime365(baseURL: baseURL, userAgent: AppInfo.userAgent)
     let response = try await client.getEpisode(
       path: .init(id: id),
       query: .init(fields: Self.requestedFields(fields)),

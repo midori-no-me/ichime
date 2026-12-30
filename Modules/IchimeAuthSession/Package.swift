@@ -9,6 +9,7 @@ let package = Package(
   ],
   dependencies: [
     .package(path: "../Anime365Kit"),
+    .package(path: "../IchimeUtils"),
     .package(path: "../Keychain"),
     .package(url: "https://github.com/apple/swift-openapi-runtime", exact: "1.13.4"),
     .package(url: "https://github.com/fatbobman/ObservableDefaults.git", exact: "1.8.10"),
@@ -18,6 +19,7 @@ let package = Package(
       name: "IchimeAuthSession",
       dependencies: [
         "Anime365Kit",
+        "IchimeUtils",
         "Keychain",
         .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"),
         .product(name: "ObservableDefaults", package: "ObservableDefaults"),

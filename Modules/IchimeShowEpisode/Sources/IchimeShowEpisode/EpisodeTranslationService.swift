@@ -3,6 +3,7 @@ import Foundation
 import IchimeAuthSession
 import IchimeSettings
 import IchimeShow
+import IchimeUtils
 
 public struct EpisodeTranslationService: Sendable {
   // MARK: Nested Types
@@ -83,7 +84,7 @@ public struct EpisodeTranslationService: Sendable {
   public func markWatched(translationID: Int, baseURL: URL) async throws {
     guard let accessToken = self.authSession.accessToken else { throw MarkWatchedError.authenticationRequired }
 
-    let client = Client.anime365(baseURL: baseURL)
+    let client = Client.anime365(baseURL: baseURL, userAgent: AppInfo.userAgent)
     switch try await client.markTranslationWatched(
       path: .init(id: translationID),
       query: .init(accessToken: accessToken)
@@ -104,7 +105,7 @@ public struct EpisodeTranslationService: Sendable {
   ) async throws -> EpisodeTranslationPlayback {
     guard let accessToken = self.authSession.accessToken else { throw PlaybackError.authenticationRequired }
 
-    let client = Client.anime365(baseURL: baseURL)
+    let client = Client.anime365(baseURL: baseURL, userAgent: AppInfo.userAgent)
     let response = try await client.getTranslationEmbed(
       path: .init(id: translationID),
       query: .init(accessToken: accessToken),
@@ -154,7 +155,7 @@ public struct EpisodeTranslationService: Sendable {
     activeTypes: [EpisodeTranslationType],
   ) async throws -> [EpisodeTranslation] {
     let types = EpisodeTranslation.Kind.apiTypes(for: activeTypes)
-    let client = Client.anime365(baseURL: baseURL)
+    let client = Client.anime365(baseURL: baseURL, userAgent: AppInfo.userAgent)
     let pageSize = 100
     let fields: Set<Field> = [
       .id, .kind, .typeKind, .typeLang, .authorsSummary, .height, .qualityType, .priority, .seriesID,
@@ -221,7 +222,7 @@ public struct EpisodeTranslationService: Sendable {
 
     let types = EpisodeTranslation.Kind.apiTypes(for: activeTypes)
     let pageSize = 24
-    let client = Client.anime365(baseURL: baseURL)
+    let client = Client.anime365(baseURL: baseURL, userAgent: AppInfo.userAgent)
     let response = try await client.listTranslations(
       query: .init(
         feed: .recent,

@@ -10,6 +10,7 @@ let package = Package(
   dependencies: [
     .package(path: "../Anime365Kit"),
     .package(path: "../IchimeSettings"),
+    .package(path: "../IchimeUtils"),
     .package(path: "../ShikimoriKit"),
     .package(url: "https://github.com/apple/swift-collections.git", exact: "1.7.8"),
   ],
@@ -19,6 +20,7 @@ let package = Package(
       dependencies: [
         "Anime365Kit",
         "IchimeSettings",
+        "IchimeUtils",
         "ShikimoriKit",
         .product(name: "OrderedCollections", package: "swift-collections"),
       ],

@@ -3,6 +3,7 @@ import Foundation
 import IchimeAuthSession
 import IchimeSettings
 import IchimeShow
+import IchimeUtils
 
 @MainActor
 public struct CurrentlyWatchingService {
@@ -57,7 +58,7 @@ public struct CurrentlyWatchingService {
     }
 
     let baseURL = self.anime365BaseURLRepository.baseURL
-    let client = Client.anime365(baseURL: baseURL)
+    let client = Client.anime365(baseURL: baseURL, userAgent: AppInfo.userAgent)
     let items: [Components.Schemas.WatchNextItem]
 
     switch try await client.getWatchNext(query: .init(accessToken: accessToken, limit: self.pageSize, offset: offset)) {

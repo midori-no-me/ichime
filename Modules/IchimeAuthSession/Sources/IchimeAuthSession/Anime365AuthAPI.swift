@@ -1,5 +1,6 @@
 import Anime365Kit
 import Foundation
+import IchimeUtils
 import OpenAPIRuntime
 
 public enum IssueAccessTokenError: LocalizedError {
@@ -77,7 +78,7 @@ struct Anime365AuthAPI: Sendable {
   // MARK: Functions
 
   func issueAccessToken(baseURL: URL, email: String, password: String) async throws(IssueAccessTokenError) -> String {
-    let client = Client.anime365(baseURL: baseURL)
+    let client = Client.anime365(baseURL: baseURL, userAgent: AppInfo.userAgent)
 
     do {
       switch try await client.login(query: .init(app: self.appID, email: email, password: password)) {
@@ -109,7 +110,7 @@ struct Anime365AuthAPI: Sendable {
   }
 
   func getCurrentUser(baseURL: URL, accessToken: String) async throws(GetCurrentUserError) -> CurrentUser {
-    let client = Client.anime365(baseURL: baseURL)
+    let client = Client.anime365(baseURL: baseURL, userAgent: AppInfo.userAgent)
 
     do {
       switch try await client.getMe(query: .init(accessToken: accessToken)) {
