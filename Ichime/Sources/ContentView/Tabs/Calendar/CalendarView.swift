@@ -60,76 +60,41 @@ struct CalendarView: View {
   // MARK: Content Properties
 
   var body: some View {
-    self.scrollableView
-      #if os(iOS)
-        .navigationTitle("Календарь")
-        .navigationSubtitle(Text(self.filter.title))
-        .toolbar {
-          if self.authSession.currentUser != nil {
-            ToolbarItem {
-              self.filterMenu
-            }
-          }
-        }
-      #endif
-      .overlay { self.statusView }
-      .task(id: [self.websiteBaseURLs.anime365, self.shikimoriBaseURL]) {
-        await self.load()
-      }
-      .onAppear {
-        self.reportAnalyticsEvent(.screenView(.calendar))
-      }
-      .refreshable {
-        await self.load(showLoading: false)
-      }
-      #if os(iOS)
-        // Apply .searchable after .refreshable to prevent layout bugs.
-        .searchable(text: self.$searchText, prompt: "Поиск по календарю")
-      #endif
-  }
-
-  private var scrollableView: some View {
-    #if os(tvOS)
-      ScrollView(.vertical) {
-        LazyVStack(alignment: .leading, spacing: LayoutSpacing.section) {
+    Group {
+      #if os(tvOS)
+        self.scrollableView {
           TVToolbar(title: Text("Календарь"), subtitle: Text(self.filter.title)) {
             if self.authSession.currentUser != nil {
               self.filterMenu
             }
           }
-
-          if case .loaded(let episodes) = self.loadState {
-            let sections = self.visibleSections(for: episodes)
-
-            ForEach(sections.elements, id: \.key) { _, episodes in
-              VStack(alignment: .leading) {
-                Section(header: SectionHeader(Text(episodes[0].releaseDate, format: MyListDateFormatter()))) {
-                  ScrollView(.horizontal) {
-                    ShowCardHStack(cards: episodes, loadMore: nil, renderCard: self.card)
-                  }
-                  .scrollIndicators(.hidden)
-                  .scrollClipDisabled()
-                }
+        }
+      #else
+        self.scrollableView
+          .navigationTitle("Календарь")
+          .navigationSubtitle(Text(self.filter.title))
+          .toolbar {
+            if self.authSession.currentUser != nil {
+              ToolbarItem {
+                self.filterMenu
               }
-              .focusSection()
             }
           }
-        }
-      }
-      .scrollClipDisabled()
-    #else
-      List {
-        if case .loaded(let episodes) = self.loadState {
-          let sections = self.visibleSections(for: episodes)
-
-          ForEach(sections.elements, id: \.key) { _, episodes in
-            Section(header: Text(episodes[0].releaseDate, format: MyListDateFormatter())) {
-              ForEach(episodes, id: \.self, content: self.row)
-            }
-          }
-        }
-      }
-      .listStyle(.inset)
+      #endif
+    }
+    .overlay { self.statusView }
+    .task(id: [self.websiteBaseURLs.anime365, self.shikimoriBaseURL]) {
+      await self.load()
+    }
+    .onAppear {
+      self.reportAnalyticsEvent(.screenView(.calendar))
+    }
+    .refreshable {
+      await self.load(showLoading: false)
+    }
+    #if os(iOS)
+      // Apply .searchable after .refreshable to prevent layout bugs.
+      .searchable(text: self.$searchText, prompt: "Поиск по календарю")
     #endif
   }
 
@@ -184,6 +149,49 @@ struct CalendarView: View {
   }
 
   // MARK: Content Methods
+
+  #if os(tvOS)
+    private func scrollableView<Toolbar: View>(@ViewBuilder toolbar: () -> Toolbar) -> some View {
+      ScrollView(.vertical) {
+        LazyVStack(alignment: .leading, spacing: LayoutSpacing.section) {
+          toolbar()
+
+          if case .loaded(let episodes) = self.loadState {
+            let sections = self.visibleSections(for: episodes)
+
+            ForEach(sections.elements, id: \.key) { _, episodes in
+              VStack(alignment: .leading) {
+                Section(header: SectionHeader(Text(episodes[0].releaseDate, format: MyListDateFormatter()))) {
+                  ScrollView(.horizontal) {
+                    ShowCardHStack(cards: episodes, loadMore: nil, renderCard: self.card)
+                  }
+                  .scrollIndicators(.hidden)
+                  .scrollClipDisabled()
+                }
+              }
+              .focusSection()
+            }
+          }
+        }
+      }
+      .scrollClipDisabled()
+    }
+  #else
+    private var scrollableView: some View {
+      List {
+        if case .loaded(let episodes) = self.loadState {
+          let sections = self.visibleSections(for: episodes)
+
+          ForEach(sections.elements, id: \.key) { _, episodes in
+            Section(header: Text(episodes[0].releaseDate, format: MyListDateFormatter())) {
+              ForEach(episodes, id: \.self, content: self.row)
+            }
+          }
+        }
+      }
+      .listStyle(.inset)
+    }
+  #endif
 
   #if os(tvOS)
     private func card(_ entry: CalendarEpisode) -> some View {
