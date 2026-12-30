@@ -1,16 +1,27 @@
-#if os(iOS)
-  import Anime365Kit
-  import IchimeAuthSession
-  import IchimeCore
-  import IchimeLibrary
-  import IchimeSettings
-  import IchimeUtils
-  import OrderedCollections
-  import SwiftUI
+import Anime365Kit
+import IchimeAnalytics
+import IchimeAuthSession
+import IchimeCore
+import IchimeLibrary
+import IchimeSettings
+import IchimeUtils
+import OrderedCollections
+import SwiftUI
 
-  struct MyListView: View {
-    // MARK: Nested Types
+struct MyListView: View {
+  // MARK: Nested Types
 
+  private typealias Sections = OrderedDictionary<MyListSection?, [MyListEntry]>
+
+  private enum LoadState {
+    case loading
+    case syncing
+    case loaded([MyListEntry])
+    case failed(any Error)
+    case authenticationRequired
+  }
+
+  #if os(iOS)
     private enum Column: String, CaseIterable {
       case episodes
       case score
@@ -68,93 +79,180 @@
         }
       }
     }
+  #endif
 
-    // MARK: SwiftUI Properties
+  // MARK: SwiftUI Properties
 
-    @Environment(\.preferredTitleLanguageOrder) private var titleLanguages
-    @Environment(.authSession) private var authSession
+  @Environment(.activeWebsite) private var activeWebsite
+  @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
+  @Environment(\.myListSyncService) private var myListSyncService
+  @Environment(.authSession) private var authSession
+  @Environment(\.preferredTitleLanguageOrder) private var titleLanguages
+  #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.websiteBaseURLs) private var websiteBaseURLs
     @AppStorage("myListColumns") private var columnCustomization: TableColumnCustomization<MyListEntry>
-    @State private var selectedEntry: MyListEntry?
+  #endif
+  @AppStorage("myListFilter") private var filter: MyListStatus?
+  @AppStorage("myListSort") private var sort: MyListSort = .title
+  @AppStorage("myListSortReversed") private var reversesSort = false
+  @State private var selectedEntry: MyListEntry?
+  @State private var refreshFailure: (sessionID: UUID, error: any Error)?
 
-    // MARK: Properties
+  // MARK: Properties
 
-    private var options = MyListOptions()
-    private let metadataIconSpacing: CGFloat = 4
+  @MyListEntriesQuery private var myListEntries: [Int: MyListEntry]
+  private let metadataIconSpacing: CGFloat = 4
 
-    // MARK: Computed Properties
+  // MARK: Computed Properties
 
+  private var loadState: LoadState {
+    guard self.authSession.currentUser != nil else { return .authenticationRequired }
+
+    if let error = self.myListSyncService.storageError {
+      return .failed(error)
+    }
+    guard self.myListSyncService.isStorageReady else {
+      return .loading
+    }
+
+    if self.myListSyncService.isSyncing {
+      return .syncing
+    }
+
+    if let failure = self.refreshFailure, failure.sessionID == self.authSession.sessionID {
+      return .failed(failure.error)
+    }
+
+    switch self.$myListEntries.result {
+    case .success(let entries): return .loaded(entries)
+    case .failure(let error): return .failed(error)
+    }
+  }
+
+  private var filterLabel: String { self.filter?.label ?? String(localized: "Все тайтлы") }
+
+  private var showsCompactMetadata: Bool {
+    #if os(tvOS)
+      true
+    #else
+      self.horizontalSizeClass == .compact
+    #endif
+  }
+
+  #if os(iOS)
     private var tableSortOrder: Binding<[MyListSortComparator]> {
       Binding {
-        var comparator = self.comparator(for: self.options.sort)
-        if self.options.reversesSort {
+        var comparator = self.comparator(for: self.sort)
+        if self.reversesSort {
           comparator.order = comparator.order == .forward ? .reverse : .forward
         }
         return [comparator]
       } set: { comparators in
         guard let comparator = comparators.first else { return }
 
-        self.options.sort = comparator.sort
-        self.options.reversesSort = comparator.order != comparator.sort.defaultOrder
-      }
-    }
-
-    // MARK: Content Properties
-
-    var body: some View {
-      MyListContent(filter: self.options.filter, selectedEntry: self.$selectedEntry) { entries in
-        self.list(entries: entries)
-      }
-    }
-
-    private var columnsMenu: some View {
-      Menu("Столбцы", systemImage: "ellipsis") {
-        ForEach(Column.allCases, id: \.self) { column in
-          Toggle(column.title, isOn: self.columnVisibility(column))
-            .menuActionDismissBehavior(.disabled)
+        withAnimation {
+          self.sort = comparator.sort
+          self.reversesSort = comparator.order != comparator.sort.defaultOrder
         }
       }
     }
+  #endif
 
-    // MARK: Content Methods
+  // MARK: Content Properties
 
-    private func list(entries: [MyListEntry]) -> some View {
-      let sections = self.options.sort.sections(for: entries, reversed: self.options.reversesSort) { entry in
-        entry.title.preferredTitle(using: self.titleLanguages)
+  var body: some View {
+    let loadState = self.loadState
+    let sections =
+      if case .loaded(let entries) = loadState {
+        self.visibleSections(for: entries)
       }
+      else {
+        Sections()
+      }
+    let entryCount = sections.values.reduce(0) { $0 + $1.count }
 
-      return self.scrollableContent(sections)
-        .toolbar {
-          ToolbarItemGroup {
-            MyListFilterMenu(filter: self.options.$filter)
+    Group {
+      #if os(tvOS)
+        self.scrollableView(sections) {
+          TVToolbar(title: Text("Мой список"), subtitle: self.subtitle(entryCount: entryCount)) {
+            MyListFilterMenu(filter: self.$filter)
 
-            MyListSortMenu(sort: self.options.$sort, reversesSort: self.options.$reversesSort)
-
-            if self.horizontalSizeClass == .regular {
-              self.columnsMenu
-            }
+            MyListSortMenu(sort: self.$sort, reversesSort: self.$reversesSort)
           }
-
-          ToolbarSpacer()
-
-          if let user = self.authSession.currentUser {
+        }
+      #else
+        self.scrollableView(sections)
+          .navigationTitle("Мой список")
+          .navigationSubtitle(self.subtitle(entryCount: entryCount))
+          .toolbar {
             ToolbarItemGroup {
-              ShareLink(
-                item: animeListWebsiteURL(
-                  baseURL: self.websiteBaseURLs.anime365,
-                  userID: user.id,
-                  filter: self.options.filter?.websiteFilter,
+              MyListFilterMenu(filter: self.$filter)
+
+              MyListSortMenu(sort: self.$sort, reversesSort: self.$reversesSort)
+
+              if self.horizontalSizeClass == .regular {
+                self.columnsMenu
+              }
+            }
+
+            ToolbarSpacer()
+
+            if let user = self.authSession.currentUser {
+              ToolbarItemGroup {
+                ShareLink(
+                  item: animeListWebsiteURL(
+                    baseURL: self.websiteBaseURLs.anime365,
+                    userID: user.id,
+                    filter: self.filter?.websiteFilter,
+                  )
                 )
-              )
+              }
             }
           }
-        }
-        .navigationTitle("Мой список")
-        .navigationSubtitle(self.subtitle(entryCount: entries.count))
+      #endif
     }
+    .overlay { self.statusView(loadState, isEmpty: sections.isEmpty) }
+    .adaptiveSheet(item: self.$selectedEntry) { entry in
+      MyListEntrySheet(showID: entry.id)
+    }
+    .onAppear {
+      self.refreshFailure = nil
+      self.reportAnalyticsEvent(.screenView(.myList(website: self.activeWebsite)))
+    }
+    .refreshable {
+      Task { await self.refresh() }
+    }
+  }
 
-    private func scrollableContent(_ sections: OrderedDictionary<MyListSection?, [MyListEntry]>) -> some View {
+  // MARK: Content Methods
+
+  #if os(tvOS)
+    private func scrollableView<Toolbar: View>(_ sections: Sections, @ViewBuilder toolbar: () -> Toolbar) -> some View {
+      ScrollView(.vertical) {
+        LazyVStack(alignment: .leading, spacing: LayoutSpacing.section) {
+          toolbar()
+
+          ForEach(sections.elements, id: \.key) { section, entries in
+            VStack(alignment: .leading) {
+              if let section {
+                SectionHeader(LocalizedStringKey(section.label))
+              }
+
+              LazyVStack(spacing: 28) {
+                ForEach(entries) { entry in
+                  self.row(entry)
+                }
+              }
+            }
+            .focusSection()
+          }
+        }
+      }
+      .scrollClipDisabled()
+    }
+  #else
+    private func scrollableView(_ sections: Sections) -> some View {
       Table(of: MyListEntry.self, sortOrder: self.tableSortOrder, columnCustomization: self.$columnCustomization) {
         TableColumn("Название", sortUsing: self.comparator(for: .title)) { entry in
           self.row(entry)
@@ -192,45 +290,116 @@
       }
     }
 
-    private func row(_ entry: MyListEntry) -> some View {
-      Button {
-        self.selectedEntry = entry
-      } label: {
-        self.rowDetails(entry)
-          .contentShape(Rectangle())
+    private var columnsMenu: some View {
+      Menu("Столбцы", systemImage: "ellipsis") {
+        ForEach(Column.allCases, id: \.self) { column in
+          Toggle(column.title, isOn: self.columnVisibility(column))
+            .menuActionDismissBehavior(.disabled)
+        }
       }
-      .buttonStyle(.plain)
     }
+  #endif
 
-    private func rowDetails(_ entry: MyListEntry) -> some View {
-      ShowTableRow(
-        imageURL: entry.posterURL,
-        smallImageURL: nil,
-        primaryTitle: entry.title.preferredTitle(using: self.titleLanguages),
-        secondaryTitle: entry.title.secondaryTitle(using: self.titleLanguages),
-      ) {
-        MyListStatusLabel(status: entry.status)
-          .labelIconToTitleSpacing(self.metadataIconSpacing)
-
-        if self.horizontalSizeClass == .compact {
-          if let date = self.options.sort.date(for: entry) {
-            Text(date, format: MyListDateFormatter(style: .compact))
-          }
-
-          if let episodes = self.options.sort.episodeCount(for: entry) {
-            Text("\(episodes) эп.")
-          }
-
-          if let score = entry.score {
-            MyListScoreLabel(score: score, iconSpacing: self.metadataIconSpacing)
+  @ViewBuilder
+  private func statusView(_ loadState: LoadState, isEmpty: Bool) -> some View {
+    switch loadState {
+    case .loading:
+      self.statusPlaceholder { ProgressView() }
+    case .syncing:
+      self.statusPlaceholder { ProgressView("Синхронизация") }
+    case .failed(let error):
+      ErrorContentUnavailableView(error) {
+        Button("Обновить") {
+          Task { await self.refresh() }
+        }
+      }
+    case .authenticationRequired:
+      self.statusPlaceholder {
+        ContentUnavailableView(
+          "Войдите в аккаунт",
+          systemImage: "person.crop.circle",
+          description: Text("После входа здесь появится ваш список Anime 365."),
+        )
+      }
+    case .loaded:
+      if isEmpty {
+        self.statusPlaceholder {
+          ContentUnavailableView {
+            Label("Список пуст", systemImage: "rectangle.stack")
+          } actions: {
+            Button("Обновить") {
+              Task { await self.refresh() }
+            }
           }
         }
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
     }
+  }
 
-    // MARK: Functions
+  private func statusPlaceholder<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+    #if os(tvOS)
+      content()
+        .focusable()
+    #else
+      content()
+        .allowsHitTesting(false)
+    #endif
+  }
 
+  private func row(_ entry: MyListEntry) -> some View {
+    Button {
+      self.selectedEntry = entry
+    } label: {
+      self.rowDetails(entry)
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+  }
+
+  private func rowDetails(_ entry: MyListEntry) -> some View {
+    ShowTableRow(
+      imageURL: entry.posterURL,
+      smallImageURL: nil,
+      primaryTitle: entry.title.preferredTitle(using: self.titleLanguages),
+      secondaryTitle: entry.title.secondaryTitle(using: self.titleLanguages),
+    ) {
+      MyListStatusLabel(status: entry.status)
+        .labelIconToTitleSpacing(self.metadataIconSpacing)
+
+      if self.showsCompactMetadata {
+        if let date = self.sort.date(for: entry) {
+          Text(date, format: MyListDateFormatter(style: .compact))
+        }
+
+        if let episodes = self.sort.episodeCount(for: entry) {
+          Text("\(episodes) эп.")
+        }
+
+        if let score = entry.score {
+          MyListScoreLabel(score: score, iconSpacing: self.metadataIconSpacing)
+        }
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  // MARK: Functions
+
+  private func visibleSections(for entries: [MyListEntry]) -> Sections {
+    let filteredEntries =
+      if let filter = self.filter {
+        entries.filter { $0.status == filter }
+      }
+      else {
+        entries
+      }
+
+    return self.sort.sections(for: filteredEntries, reversed: self.reversesSort) { entry in
+      entry.title.preferredTitle(using: self.titleLanguages)
+    }
+  }
+
+  #if os(iOS)
     private func comparator(for sort: MyListSort) -> MyListSortComparator {
       MyListSortComparator(sort: sort, titleLanguages: self.titleLanguages, order: sort.defaultOrder)
     }
@@ -240,17 +409,58 @@
         let visibility = self.columnCustomization[visibility: column.rawValue]
         return (visibility == .automatic ? column.defaultVisibility : visibility) == .visible
       } set: { isVisible in
-        self.columnCustomization[visibility: column.rawValue] = isVisible ? .visible : .hidden
+        withAnimation {
+          self.columnCustomization[visibility: column.rawValue] = isVisible ? .visible : .hidden
+        }
       }
     }
+  #endif
 
-    private func subtitle(entryCount: Int) -> Text {
-      if self.horizontalSizeClass == .compact {
-        Text("\(self.options.filterLabel): \(entryCount) • \(self.options.sort.label)")
-      }
-      else {
-        Text("\(self.options.filterLabel): \(entryCount)")
-      }
+  private func subtitle(entryCount: Int) -> Text {
+    if self.showsCompactMetadata {
+      Text("\(self.filterLabel): \(entryCount) • \(self.sort.label)")
+    }
+    else {
+      Text("\(self.filterLabel): \(entryCount)")
     }
   }
-#endif
+
+  private func refresh() async {
+    guard !Task.isCancelled else { return }
+
+    let sessionID = self.authSession.sessionID
+    self.refreshFailure = nil
+
+    do {
+      try await self.myListSyncService.sync()
+    }
+    catch {
+      guard !Task.isCancelled, self.authSession.sessionID == sessionID else { return }
+
+      self.refreshFailure = (sessionID, error)
+    }
+  }
+}
+
+private struct MyListEntrySheet: View {
+  // MARK: SwiftUI Properties
+
+  @Environment(\.dismiss) private var dismiss
+
+  // MARK: Properties
+
+  let showID: Int
+
+  // MARK: Content Properties
+
+  var body: some View {
+    VStack {
+      Text("ID тайтла: \(self.showID)")
+
+      Button("Закрыть") {
+        self.dismiss()
+      }
+    }
+    .padding()
+  }
+}

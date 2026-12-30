@@ -63,6 +63,10 @@ public final class MyListSyncService {
     }
   }
 
+  public var isSyncing: Bool {
+    self.fullSync != nil && self.syncSession == self.session
+  }
+
   private var client: Client {
     Client.anime365(baseURL: self.anime365BaseURLRepository.baseURL, userAgent: AppInfo.userAgent)
   }

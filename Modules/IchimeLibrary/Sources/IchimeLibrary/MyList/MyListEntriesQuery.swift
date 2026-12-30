@@ -21,6 +21,15 @@ public struct MyListEntriesQuery: DynamicProperty {
 
   public var projectedValue: Self { self }
 
+  public var result: Result<[MyListEntry], any Error> {
+    let records = self.currentUserRecords
+    if let error = self._records.fetchError {
+      return .failure(error)
+    }
+
+    return .success(records.map(\.entry))
+  }
+
   private var currentUserRecords: [MyListRecord] {
     guard let userID = self.authSession.currentUser?.id else { return [] }
 
@@ -30,16 +39,4 @@ public struct MyListEntriesQuery: DynamicProperty {
   // MARK: Lifecycle
 
   public init() {}
-
-  // MARK: Functions
-
-  public func result(status: MyListStatus?) -> Result<[MyListEntry], any Error> {
-    let records = self.currentUserRecords
-    if let error = self._records.fetchError {
-      return .failure(error)
-    }
-
-    let matchingRecords = status.map { status in records.filter { $0.status == status.rawValue } } ?? records
-    return .success(matchingRecords.map(\.entry))
-  }
 }
