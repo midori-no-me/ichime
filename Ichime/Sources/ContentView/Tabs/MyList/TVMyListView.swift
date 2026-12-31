@@ -149,6 +149,7 @@
                   self.row(entry)
                 }
               }
+              .sectionIndexLabel(section.indexLabel)
             }
             else {
               ForEach(entries) { entry in
