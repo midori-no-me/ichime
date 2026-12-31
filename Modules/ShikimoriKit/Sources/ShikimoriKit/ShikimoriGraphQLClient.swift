@@ -92,6 +92,8 @@ public struct ShikimoriGraphQLClient: Sendable {
     self.endpoint =
       baseURL
       .appendingPathComponent("api", isDirectory: true)
+      .appendingPathComponent("v3", isDirectory: true)
+      .appendingPathComponent("titles", isDirectory: true)
       .appendingPathComponent("graphql", isDirectory: false)
     self.userAgent = userAgent
     self.session = session

@@ -14,8 +14,8 @@ public import Foundation
 public protocol APIProtocol: Sendable {
     /// Show a calendar
     ///
-    /// - Remark: HTTP `GET /api/calendar`.
-    /// - Remark: Generated from `#/paths//api/calendar/get(getCalendar)`.
+    /// - Remark: HTTP `GET /api/v3/titles/calendar`.
+    /// - Remark: Generated from `#/paths//api/v3/titles/calendar/get(getCalendar)`.
     func getCalendar(_ input: Operations.GetCalendar.Input) async throws -> Operations.GetCalendar.Output
 }
 
@@ -23,8 +23,8 @@ public protocol APIProtocol: Sendable {
 extension APIProtocol {
     /// Show a calendar
     ///
-    /// - Remark: HTTP `GET /api/calendar`.
-    /// - Remark: Generated from `#/paths//api/calendar/get(getCalendar)`.
+    /// - Remark: HTTP `GET /api/v3/titles/calendar`.
+    /// - Remark: Generated from `#/paths//api/v3/titles/calendar/get(getCalendar)`.
     public func getCalendar(headers: Operations.GetCalendar.Input.Headers) async throws -> Operations.GetCalendar.Output {
         try await getCalendar(Operations.GetCalendar.Input(headers: headers))
     }

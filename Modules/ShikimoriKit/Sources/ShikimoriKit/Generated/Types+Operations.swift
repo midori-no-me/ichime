@@ -14,12 +14,12 @@ public import Foundation
 public enum Operations {
     /// Show a calendar
     ///
-    /// - Remark: HTTP `GET /api/calendar`.
-    /// - Remark: Generated from `#/paths//api/calendar/get(getCalendar)`.
+    /// - Remark: HTTP `GET /api/v3/titles/calendar`.
+    /// - Remark: Generated from `#/paths//api/v3/titles/calendar/get(getCalendar)`.
     public enum GetCalendar {
         public static let id: Swift.String = "getCalendar"
         public struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/api/calendar/GET/header`.
+            /// - Remark: Generated from `#/paths/api/v3/titles/calendar/GET/header`.
             public struct Headers: Sendable, Hashable {
                 /// Set the `User-Agent` header to your application name, including for public requests.
                 ///
@@ -28,7 +28,7 @@ public enum Operations {
                 /// Your IP address may be banned if you use API without properly set `User-Agent` header.
                 ///
                 ///
-                /// - Remark: Generated from `#/paths/api/calendar/GET/header/User-Agent`.
+                /// - Remark: Generated from `#/paths/api/v3/titles/calendar/GET/header/User-Agent`.
                 public var userAgent: Components.Parameters.UserAgent
                 public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetCalendar.AcceptableContentType>]
                 /// Creates a new `Headers`.
@@ -55,9 +55,9 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/api/calendar/GET/responses/200/content`.
+                /// - Remark: Generated from `#/paths/api/v3/titles/calendar/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/api/calendar/GET/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/api/v3/titles/calendar/GET/responses/200/content/application\/json`.
                     case json([Components.Schemas.CalendarEntry])
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -84,7 +84,7 @@ public enum Operations {
             }
             /// Anime calendar entries
             ///
-            /// - Remark: Generated from `#/paths//api/calendar/get(getCalendar)/responses/200`.
+            /// - Remark: Generated from `#/paths//api/v3/titles/calendar/get(getCalendar)/responses/200`.
             ///
             /// HTTP response code: `200 ok`.
             case ok(Operations.GetCalendar.Output.Ok)

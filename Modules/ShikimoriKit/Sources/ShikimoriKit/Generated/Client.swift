@@ -40,15 +40,15 @@ public struct Client: APIProtocol {
     }
     /// Show a calendar
     ///
-    /// - Remark: HTTP `GET /api/calendar`.
-    /// - Remark: Generated from `#/paths//api/calendar/get(getCalendar)`.
+    /// - Remark: HTTP `GET /api/v3/titles/calendar`.
+    /// - Remark: Generated from `#/paths//api/v3/titles/calendar/get(getCalendar)`.
     public func getCalendar(_ input: Operations.GetCalendar.Input) async throws -> Operations.GetCalendar.Output {
         try await client.send(
             input: input,
             forOperation: Operations.GetCalendar.id,
             serializer: { input in
                 let path = try converter.renderedPath(
-                    template: "/api/calendar",
+                    template: "/api/v3/titles/calendar",
                     parameters: []
                 )
                 var request: HTTPTypes.HTTPRequest = .init(
