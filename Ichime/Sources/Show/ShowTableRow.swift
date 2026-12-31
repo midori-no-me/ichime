@@ -49,7 +49,7 @@ struct ShowTableRow<MetadataItems: View>: View {
           if let first = items.first {
             ViewThatFits(in: .horizontal) {
               ForEach(Array((1...items.count).reversed()), id: \.self) { count in
-                HStack(spacing: 6) {
+                HStack(spacing: self.metadataSpacing) {
                   ForEach(items.prefix(count)) { item in
                     if item.id != first.id {
                       Text(verbatim: "•")
@@ -84,7 +84,7 @@ private struct ShowTableRowArtwork: View {
   private let outline = RoundedRectangle(cornerRadius: 6)
 
   #if os(tvOS)
-    private let posterWidth: CGFloat = 80
+    private let posterWidth: CGFloat = 96
   #else
     private let posterWidth: CGFloat = 48
   #endif

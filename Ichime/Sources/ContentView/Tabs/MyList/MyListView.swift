@@ -1,49 +1,49 @@
-import Anime365Kit
-import IchimeAnalytics
-import IchimeAuthSession
-import IchimeCore
-import IchimeLibrary
-import IchimeSettings
-import IchimeUtils
-import OrderedCollections
-import SwiftUI
+#if os(iOS)
+  import Anime365Kit
+  import IchimeAnalytics
+  import IchimeAuthSession
+  import IchimeCore
+  import IchimeLibrary
+  import IchimeSettings
+  import IchimeUtils
+  import OrderedCollections
+  import SwiftUI
 
-struct MyListView: View {
-  // MARK: Nested Types
-
-  private typealias Sections = OrderedDictionary<MyListSection?, [MyListEntry]>
-
-  private enum LoadState {
-    case loading
-    case syncing
-    case loaded([MyListEntry])
-    case failed(any Error)
-    case authenticationRequired
-
+  struct MyListView: View {
     // MARK: Nested Types
 
-    enum Phase: Equatable {
+    private enum LoadState {
       case loading
       case syncing
-      case loaded
-      case failed
+      case loaded([MyListEntry])
+      case failed(any Error)
       case authenticationRequired
-    }
 
-    // MARK: Computed Properties
+      // MARK: Nested Types
 
-    var phase: Phase {
-      switch self {
-      case .loading: .loading
-      case .syncing: .syncing
-      case .loaded: .loaded
-      case .failed: .failed
-      case .authenticationRequired: .authenticationRequired
+      enum Phase: Equatable {
+        case loading
+        case syncing
+        case loaded
+        case failed
+        case authenticationRequired
+      }
+
+      // MARK: Computed Properties
+
+      var phase: Phase {
+        switch self {
+        case .loading: .loading
+        case .syncing: .syncing
+        case .loaded: .loaded
+        case .failed: .failed
+        case .authenticationRequired: .authenticationRequired
+        }
       }
     }
-  }
 
-  #if os(iOS)
+    private typealias Sections = OrderedDictionary<MyListSection?, [MyListEntry]>
+
     private enum Column: String, CaseIterable {
       case episodes
       case score
@@ -101,79 +101,65 @@ struct MyListView: View {
         }
       }
     }
-  #endif
 
-  // MARK: SwiftUI Properties
+    // MARK: SwiftUI Properties
 
-  @Environment(.activeWebsite) private var activeWebsite
-  @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
-  @Environment(\.myListSyncService) private var myListSyncService
-  @Environment(.authSession) private var authSession
-  @Environment(\.preferredTitleLanguageOrder) private var titleLanguages
-  #if os(iOS)
+    @AppStorage("myListSort") private var sort: MyListSort = .title
+    @AppStorage("myListSortReversed") private var reversesSort = false
+
+    @State private var selectedEntry: MyListEntry?
+
+    @Environment(.activeWebsite) private var activeWebsite
+    @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
+    @Environment(\.myListSyncService) private var myListSyncService
+    @Environment(.authSession) private var authSession
+    @Environment(\.preferredTitleLanguageOrder) private var titleLanguages
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.websiteBaseURLs) private var websiteBaseURLs
     @AppStorage("myListColumns") private var columnCustomization: TableColumnCustomization<MyListEntry>
-  #endif
-  @AppStorage("myListFilter") private var filter: MyListStatus?
-  @AppStorage("myListSort") private var sort: MyListSort = .title
-  @AppStorage("myListSortReversed") private var reversesSort = false
-  #if os(iOS)
+    @AppStorage("myListFilter") private var filter: MyListStatus?
     @State private var searchText = ""
-  #endif
-  @State private var selectedEntry: MyListEntry?
-  @State private var refreshFailure: (sessionID: UUID, error: any Error)?
+    @State private var refreshFailure: (sessionID: UUID, error: any Error)?
 
-  // MARK: Properties
+    // MARK: Properties
 
-  @MyListEntriesQuery private var myListEntries: [Int: MyListEntry]
-  private let metadataIconSpacing: CGFloat = 4
+    @MyListEntriesQuery private var myListEntries: [Int: MyListEntry]
+    private let metadataIconSpacing: CGFloat = 4
 
-  // MARK: Computed Properties
+    // MARK: Computed Properties
 
-  private var loadState: LoadState {
-    guard self.authSession.currentUser != nil else { return .authenticationRequired }
+    private var loadState: LoadState {
+      guard self.authSession.currentUser != nil else { return .authenticationRequired }
 
-    if let error = self.myListSyncService.storageError {
-      return .failed(error)
+      if let error = self.myListSyncService.storageError {
+        return .failed(error)
+      }
+      guard self.myListSyncService.isStorageReady else {
+        return .loading
+      }
+
+      if self.myListSyncService.isSyncing {
+        return .syncing
+      }
+
+      if let failure = self.refreshFailure, failure.sessionID == self.authSession.sessionID {
+        return .failed(failure.error)
+      }
+
+      switch self.$myListEntries.result {
+      case .success(let entries): return .loaded(entries)
+      case .failure(let error): return .failed(error)
+      }
     }
-    guard self.myListSyncService.isStorageReady else {
-      return .loading
-    }
 
-    if self.myListSyncService.isSyncing {
-      return .syncing
-    }
-
-    if let failure = self.refreshFailure, failure.sessionID == self.authSession.sessionID {
-      return .failed(failure.error)
-    }
-
-    switch self.$myListEntries.result {
-    case .success(let entries): return .loaded(entries)
-    case .failure(let error): return .failed(error)
-    }
-  }
-
-  private var filterLabel: String { self.filter?.label ?? String(localized: "Все тайтлы") }
-
-  private var searchQuery: String {
-    #if os(tvOS)
-      ""
-    #else
+    private var searchQuery: String {
       self.searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-    #endif
-  }
+    }
 
-  private var showsCompactMetadata: Bool {
-    #if os(tvOS)
-      true
-    #else
+    private var showsCompactMetadata: Bool {
       self.horizontalSizeClass == .compact
-    #endif
-  }
+    }
 
-  #if os(iOS)
     private var tableSortOrder: Binding<[MyListSortComparator]> {
       Binding {
         var comparator = self.comparator(for: self.sort)
@@ -190,114 +176,145 @@ struct MyListView: View {
         }
       }
     }
-  #endif
 
-  // MARK: Content Properties
+    // MARK: Content Properties
 
-  var body: some View {
-    let loadState = self.loadState
-    let sections =
-      if case .loaded(let entries) = loadState {
-        self.visibleSections(for: entries)
+    var body: some View {
+      let loadState = self.loadState
+
+      self.listContent(loadState)
+        .animation(.default, value: loadState.phase)
+        .onAppear {
+          self.refreshFailure = nil
+          self.reportAnalyticsEvent(.screenView(.myList(website: self.activeWebsite)))
+        }
+        .refreshable {
+          Task { await self.refresh() }
+        }
+        // Apply .searchable after .refreshable to prevent layout bugs.
+        .searchable(text: self.$searchText, prompt: "Поиск по списку")
+    }
+
+    private var columnsMenu: some View {
+      Menu("Столбцы", systemImage: "ellipsis") {
+        ForEach(Column.allCases, id: \.self) { column in
+          Toggle(column.title, isOn: self.columnVisibility(column))
+            .menuActionDismissBehavior(.disabled)
+        }
       }
-      else {
-        Sections()
-      }
-    let entryCount = sections.values.reduce(0) { $0 + $1.count }
+    }
 
-    Group {
-      #if os(tvOS)
-        self.scrollableView(sections) {
-          TVToolbar(title: Text("Мой список"), subtitle: self.subtitle(entryCount: entryCount)) {
-            MyListFilterMenu(filter: self.$filter)
+    // MARK: Content Methods
 
-            MyListSortMenu(sort: self.$sort, reversesSort: self.$reversesSort)
+    @ViewBuilder
+    private func statusView(_ loadState: LoadState, isEmpty: Bool) -> some View {
+      switch loadState {
+      case .loading:
+        self.statusPlaceholder { ProgressView() }
+      case .syncing:
+        self.statusPlaceholder { ProgressView("Синхронизация") }
+      case .failed(let error):
+        ErrorContentUnavailableView(error) {
+          Button("Обновить") {
+            Task { await self.refresh() }
           }
         }
-      #else
-        self.scrollableView(sections)
-          .navigationTitle("Мой список")
-          .navigationSubtitle(self.subtitle(entryCount: entryCount))
-          .toolbar {
-            ToolbarItemGroup {
-              MyListFilterMenu(filter: self.$filter)
-
-              MyListSortMenu(sort: self.$sort, reversesSort: self.$reversesSort)
-
-              if self.horizontalSizeClass == .regular {
-                self.columnsMenu
-              }
-            }
-
-            ToolbarSpacer()
-
-            if let user = self.authSession.currentUser {
-              ToolbarItemGroup {
-                ShareLink(
-                  item: animeListWebsiteURL(
-                    baseURL: self.websiteBaseURLs.anime365,
-                    userID: user.id,
-                    filter: self.filter?.websiteFilter,
-                  )
-                )
-              }
-            }
-          }
-      #endif
-    }
-    .overlay {
-      self.statusView(loadState, isEmpty: sections.isEmpty)
-        .id(loadState.phase)
-        .transition(.opacity)
-    }
-    .animation(.default, value: loadState.phase)
-    .adaptiveSheet(item: self.$selectedEntry) { entry in
-      MyListEntrySheet(showID: entry.id)
-    }
-    .onAppear {
-      self.refreshFailure = nil
-      self.reportAnalyticsEvent(.screenView(.myList(website: self.activeWebsite)))
-    }
-    .refreshable {
-      Task { await self.refresh() }
-    }
-    #if os(iOS)
-      // Apply .searchable after .refreshable to prevent layout bugs.
-      .searchable(text: self.$searchText, prompt: "Поиск по списку")
-    #endif
-  }
-
-  // MARK: Content Methods
-
-  #if os(tvOS)
-    private func scrollableView<Toolbar: View>(_ sections: Sections, @ViewBuilder toolbar: () -> Toolbar) -> some View {
-      ScrollView(.vertical) {
-        LazyVStack(alignment: .leading, spacing: LayoutSpacing.section) {
-          toolbar()
-
-          ForEach(sections.elements, id: \.key) { section, entries in
-            VStack(alignment: .leading) {
-              if let section {
-                SectionHeader(LocalizedStringKey(section.label))
-              }
-
-              LazyVStack(spacing: 28) {
-                ForEach(entries) { entry in
-                  self.row(entry)
+      case .authenticationRequired:
+        self.statusPlaceholder {
+          ContentUnavailableView(
+            "Войдите в аккаунт",
+            systemImage: "person.crop.circle",
+            description: Text("После входа здесь появится ваш список Anime 365."),
+          )
+        }
+      case .loaded:
+        if isEmpty {
+          self.statusPlaceholder {
+            if self.searchQuery.isEmpty {
+              ContentUnavailableView {
+                Label("Список пуст", systemImage: "rectangle.stack")
+              } actions: {
+                Button("Обновить") {
+                  Task { await self.refresh() }
                 }
               }
             }
-            .focusSection()
+            else {
+              ContentUnavailableView.search(text: self.searchQuery)
+            }
           }
         }
       }
-      .scrollClipDisabled()
     }
-  #else
+
+    private func row(_ entry: MyListEntry) -> some View {
+      Button {
+        self.selectedEntry = entry
+      } label: {
+        self.rowDetails(entry)
+          .contentShape(Rectangle())
+      }
+    }
+
+    private func listContent(_ loadState: LoadState) -> some View {
+      let sections =
+        if case .loaded(let entries) = loadState {
+          self.visibleSections(for: entries)
+        }
+        else {
+          Sections()
+        }
+      let isEmpty = sections.isEmpty
+      let entryCount = sections.values.reduce(0) { $0 + $1.count }
+
+      return self.scrollableView(sections)
+        .navigationTitle("Мой список")
+        .navigationSubtitle(self.subtitle(entryCount: entryCount))
+        .toolbar {
+          ToolbarItemGroup {
+            MyListFilterMenu(filter: self.$filter)
+
+            MyListSortMenu(sort: self.$sort, reversesSort: self.$reversesSort)
+
+            if self.horizontalSizeClass == .regular {
+              self.columnsMenu
+            }
+          }
+
+          ToolbarSpacer()
+
+          if let user = self.authSession.currentUser {
+            ToolbarItemGroup {
+              ShareLink(
+                item: animeListWebsiteURL(
+                  baseURL: self.websiteBaseURLs.anime365,
+                  userID: user.id,
+                  filter: self.filter?.websiteFilter,
+                )
+              )
+            }
+          }
+        }
+        .adaptiveSheet(item: self.$selectedEntry) { entry in
+          MyListEntrySheet(showID: entry.id)
+        }
+        .overlay {
+          self.statusView(loadState, isEmpty: isEmpty)
+            .id(loadState.phase)
+            .transition(.opacity)
+        }
+    }
+
+    private func statusPlaceholder<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+      content()
+        .allowsHitTesting(false)
+    }
+
     private func scrollableView(_ sections: Sections) -> some View {
       Table(of: MyListEntry.self, sortOrder: self.tableSortOrder, columnCustomization: self.$columnCustomization) {
         TableColumn("Название", sortUsing: self.comparator(for: .title)) { entry in
           self.row(entry)
+            .buttonStyle(.plain)
         }
         .width(min: 160, ideal: 320)
 
@@ -332,124 +349,56 @@ struct MyListView: View {
       }
     }
 
-    private var columnsMenu: some View {
-      Menu("Столбцы", systemImage: "ellipsis") {
-        ForEach(Column.allCases, id: \.self) { column in
-          Toggle(column.title, isOn: self.columnVisibility(column))
-            .menuActionDismissBehavior(.disabled)
-        }
-      }
-    }
-  #endif
+    private func rowDetails(_ entry: MyListEntry) -> some View {
+      ShowTableRow(
+        imageURL: entry.posterURL,
+        smallImageURL: nil,
+        primaryTitle: entry.title.preferredTitle(using: self.titleLanguages),
+        secondaryTitle: entry.title.secondaryTitle(using: self.titleLanguages),
+      ) {
+        MyListStatusLabel(status: entry.status)
+          .labelIconToTitleSpacing(self.metadataIconSpacing)
 
-  @ViewBuilder
-  private func statusView(_ loadState: LoadState, isEmpty: Bool) -> some View {
-    switch loadState {
-    case .loading:
-      self.statusPlaceholder { ProgressView() }
-    case .syncing:
-      self.statusPlaceholder { ProgressView("Синхронизация") }
-    case .failed(let error):
-      ErrorContentUnavailableView(error) {
-        Button("Обновить") {
-          Task { await self.refresh() }
-        }
-      }
-    case .authenticationRequired:
-      self.statusPlaceholder {
-        ContentUnavailableView(
-          "Войдите в аккаунт",
-          systemImage: "person.crop.circle",
-          description: Text("После входа здесь появится ваш список Anime 365."),
-        )
-      }
-    case .loaded:
-      if isEmpty {
-        self.statusPlaceholder {
-          if self.searchQuery.isEmpty {
-            ContentUnavailableView {
-              Label("Список пуст", systemImage: "rectangle.stack")
-            } actions: {
-              Button("Обновить") {
-                Task { await self.refresh() }
-              }
-            }
+        if self.showsCompactMetadata {
+          if let date = self.sort.date(for: entry) {
+            Text(date, format: MyListDateFormatter(style: .compact))
           }
-          else {
-            ContentUnavailableView.search(text: self.searchQuery)
+
+          if let episodes = self.sort.episodeCount(for: entry) {
+            Text("\(episodes) эп.")
+          }
+
+          if let score = entry.score {
+            MyListScoreLabel(score: score, iconSpacing: self.metadataIconSpacing)
           }
         }
       }
+      .frame(maxWidth: .infinity, alignment: .leading)
     }
-  }
 
-  private func statusPlaceholder<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-    #if os(tvOS)
-      content()
-        .focusable()
-    #else
-      content()
-        .allowsHitTesting(false)
-    #endif
-  }
+    // MARK: Functions
 
-  private func row(_ entry: MyListEntry) -> some View {
-    Button {
-      self.selectedEntry = entry
-    } label: {
-      self.rowDetails(entry)
-        .contentShape(Rectangle())
-    }
-    .buttonStyle(.plain)
-  }
-
-  private func rowDetails(_ entry: MyListEntry) -> some View {
-    ShowTableRow(
-      imageURL: entry.posterURL,
-      smallImageURL: nil,
-      primaryTitle: entry.title.preferredTitle(using: self.titleLanguages),
-      secondaryTitle: entry.title.secondaryTitle(using: self.titleLanguages),
-    ) {
-      MyListStatusLabel(status: entry.status)
-        .labelIconToTitleSpacing(self.metadataIconSpacing)
-
-      if self.showsCompactMetadata {
-        if let date = self.sort.date(for: entry) {
-          Text(date, format: MyListDateFormatter(style: .compact))
-        }
-
-        if let episodes = self.sort.episodeCount(for: entry) {
-          Text("\(episodes) эп.")
-        }
-
-        if let score = entry.score {
-          MyListScoreLabel(score: score, iconSpacing: self.metadataIconSpacing)
-        }
+    private func sortedSections(for entries: [MyListEntry]) -> Sections {
+      self.sort.sections(for: entries, reversed: self.reversesSort) { entry in
+        entry.title.preferredTitle(using: self.titleLanguages)
       }
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
-  }
 
-  // MARK: Functions
+    private func visibleSections(for entries: [MyListEntry]) -> Sections {
+      let filter = self.filter
+      let query = self.searchQuery
+      let filteredEntries = entries.filter { entry in
+        guard filter == nil || entry.status == filter else { return false }
 
-  private func visibleSections(for entries: [MyListEntry]) -> Sections {
-    let filter = self.filter
-    let query = self.searchQuery
-    let filteredEntries = entries.filter { entry in
-      guard filter == nil || entry.status == filter else { return false }
+        return query.isEmpty
+          || entry.title.orderedTitles(using: self.titleLanguages).values.contains {
+            $0.localizedStandardContains(query)
+          }
+      }
 
-      return query.isEmpty
-        || entry.title.orderedTitles(using: self.titleLanguages).values.contains {
-          $0.localizedStandardContains(query)
-        }
+      return self.sortedSections(for: filteredEntries)
     }
 
-    return self.sort.sections(for: filteredEntries, reversed: self.reversesSort) { entry in
-      entry.title.preferredTitle(using: self.titleLanguages)
-    }
-  }
-
-  #if os(iOS)
     private func comparator(for sort: MyListSort) -> MyListSortComparator {
       MyListSortComparator(sort: sort, titleLanguages: self.titleLanguages, order: sort.defaultOrder)
     }
@@ -464,53 +413,52 @@ struct MyListView: View {
         }
       }
     }
-  #endif
 
-  private func subtitle(entryCount: Int) -> Text {
-    if self.showsCompactMetadata {
-      Text("\(self.filterLabel): \(entryCount) • \(self.sort.label)")
+    private func subtitle(entryCount: Int) -> Text {
+      let filterLabel = self.filter?.label ?? String(localized: "Все тайтлы")
+      if self.showsCompactMetadata {
+        return Text("\(filterLabel): \(entryCount) • \(self.sort.label)")
+      }
+      return Text("\(filterLabel): \(entryCount)")
     }
-    else {
-      Text("\(self.filterLabel): \(entryCount)")
-    }
-  }
 
-  private func refresh() async {
-    guard !Task.isCancelled else { return }
+    private func refresh() async {
+      guard !Task.isCancelled else { return }
 
-    let sessionID = self.authSession.sessionID
-    self.refreshFailure = nil
+      let sessionID = self.authSession.sessionID
+      self.refreshFailure = nil
 
-    do {
-      try await self.myListSyncService.sync()
-    }
-    catch {
-      guard !Task.isCancelled, self.authSession.sessionID == sessionID else { return }
+      do {
+        try await self.myListSyncService.sync()
+      }
+      catch {
+        guard !Task.isCancelled, self.authSession.sessionID == sessionID else { return }
 
-      self.refreshFailure = (sessionID, error)
-    }
-  }
-}
-
-private struct MyListEntrySheet: View {
-  // MARK: SwiftUI Properties
-
-  @Environment(\.dismiss) private var dismiss
-
-  // MARK: Properties
-
-  let showID: Int
-
-  // MARK: Content Properties
-
-  var body: some View {
-    VStack {
-      Text("ID тайтла: \(self.showID)")
-
-      Button("Закрыть") {
-        self.dismiss()
+        self.refreshFailure = (sessionID, error)
       }
     }
-    .padding()
   }
-}
+
+  private struct MyListEntrySheet: View {
+    // MARK: SwiftUI Properties
+
+    @Environment(\.dismiss) private var dismiss
+
+    // MARK: Properties
+
+    let showID: Int
+
+    // MARK: Content Properties
+
+    var body: some View {
+      VStack {
+        Text("ID тайтла: \(self.showID)")
+
+        Button("Закрыть") {
+          self.dismiss()
+        }
+      }
+      .padding()
+    }
+  }
+#endif
