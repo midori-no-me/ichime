@@ -100,7 +100,9 @@ struct PaginatedShowCardSection<Item: Hashable & Sendable, Cursor, Card: View>: 
               "Пусто",
               systemImage: "rectangle.portrait.on.rectangle.portrait.angled",
               description: Text(self.emptyDescription),
-            )
+            ) {
+              Button("Обновить", action: self.retry)
+            }
           case .failed(let error):
             CompactContentUnavailableView(error) {
               Button("Обновить", action: self.retry)

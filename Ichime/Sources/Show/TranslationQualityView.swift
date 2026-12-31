@@ -209,14 +209,7 @@ extension TranslationQualityView {
         }
       case .failed(let error):
         ErrorContentUnavailableView(error) {
-          Button("Обновить") {
-            withAnimation {
-              self.state = .loading
-            }
-            Task {
-              await self.load()
-            }
-          }
+          Button("Обновить", action: self.retry)
         }
       case .loaded(let playback):
         if playback.qualities.isEmpty {
@@ -225,6 +218,7 @@ extension TranslationQualityView {
           } description: {
             Text("Возможно, этот перевод удален, поэтому не удалось найти видео.")
           } actions: {
+            Button("Обновить", action: self.retry)
             #if os(tvOS)
               Button("Назад") {
                 self.dismiss()
@@ -236,6 +230,15 @@ extension TranslationQualityView {
     }
 
     // MARK: Functions
+
+    private func retry() {
+      withAnimation {
+        self.state = .loading
+      }
+      Task {
+        await self.load()
+      }
+    }
 
     private func loadMetadata() async -> EpisodeTranslationMetadata? {
       if let metadata = self.metadata {

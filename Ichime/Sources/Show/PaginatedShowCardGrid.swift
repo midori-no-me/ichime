@@ -80,12 +80,13 @@ struct PaginatedShowCardGrid<Item: Hashable & Sendable, Cursor, Card: View>: Vie
         Button("Обновить", action: self.retry)
       }
     case .loaded(let items, _) where items.isEmpty:
-      ContentUnavailableView(
-        "Пусто",
-        systemImage: "rectangle.portrait.on.rectangle.portrait.angled",
-        description: Text(self.emptyDescription),
-      )
-      .allowsHitTesting(false)
+      ContentUnavailableView {
+        Label("Пусто", systemImage: "rectangle.portrait.on.rectangle.portrait.angled")
+      } description: {
+        Text(self.emptyDescription)
+      } actions: {
+        Button("Обновить", action: self.retry)
+      }
     case .loaded:
       EmptyView()
     }
