@@ -15,12 +15,15 @@ public actor ShikimoriAuthService {
 
     public private(set) var accountName: String?
 
+    private let publishAuthChange: AuthSession.PublishAuthChange
+
     @ObservationIgnored private var revision = 0
 
     // MARK: Lifecycle
 
-    fileprivate init(accountName: String?) {
+    fileprivate init(accountName: String?, publishAuthChange: @escaping AuthSession.PublishAuthChange) {
       self.accountName = accountName
+      self.publishAuthChange = publishAuthChange
     }
 
     // MARK: Functions
@@ -29,7 +32,9 @@ public actor ShikimoriAuthService {
       guard revision > self.revision else { return }
 
       self.revision = revision
-      self.accountName = accountName
+      self.publishAuthChange {
+        self.accountName = accountName
+      }
     }
   }
 
@@ -93,7 +98,7 @@ public actor ShikimoriAuthService {
   // MARK: Lifecycle
 
   @MainActor
-  public init(clientID: String) {
+  public init(clientID: String, publishAuthChange: @escaping AuthSession.PublishAuthChange = { update in update() }) {
     let clientID = clientID.trimmingCharacters(in: .whitespacesAndNewlines)
     let keychain = Keychain(service: "dev.midorinome.ichime.shikimori")
     let credentials: Credentials?
@@ -107,7 +112,7 @@ public actor ShikimoriAuthService {
     self.clientID = clientID.isEmpty ? nil : clientID
     self.keychain = keychain
     self.credentials = credentials
-    self.account = AccountState(accountName: credentials?.accountName)
+    self.account = AccountState(accountName: credentials?.accountName, publishAuthChange: publishAuthChange)
   }
 
   // MARK: Static Functions

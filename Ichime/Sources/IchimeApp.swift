@@ -102,7 +102,11 @@ struct IchimeApp: App {
     let shikimoriBaseURLRepository = ShikimoriBaseURLRepository()
     let shikimoriAuthService = ShikimoriAuthService(
       clientID: Bundle.main.object(forInfoDictionaryKey: "ShikimoriOAuthClientID") as? String ?? ""
-    )
+    ) { update in
+      withAnimation {
+        update()
+      }
+    }
     self.authSession = authSession
     self.shikimoriAuthModel = ShikimoriAuthModel(
       service: shikimoriAuthService,

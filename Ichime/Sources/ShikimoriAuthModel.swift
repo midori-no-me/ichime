@@ -30,8 +30,14 @@ final class ShikimoriAuthModel {
   func signIn(using browser: WebAuthenticationSession) async throws {
     guard !self.isSigningIn else { return }
 
-    self.isSigningIn = true
-    defer { self.isSigningIn = false }
+    withAnimation {
+      self.isSigningIn = true
+    }
+    defer {
+      withAnimation {
+        self.isSigningIn = false
+      }
+    }
 
     do {
       try await self.service.signIn(at: self.baseURLRepository.baseURL) { url, scheme in
