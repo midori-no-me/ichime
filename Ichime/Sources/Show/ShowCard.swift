@@ -102,7 +102,7 @@ struct ShowCard: View {
 
   private var posterArtworkView: some View {
     Color.clear
-      .aspectRatio(ShowArtwork.aspectRatio, contentMode: .fit)
+      .aspectRatio(ShowArtwork.averageAspectRatio, contentMode: .fit)
       .fixedSize(horizontal: false, vertical: true)
       .overlay {
         NetworkAwareAsyncImage(

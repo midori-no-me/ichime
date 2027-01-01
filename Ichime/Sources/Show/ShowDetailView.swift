@@ -263,12 +263,12 @@ struct ShowDetailView: View {
     FoldAwareHStack(
       alignment: .bottom,
       spacing: LayoutSpacing.section,
-      flatTrailingWidth: { width in min(width / 3, maximumHeight * ShowArtwork.aspectRatio) },
+      flatTrailingWidth: { width in min(width / 3, maximumHeight * ShowArtwork.averageAspectRatio) },
     ) {
       self.metadata(for: show)
     } trailing: {
       Color.clear
-        .aspectRatio(ShowArtwork.aspectRatio, contentMode: .fit)
+        .aspectRatio(ShowArtwork.averageAspectRatio, contentMode: .fit)
         .frame(maxWidth: .infinity, maxHeight: maximumHeight)
         .overlay(alignment: .bottom) {
           AsyncImage(url: show.posterURL, transaction: .init(animation: .default)) { phase in

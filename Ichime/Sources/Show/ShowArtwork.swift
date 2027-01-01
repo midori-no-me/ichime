@@ -1,5 +1,6 @@
 import CoreGraphics
 
 enum ShowArtwork {
-  static let aspectRatio: CGFloat = 0.7123
+  /// The average width-to-height ratio measured across a large sample of posters for popular titles.
+  static let averageAspectRatio: CGFloat = 0.7123
 }

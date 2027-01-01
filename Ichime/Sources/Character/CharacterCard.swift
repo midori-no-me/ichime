@@ -36,7 +36,7 @@ struct CharacterCard: View {
 
   private var poster: some View {
     Color.clear
-      .aspectRatio(ShowArtwork.aspectRatio, contentMode: .fit)
+      .aspectRatio(ShowArtwork.averageAspectRatio, contentMode: .fit)
       .fixedSize(horizontal: false, vertical: true)
       .background(.quaternary)
       .overlay {

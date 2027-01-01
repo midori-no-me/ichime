@@ -90,7 +90,7 @@ private struct ShowTableRowArtwork: View {
 
   // MARK: Computed Properties
 
-  private var posterHeight: CGFloat { self.posterWidth / ShowArtwork.aspectRatio }
+  private var posterHeight: CGFloat { self.posterWidth / ShowArtwork.averageAspectRatio }
 
   // MARK: Content Properties
 
