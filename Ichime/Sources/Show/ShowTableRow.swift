@@ -80,7 +80,6 @@ private struct ShowTableRowArtwork: View {
   let imageURL: URL?
   let smallImageURL: URL?
 
-  private let posterAspectRatio: CGFloat = 0.7123
   private let outline = RoundedRectangle(cornerRadius: 6)
 
   #if os(tvOS)
@@ -91,7 +90,7 @@ private struct ShowTableRowArtwork: View {
 
   // MARK: Computed Properties
 
-  private var posterHeight: CGFloat { self.posterWidth / self.posterAspectRatio }
+  private var posterHeight: CGFloat { self.posterWidth / ShowArtwork.aspectRatio }
 
   // MARK: Content Properties
 

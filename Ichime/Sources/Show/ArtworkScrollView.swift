@@ -107,7 +107,6 @@ struct ArtworkScrollView<Content: View, Footer: View>: View {
   private let footer: Footer?
   private let footerSpacing: CGFloat
 
-  private let artworkAspectRatio: CGFloat = 0.7123
   private let artworkOverlayHeight: CGFloat = 240
 
   // MARK: Lifecycle
@@ -164,7 +163,7 @@ struct ArtworkScrollView<Content: View, Footer: View>: View {
     GeometryReader { viewport in
       let insets = viewport.safeAreaInsets
       let width = viewport.size.width + insets.leading + insets.trailing
-      let artworkHeight = width / self.artworkAspectRatio
+      let artworkHeight = width / ShowArtwork.aspectRatio
       let transitionHeight = min(self.artworkOverlayHeight, max(0, artworkHeight - insets.top))
       let contentPadding = max(0, artworkHeight - transitionHeight - insets.top)
 
@@ -228,7 +227,7 @@ struct ArtworkScrollView<Content: View, Footer: View>: View {
         let safeAreaHeight = insets.top + insets.bottom
         let height = max(self.contentHeight, viewportHeight) + safeAreaHeight
         let blurHeight = max(1, min(height, viewportHeight + safeAreaHeight))
-        let visiblePosterHeight = geometry.size.width / self.artworkAspectRatio - self.scrollDistance
+        let visiblePosterHeight = geometry.size.width / ShowArtwork.aspectRatio - self.scrollDistance
         let sharesImage = self.posterURL == self.backgroundURL
 
         ZStack(alignment: .topLeading) {
@@ -269,12 +268,12 @@ struct ArtworkScrollView<Content: View, Footer: View>: View {
   @ViewBuilder
   private func poster(_ image: Image, width: CGFloat, height: CGFloat, transitionHeight: CGFloat) -> some View {
     // Fill the moving viewport with a poster that keeps its proportions during overscroll.
-    let posterWidth = width + max(0, -self.scrollDistance) * self.artworkAspectRatio
+    let posterWidth = width + max(0, -self.scrollDistance) * ShowArtwork.aspectRatio
     let poster =
       image
       .resizable()
       .scaledToFill()
-      .frame(width: posterWidth, height: posterWidth / self.artworkAspectRatio)
+      .frame(width: posterWidth, height: posterWidth / ShowArtwork.aspectRatio)
       .clipped()
       .frame(width: width, height: height)
       .clipped()

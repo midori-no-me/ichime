@@ -260,17 +260,15 @@ struct ShowDetailView: View {
   // MARK: Content Methods
 
   private func wideHeader(for show: ShowDetails, maximumHeight: CGFloat) -> some View {
-    let aspectRatio: CGFloat = 0.7123
-
-    return FoldAwareHStack(
+    FoldAwareHStack(
       alignment: .bottom,
       spacing: LayoutSpacing.section,
-      flatTrailingWidth: { width in min(width / 3, maximumHeight * aspectRatio) },
+      flatTrailingWidth: { width in min(width / 3, maximumHeight * ShowArtwork.aspectRatio) },
     ) {
       self.metadata(for: show)
     } trailing: {
       Color.clear
-        .aspectRatio(aspectRatio, contentMode: .fit)
+        .aspectRatio(ShowArtwork.aspectRatio, contentMode: .fit)
         .frame(maxWidth: .infinity, maxHeight: maximumHeight)
         .overlay(alignment: .bottom) {
           AsyncImage(url: show.posterURL, transaction: .init(animation: .default)) { phase in

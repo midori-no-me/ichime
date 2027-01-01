@@ -19,8 +19,6 @@ struct CharacterCard: View {
     private let cornerRadius: CGFloat = 12
   #endif
 
-  private let imageAspectRatio: CGFloat = 0.7123
-
   // MARK: Content Properties
 
   var body: some View {
@@ -38,7 +36,7 @@ struct CharacterCard: View {
 
   private var poster: some View {
     Color.clear
-      .aspectRatio(self.imageAspectRatio, contentMode: .fit)
+      .aspectRatio(ShowArtwork.aspectRatio, contentMode: .fit)
       .fixedSize(horizontal: false, vertical: true)
       .background(.quaternary)
       .overlay {

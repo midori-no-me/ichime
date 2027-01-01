@@ -25,8 +25,6 @@ struct ShowCard: View {
     private let cornerRadius: CGFloat = 12
   #endif
 
-  private let imageAspectRatio: CGFloat = 0.7123
-
   // MARK: Lifecycle
 
   private init(
@@ -104,7 +102,7 @@ struct ShowCard: View {
 
   private var posterArtworkView: some View {
     Color.clear
-      .aspectRatio(self.imageAspectRatio, contentMode: .fit)
+      .aspectRatio(ShowArtwork.aspectRatio, contentMode: .fit)
       .fixedSize(horizontal: false, vertical: true)
       .overlay {
         NetworkAwareAsyncImage(
