@@ -1,6 +1,7 @@
 import IchimeCore
 import IchimeSettings
 import IchimeShowEpisode
+import OrderedCollections
 import SwiftUI
 
 struct RecentVideosSection: View {
@@ -65,6 +66,8 @@ struct RecentVideoCard: View {
 
   // MARK: SwiftUI Properties
 
+  @Environment(\.preferredTitleLanguageOrder) private var titleLanguages
+
   @State private var presentedSheet: Sheet?
 
   // MARK: Properties
@@ -74,25 +77,15 @@ struct RecentVideoCard: View {
   // MARK: Content Properties
 
   var body: some View {
-    let card = ShowCard(
+    ShowCard.Button(
+      action: { self.present(.episode) },
       imageURL: self.video.posterURL,
       smallImageURL: self.video.smallPosterURL,
       topChip: nil,
       bottomMetadata: [self.video.translation.author, self.video.episodeTitle],
-      label: ShowTitleView(title: self.video.showTitle),
+      title: self.video.showTitle.preferredTitle(using: self.titleLanguages),
     )
-
-    Button {
-      self.present(.episode)
-    } label: {
-      card
-    }
-    #if os(tvOS)
-      .buttonStyle(.borderless)
-    #else
-      .buttonStyle(.plain)
-    #endif
-    .showCardContextMenu(preview: card) {
+    .showCardContextMenu {
       if let showID = self.video.showID {
         ShowDetailsMenuButton(showID: showID, title: self.video.showTitle)
       }

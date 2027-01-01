@@ -45,30 +45,34 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
 }
 
 #Preview {
-  let cards: [ShowCard<Text>] = [
+  let cards: [ShowCard.Button] = [
     .init(
+      action: {},
       imageURL: URL(string: "https://smotret-anime.app/posters/35594.18010109794.jpg")!,
       topChip: "9.05",
       bottomMetadata: ["Фильм", "Осень 2025"],
-      label: "Chainsaw Man Movie: Reze-hen",
+      title: "Chainsaw Man Movie: Reze-hen",
     ),
     .init(
+      action: {},
       imageURL: URL(string: "https://smotret-anime.app/posters/38695.19793837204.jpg")!,
       topChip: "6.80",
       bottomMetadata: ["Осень 2026"],
-      label: "Mezametara Saikyou Soubi to Uchuusenmochi Datta node, Ikkodate Mezashite Youhei toshite Jiyuu ni Ikitai",
+      title: "Mezametara Saikyou Soubi to Uchuusenmochi Datta node, Ikkodate Mezashite Youhei toshite Jiyuu ni Ikitai",
     ),
     .init(
+      action: {},
       imageURL: URL(string: "https://smotret-anime.app/posters/43887.15308912024.jpg")!,
       topChip: "8.35",
       bottomMetadata: ["ONA", "Осень 2026"],
-      label: "Fool Night",
+      title: "Fool Night",
     ),
     .init(
+      action: {},
       imageURL: URL(string: "https://smotret-anime.app/posters/37484.7695567764.jpg")!,
       topChip: "7.40",
       bottomMetadata: ["Осень 2026"],
-      label: "Romelia Senki",
+      title: "Romelia Senki",
     ),
   ]
 
@@ -76,10 +80,7 @@ struct ShowCardHStack<InputData: Hashable & Equatable, Content: View>: View {
     ScrollView(.vertical) {
       ScrollView(.horizontal) {
         ShowCardHStack(cards: Array(cards.indices), loadMore: nil) { index in
-          Button {
-          } label: {
-            cards[index]
-          }
+          cards[index]
         }
         .padding()
       }

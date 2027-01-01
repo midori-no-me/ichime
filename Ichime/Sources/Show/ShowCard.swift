@@ -1,8 +1,6 @@
-import IchimeSettings
-import OrderedCollections
 import SwiftUI
 
-struct ShowCard<Label: View>: View {
+struct ShowCard: View {
   // MARK: SwiftUI Properties
 
   #if os(tvOS)
@@ -12,11 +10,11 @@ struct ShowCard<Label: View>: View {
   // MARK: Properties
 
   let imageURL: URL?
-  var smallImageURL: URL?
+  let smallImageURL: URL?
   let topChip: String?
   let bottomMetadata: [String]
-  let label: Label
-  var isPlaceholder = false
+  let title: String
+  let isPlaceholder: Bool
 
   #if os(tvOS)
     private let metadataChipsPadding: CGFloat = 12
@@ -39,6 +37,24 @@ struct ShowCard<Label: View>: View {
     }
 
     return [topChip] + self.bottomMetadata
+  }
+
+  // MARK: Lifecycle
+
+  private init(
+    imageURL: URL?,
+    smallImageURL: URL? = nil,
+    topChip: String?,
+    bottomMetadata: [String],
+    title: String,
+    isPlaceholder: Bool = false,
+  ) {
+    self.imageURL = imageURL
+    self.smallImageURL = smallImageURL
+    self.topChip = topChip
+    self.bottomMetadata = bottomMetadata
+    self.title = title
+    self.isPlaceholder = isPlaceholder
   }
 
   // MARK: Content Properties
@@ -67,7 +83,7 @@ struct ShowCard<Label: View>: View {
     #endif
   }
 
-  fileprivate var contextMenuPreview: some View {
+  private var contextMenuPreview: some View {
     VStack(alignment: .leading, spacing: 8) {
       self.posterForContextMenuView
 
@@ -169,7 +185,7 @@ struct ShowCard<Label: View>: View {
   }
 
   private var captionView: some View {
-    self.label
+    self.titleText
       .lineLimit(2, reservesSpace: true)
       .multilineTextAlignment(.center)
       .font(.caption)
@@ -182,8 +198,13 @@ struct ShowCard<Label: View>: View {
   }
 
   private var captionForContextMenuView: some View {
-    self.label
+    self.titleText
       .multilineTextAlignment(.leading)
+  }
+
+  private var titleText: some View {
+    Text(verbatim: self.title.isEmpty ? " " : self.title)
+      .accessibilityHidden(self.title.isEmpty)
   }
 
   private var posterMetadataView: some View {
@@ -232,50 +253,111 @@ struct ShowCard<Label: View>: View {
   }
 }
 
-extension View {
-  func showCardContextMenu<Label: View, MenuItems: View>(
-    preview card: ShowCard<Label>,
-    @ViewBuilder menuItems: @escaping () -> MenuItems,
-  ) -> some View {
-    self.modifier(ShowCardContextMenu(card: card, menuItems: menuItems))
+extension ShowCard {
+  struct NavigationLink<Value: Hashable>: View {
+    // MARK: Properties
+
+    private let value: Value?
+    private let card: ShowCard
+
+    // MARK: Lifecycle
+
+    init(
+      value: Value?,
+      imageURL: URL?,
+      smallImageURL: URL? = nil,
+      topChip: String?,
+      bottomMetadata: [String],
+      title: String,
+    ) {
+      self.value = value
+      self.card = ShowCard(
+        imageURL: imageURL,
+        smallImageURL: smallImageURL,
+        topChip: topChip,
+        bottomMetadata: bottomMetadata,
+        title: title,
+      )
+    }
+
+    // MARK: Content Properties
+
+    var body: some View {
+      SwiftUI.NavigationLink(value: self.value) {
+        self.card
+      }
+      #if os(tvOS)
+        .buttonStyle(.borderless)
+      #else
+        .buttonStyle(.plain)
+      #endif
+    }
+
+    // MARK: Content Methods
+
+    func showCardContextMenu<MenuItems: View>(
+      @ViewBuilder menuItems: () -> MenuItems
+    ) -> some View {
+      self.contextMenu(menuItems: menuItems) {
+        self.card.contextMenuPreview
+      }
+    }
   }
-}
 
-private struct ShowCardContextMenu<Label: View, MenuItems: View>: ViewModifier {
-  // MARK: SwiftUI Properties
+  struct Button: View {
+    // MARK: Properties
 
-  @Environment(\.preferredTitleLanguageOrder) private var preferredTitleLanguageOrder:
-    OrderedSet<PreferredTitleLanguage>
+    private let action: @MainActor @Sendable () -> Void
+    private let card: ShowCard
 
-  // MARK: Properties
+    // MARK: Lifecycle
 
-  let card: ShowCard<Label>
-  @ViewBuilder let menuItems: () -> MenuItems
+    init(
+      action: @escaping @MainActor @Sendable () -> Void,
+      imageURL: URL?,
+      smallImageURL: URL? = nil,
+      topChip: String?,
+      bottomMetadata: [String],
+      title: String,
+    ) {
+      self.action = action
+      self.card = ShowCard(
+        imageURL: imageURL,
+        smallImageURL: smallImageURL,
+        topChip: topChip,
+        bottomMetadata: bottomMetadata,
+        title: title,
+      )
+    }
 
-  // MARK: Content Methods
+    // MARK: Content Properties
 
-  func body(content: Content) -> some View {
-    content.contextMenu(menuItems: self.menuItems) {
-      // The system hosts the preview separately from the source card.
-      self.card.contextMenuPreview
-        .environment(\.preferredTitleLanguageOrder, self.preferredTitleLanguageOrder)
+    var body: some View {
+      SwiftUI.Button(action: self.action) {
+        self.card
+      }
+      #if os(tvOS)
+        .buttonStyle(.borderless)
+      #else
+        .buttonStyle(.plain)
+      #endif
+    }
+
+    // MARK: Content Methods
+
+    func showCardContextMenu<MenuItems: View>(
+      @ViewBuilder menuItems: () -> MenuItems
+    ) -> some View {
+      self.contextMenu(menuItems: menuItems) {
+        self.card.contextMenuPreview
+      }
     }
   }
 }
 
-extension ShowCard where Label == Text {
+extension ShowCard {
   static var placeholder: some View {
     Placeholder()
-  }
-
-  init(imageURL: URL?, topChip: String?, bottomMetadata: [String], label: String, isPlaceholder: Bool = false) {
-    self.init(
-      imageURL: imageURL,
-      topChip: topChip,
-      bottomMetadata: bottomMetadata,
-      label: Text(verbatim: label),
-      isPlaceholder: isPlaceholder,
-    )
   }
 
   private struct Placeholder: View {
@@ -290,7 +372,7 @@ extension ShowCard where Label == Text {
         imageURL: nil,
         topChip: nil,
         bottomMetadata: [],
-        label: String(repeating: ".", count: self.labelLength),
+        title: String(repeating: ".", count: self.labelLength),
         isPlaceholder: true,
       )
     }
@@ -298,31 +380,35 @@ extension ShowCard where Label == Text {
 }
 
 #Preview("Horizontal Row") {
-  let cards: [ShowCard<Text>?] = [
+  let cards: [ShowCard.Button?] = [
     nil,
     .init(
+      action: {},
       imageURL: URL(string: "https://smotret-anime.app/posters/35594.18010109794.jpg")!,
       topChip: "9.05",
       bottomMetadata: ["Фильм", "Осень 2025"],
-      label: "Chainsaw Man Movie: Reze-hen",
+      title: "Chainsaw Man Movie: Reze-hen",
     ),
     .init(
+      action: {},
       imageURL: URL(string: "https://smotret-anime.app/posters/38695.19793837204.jpg")!,
       topChip: "6.80",
       bottomMetadata: ["Осень 2026"],
-      label: "Mezametara Saikyou Soubi to Uchuusenmochi Datta node, Ikkodate Mezashite Youhei toshite Jiyuu ni Ikitai",
+      title: "Mezametara Saikyou Soubi to Uchuusenmochi Datta node, Ikkodate Mezashite Youhei toshite Jiyuu ni Ikitai",
     ),
     .init(
+      action: {},
       imageURL: URL(string: "https://smotret-anime.app/posters/43887.15308912024.jpg")!,
       topChip: "8.35",
       bottomMetadata: ["ONA", "Осень 2026"],
-      label: "Fool Night",
+      title: "Fool Night",
     ),
     .init(
+      action: {},
       imageURL: URL(string: "https://smotret-anime.app/posters/37484.7695567764.jpg")!,
       topChip: "7.40",
       bottomMetadata: ["Осень 2026"],
-      label: "Romelia Senki",
+      title: "Romelia Senki",
     ),
   ]
 
@@ -331,10 +417,7 @@ extension ShowCard where Label == Text {
       ScrollView(.horizontal) {
         ShowCardHStack(cards: Array(cards.indices), loadMore: nil) { index in
           if let card = cards[index] {
-            Button {
-            } label: {
-              card
-            }
+            card
           }
           else {
             ShowCard.placeholder

@@ -1,13 +1,16 @@
 import IchimeCore
+import IchimeSettings
 import IchimeShow
 import IchimeShowCatalog
 import IchimeShowDetails
+import OrderedCollections
 import SwiftUI
 
 struct ShowPreviewCard: View {
   // MARK: SwiftUI Properties
 
   @Environment(.activeWebsite) private var activeWebsite
+  @Environment(\.preferredTitleLanguageOrder) private var titleLanguages
 
   // MARK: Properties
 
@@ -75,23 +78,15 @@ struct ShowPreviewCard: View {
   // MARK: Content Properties
 
   var body: some View {
-    let card = ShowCard(
+    ShowCard.NavigationLink(
+      value: AppRoute.show(id: self.id, title: self.title),
       imageURL: self.posterURL,
       smallImageURL: self.smallPosterURL,
       topChip: self.myAnimeListScore.map { ShowScoreFormatter.string(for: $0) },
       bottomMetadata: self.bottomMetadata,
-      label: ShowTitleView(title: self.title),
+      title: self.title.preferredTitle(using: self.titleLanguages),
     )
-
-    NavigationLink(value: AppRoute.show(id: self.id, title: self.title)) {
-      card
-    }
-    #if os(tvOS)
-      .buttonStyle(.borderless)
-    #else
-      .buttonStyle(.plain)
-    #endif
-    .showCardContextMenu(preview: card) {
+    .showCardContextMenu {
       ShowDetailsMenuButton(showID: self.id, title: self.title)
     }
   }

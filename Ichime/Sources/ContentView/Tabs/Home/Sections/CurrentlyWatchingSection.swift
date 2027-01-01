@@ -1,5 +1,6 @@
 import IchimeLibrary
 import IchimeSettings
+import OrderedCollections
 import SwiftUI
 
 struct CurrentlyWatchingSection: View {
@@ -58,33 +59,27 @@ struct CurrentlyWatchingFeed<Content: View>: View {
 }
 
 struct CurrentlyWatchingCard: View {
+  // MARK: SwiftUI Properties
+
+  @Environment(\.preferredTitleLanguageOrder) private var titleLanguages
+
   // MARK: Properties
 
   let episode: IchimeLibrary.Episode
-  let onSelect: () -> Void
+  let onSelect: @MainActor @Sendable () -> Void
 
   // MARK: Content Properties
 
   var body: some View {
-    let card = ShowCard(
+    ShowCard.Button(
+      action: self.onSelect,
       imageURL: self.episode.posterURL,
       smallImageURL: self.episode.posterURL,
       topChip: nil,
       bottomMetadata: [self.episode.label],
-      label: ShowTitleView(title: self.episode.showTitle),
+      title: self.episode.showTitle.preferredTitle(using: self.titleLanguages),
     )
-
-    Button {
-      self.onSelect()
-    } label: {
-      card
-    }
-    #if os(tvOS)
-      .buttonStyle(.borderless)
-    #else
-      .buttonStyle(.plain)
-    #endif
-    .showCardContextMenu(preview: card) {
+    .showCardContextMenu {
       ShowDetailsMenuButton(showID: self.episode.showID, title: self.episode.showTitle)
       Button(self.episode.label, action: self.onSelect)
     }

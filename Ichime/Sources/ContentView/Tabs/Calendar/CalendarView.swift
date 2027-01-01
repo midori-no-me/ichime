@@ -195,16 +195,14 @@ struct CalendarView: View {
 
   #if os(tvOS)
     private func card(_ entry: CalendarEpisode) -> some View {
-      NavigationLink(value: AppRoute.show(id: entry.show.id, title: entry.show.title)) {
-        ShowCard(
-          imageURL: entry.show.posterURL,
-          smallImageURL: entry.show.smallPosterURL,
-          topChip: String(localized: "\(entry.episode) эп."),
-          bottomMetadata: [self.releaseTime(entry.releaseDate)],
-          label: ShowTitleView(title: entry.show.title),
-        )
-      }
-      .buttonStyle(.borderless)
+      ShowCard.NavigationLink(
+        value: AppRoute.show(id: entry.show.id, title: entry.show.title),
+        imageURL: entry.show.posterURL,
+        smallImageURL: entry.show.smallPosterURL,
+        topChip: String(localized: "\(entry.episode) эп."),
+        bottomMetadata: [self.releaseTime(entry.releaseDate)],
+        title: entry.show.title.preferredTitle(using: self.titleLanguages),
+      )
     }
   #else
     private func row(_ entry: CalendarEpisode) -> some View {
