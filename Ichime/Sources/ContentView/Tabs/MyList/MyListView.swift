@@ -124,7 +124,6 @@
     // MARK: Properties
 
     @MyListEntriesQuery private var myListEntries: [Int: MyListEntry]
-    private let metadataIconSpacing: CGFloat = 4
 
     // MARK: Computed Properties
 
@@ -321,7 +320,7 @@
         TableColumnForEach(Column.allCases, id: \.self) { column in
           TableColumn(column.title, sortUsing: self.comparator(for: column.sort)) { entry in
             if column == .score, let score = entry.score {
-              MyListScoreLabel(score: score, iconSpacing: self.metadataIconSpacing)
+              MyListScoreLabel(score: score, iconSpacing: LayoutSpacing.metadataIcon)
             }
             else {
               Text(column.value(for: entry) ?? "—")
@@ -357,7 +356,7 @@
         secondaryTitle: entry.title.secondaryTitle(using: self.titleLanguages),
       ) {
         MyListStatusLabel(status: entry.status)
-          .labelIconToTitleSpacing(self.metadataIconSpacing)
+          .labelIconToTitleSpacing(LayoutSpacing.metadataIcon)
 
         if self.showsCompactMetadata {
           if let date = self.sort.date(for: entry) {
@@ -369,7 +368,7 @@
           }
 
           if let score = entry.score {
-            MyListScoreLabel(score: score, iconSpacing: self.metadataIconSpacing)
+            MyListScoreLabel(score: score, iconSpacing: LayoutSpacing.metadataIcon)
           }
         }
       }

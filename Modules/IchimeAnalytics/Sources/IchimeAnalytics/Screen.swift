@@ -13,6 +13,7 @@ public enum Screen {
   case home(website: Website)
   case myList(website: Website)
   case calendar
+  case search(website: Website)
   case show(website: Website)
   case profile
   case signIn
@@ -47,6 +48,7 @@ public enum Screen {
       case .home(let website): ("home", website)
       case .myList(let website): ("my_list", website)
       case .calendar: ("calendar", nil)
+      case .search(let website): ("search", website)
       case .show(let website): ("show", website)
       case .profile: ("profile", nil)
       case .signIn: ("sign_in", nil)

@@ -218,7 +218,7 @@ struct CalendarView: View {
           if let myListEntry = self.myListEntries[entry.show.id] {
             MyListStatusLabel(status: myListEntry.status)
               .labelStyle(.titleAndIcon)
-              .labelIconToTitleSpacing(4)
+              .labelIconToTitleSpacing(LayoutSpacing.metadataIcon)
           }
 
           Text(verbatim: self.releaseTime(entry.releaseDate))

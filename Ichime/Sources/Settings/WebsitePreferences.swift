@@ -15,6 +15,7 @@ final class WebsitePreferences {
     let episodeTranslations: EpisodeTranslationPreferencesRepository
     let markAsWatched: MarkAsWatchedPreferenceRepository
     let pendingWatchedConfirmation: PendingWatchedConfirmationRepository
+    let recentSearches: RecentSearchesRepository
 
     // MARK: Lifecycle
 
@@ -34,6 +35,7 @@ final class WebsitePreferences {
         websiteID: website.rawValue,
         userDefaults: userDefaults,
       )
+      self.recentSearches = RecentSearchesRepository(websiteID: website.rawValue, userDefaults: userDefaults)
     }
   }
 

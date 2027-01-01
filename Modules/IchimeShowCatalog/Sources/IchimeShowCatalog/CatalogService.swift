@@ -70,6 +70,17 @@ public struct CatalogService {
 
   // MARK: Functions
 
+  public func search(query: String, baseURL: URL, offset: Int) async throws -> Page {
+    let page = try await self.showService.list(
+      baseURL: baseURL,
+      offset: offset,
+      limit: 24,
+      fields: Self.previewFields,
+      query: query,
+    )
+    return Page(page)
+  }
+
   public func loadCalendar(baseURL: URL, shikimoriBaseURL: URL) async throws -> [CalendarEpisode] {
     let client = ShikimoriKit.Client.shikimori(baseURL: shikimoriBaseURL)
     let entries: [ShikimoriKit.Components.Schemas.CalendarEntry]

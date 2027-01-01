@@ -32,7 +32,7 @@ struct Hentai365ContentView: View {
 
       Tab(value: .search, role: .search) {
         AppNavigationStack(path: self.$searchPath) {
-          Text("Поиск")
+          SearchView()
         }
       } label: {
         Label("Поиск", systemImage: "magnifyingglass")

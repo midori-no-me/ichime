@@ -6,7 +6,7 @@ import SwiftUI
 final class ShowCardPages<Item: Hashable & Sendable, Cursor> {
   // MARK: Nested Types
 
-  enum State {
+  enum LoadState {
     case loading
     case loaded(items: OrderedSet<Item>, nextCursor: Cursor?)
     case failed(any Error)
@@ -16,7 +16,7 @@ final class ShowCardPages<Item: Hashable & Sendable, Cursor> {
 
   // MARK: Properties
 
-  private(set) var state: State = .loading
+  private(set) var state: LoadState = .loading
 
   @ObservationIgnored private var nextPageRequest: UUID?
   @ObservationIgnored private var isReloading = false

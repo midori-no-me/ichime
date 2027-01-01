@@ -28,7 +28,7 @@ struct PaginatedShowCardSection<Item: Hashable & Sendable, Cursor, Card: View>: 
 
   // MARK: Computed Properties
 
-  private var state: ShowCardPages<Item, Cursor>.State {
+  private var state: ShowCardPages<Item, Cursor>.LoadState {
     switch self.source {
     case .paginated: self.pages.state
     case .singlePage(nil, _, _): .loading
