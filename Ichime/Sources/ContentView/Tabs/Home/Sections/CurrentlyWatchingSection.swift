@@ -76,7 +76,7 @@ struct CurrentlyWatchingCard: View {
       imageURL: self.episode.posterURL,
       smallImageURL: self.episode.posterURL,
       topChip: nil,
-      bottomMetadata: [self.episode.label],
+      metadataItems: [self.episode.label],
       title: self.episode.showTitle.preferredTitle(using: self.titleLanguages),
     )
     .showCardContextMenu {

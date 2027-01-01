@@ -26,7 +26,7 @@ struct ShowPreviewCard: View {
 
   // MARK: Computed Properties
 
-  private var bottomMetadata: [String] {
+  private var metadataItems: [String] {
     var metadata: [String] = []
 
     let hiddenKind: ShowKind =
@@ -83,7 +83,7 @@ struct ShowPreviewCard: View {
       imageURL: self.posterURL,
       smallImageURL: self.smallPosterURL,
       topChip: self.myAnimeListScore.map { ShowScoreFormatter.string(for: $0) },
-      bottomMetadata: self.bottomMetadata,
+      metadataItems: self.metadataItems,
       title: self.title.preferredTitle(using: self.titleLanguages),
     )
     .showCardContextMenu {

@@ -12,7 +12,7 @@ struct ShowCard: View {
   let imageURL: URL?
   let smallImageURL: URL?
   let topChip: String?
-  let bottomMetadata: [String]
+  let metadataItems: [String]
   let title: String
   let isPlaceholder: Bool
 
@@ -20,24 +20,12 @@ struct ShowCard: View {
     private let metadataChipsPadding: CGFloat = 12
     // Match the borderless button's image corner radius.
     private let cornerRadius: CGFloat = 24
-    private let menuPreviewWidth: CGFloat = 280
   #else
     private let metadataChipsPadding: CGFloat = 6
     private let cornerRadius: CGFloat = 12
-    private let menuPreviewWidth: CGFloat = 210
   #endif
 
   private let imageAspectRatio: CGFloat = 0.7123
-
-  // MARK: Computed Properties
-
-  private var metadataItems: [String] {
-    guard let topChip = self.topChip else {
-      return self.bottomMetadata
-    }
-
-    return [topChip] + self.bottomMetadata
-  }
 
   // MARK: Lifecycle
 
@@ -45,14 +33,14 @@ struct ShowCard: View {
     imageURL: URL?,
     smallImageURL: URL? = nil,
     topChip: String?,
-    bottomMetadata: [String],
+    metadataItems: [String],
     title: String,
     isPlaceholder: Bool = false,
   ) {
     self.imageURL = imageURL
     self.smallImageURL = smallImageURL
     self.topChip = topChip
-    self.bottomMetadata = bottomMetadata
+    self.metadataItems = metadataItems
     self.title = title
     self.isPlaceholder = isPlaceholder
   }
@@ -84,23 +72,12 @@ struct ShowCard: View {
   }
 
   private var contextMenuPreview: some View {
-    VStack(alignment: .leading, spacing: 8) {
-      self.posterForContextMenuView
-
-      VStack(alignment: .leading, spacing: 4) {
-        self.captionForContextMenuView
-          .frame(maxWidth: .infinity, alignment: .leading)
-
-        if !self.metadataItems.isEmpty {
-          self.metadataLineForContextMenuView(self.metadataItems)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-      }
-      .font(.callout)
-    }
-    .frame(width: self.menuPreviewWidth)
-    .padding(16)
-    .background(.background)
+    ContextMenuPreview(
+      artwork: self.posterArtworkView,
+      cornerRadius: self.cornerRadius,
+      title: self.title,
+      metadataItems: self.topChip.map { [$0] + self.metadataItems } ?? self.metadataItems,
+    )
   }
 
   @ViewBuilder
@@ -123,19 +100,6 @@ struct ShowCard: View {
         }
         .clipShape(outline)
     #endif
-  }
-
-  @ViewBuilder
-  private var posterForContextMenuView: some View {
-    let outline = ConcentricRectangle(corners: .concentric(minimum: .fixed(self.cornerRadius)), isUniform: true)
-
-    self.posterArtworkView
-      .imageQualityPreferenceOverride(.always)
-      .overlay {
-        // Clipping a centered stroke leaves a one-point border inside the outline.
-        outline.stroke(.quinary, lineWidth: 2)
-      }
-      .clipShape(outline)
   }
 
   private var posterArtworkView: some View {
@@ -185,7 +149,8 @@ struct ShowCard: View {
   }
 
   private var captionView: some View {
-    self.titleText
+    Text(verbatim: self.title.isEmpty ? " " : self.title)
+      .accessibilityHidden(self.title.isEmpty)
       .lineLimit(2, reservesSpace: true)
       .multilineTextAlignment(.center)
       .font(.caption)
@@ -195,16 +160,6 @@ struct ShowCard: View {
         .fontWeight(.semibold)
       #endif
       .redacted(reason: self.isPlaceholder ? .placeholder : [])
-  }
-
-  private var captionForContextMenuView: some View {
-    self.titleText
-      .multilineTextAlignment(.leading)
-  }
-
-  private var titleText: some View {
-    Text(verbatim: self.title.isEmpty ? " " : self.title)
-      .accessibilityHidden(self.title.isEmpty)
   }
 
   private var posterMetadataView: some View {
@@ -218,10 +173,10 @@ struct ShowCard: View {
 
       Spacer(minLength: 0)
 
-      if !self.bottomMetadata.isEmpty {
+      if !self.metadataItems.isEmpty {
         VStack(alignment: .trailing) {
-          ForEach(self.bottomMetadata.indices, id: \.self) { index in
-            self.metadataItemView(text: self.bottomMetadata[index])
+          ForEach(self.metadataItems.indices, id: \.self) { index in
+            self.metadataItemView(text: self.metadataItems[index])
           }
         }
         .foregroundStyle(.primary)
@@ -230,7 +185,7 @@ struct ShowCard: View {
     .padding(self.metadataChipsPadding)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     .background {
-      if !self.bottomMetadata.isEmpty {
+      if !self.metadataItems.isEmpty {
         ArtworkShade()
       }
     }
@@ -245,11 +200,56 @@ struct ShowCard: View {
       .frame(maxWidth: .infinity, alignment: .trailing)
       .lineLimit(1)
   }
+}
 
-  private func metadataLineForContextMenuView(_ items: [String]) -> some View {
-    Text(items.joined(separator: " • "))
-      .multilineTextAlignment(.leading)
-      .foregroundStyle(.secondary)
+extension ShowCard {
+  private struct ContextMenuPreview<Artwork: View>: View {
+    // MARK: Properties
+
+    let artwork: Artwork
+    let cornerRadius: CGFloat
+    let title: String
+    let metadataItems: [String]
+
+    private let width: CGFloat = 210
+
+    // MARK: Content Properties
+
+    var body: some View {
+      VStack(alignment: .leading, spacing: 8) {
+        self.posterView
+
+        VStack(alignment: .leading, spacing: 4) {
+          Text(verbatim: self.title.isEmpty ? " " : self.title)
+            .accessibilityHidden(self.title.isEmpty)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+          if !self.metadataItems.isEmpty {
+            Text(self.metadataItems.joined(separator: " • "))
+              .multilineTextAlignment(.leading)
+              .foregroundStyle(.secondary)
+              .frame(maxWidth: .infinity, alignment: .leading)
+          }
+        }
+        .font(.callout)
+      }
+      .frame(width: self.width)
+      .padding(16)
+      .background(.background)
+    }
+
+    private var posterView: some View {
+      let outline = ConcentricRectangle(corners: .concentric(minimum: .fixed(self.cornerRadius)), isUniform: true)
+
+      return self.artwork
+        .imageQualityPreferenceOverride(.always)
+        .overlay {
+          // Clipping a centered stroke leaves a one-point border inside the outline.
+          outline.stroke(.quinary, lineWidth: 2)
+        }
+        .clipShape(outline)
+    }
   }
 }
 
@@ -267,7 +267,7 @@ extension ShowCard {
       imageURL: URL?,
       smallImageURL: URL? = nil,
       topChip: String?,
-      bottomMetadata: [String],
+      metadataItems: [String],
       title: String,
     ) {
       self.value = value
@@ -275,7 +275,7 @@ extension ShowCard {
         imageURL: imageURL,
         smallImageURL: smallImageURL,
         topChip: topChip,
-        bottomMetadata: bottomMetadata,
+        metadataItems: metadataItems,
         title: title,
       )
     }
@@ -317,7 +317,7 @@ extension ShowCard {
       imageURL: URL?,
       smallImageURL: URL? = nil,
       topChip: String?,
-      bottomMetadata: [String],
+      metadataItems: [String],
       title: String,
     ) {
       self.action = action
@@ -325,7 +325,7 @@ extension ShowCard {
         imageURL: imageURL,
         smallImageURL: smallImageURL,
         topChip: topChip,
-        bottomMetadata: bottomMetadata,
+        metadataItems: metadataItems,
         title: title,
       )
     }
@@ -371,7 +371,7 @@ extension ShowCard {
       ShowCard(
         imageURL: nil,
         topChip: nil,
-        bottomMetadata: [],
+        metadataItems: [],
         title: String(repeating: ".", count: self.labelLength),
         isPlaceholder: true,
       )
@@ -386,28 +386,28 @@ extension ShowCard {
       action: {},
       imageURL: URL(string: "https://smotret-anime.app/posters/35594.18010109794.jpg")!,
       topChip: "9.05",
-      bottomMetadata: ["Фильм", "Осень 2025"],
+      metadataItems: ["Фильм", "Осень 2025"],
       title: "Chainsaw Man Movie: Reze-hen",
     ),
     .init(
       action: {},
       imageURL: URL(string: "https://smotret-anime.app/posters/38695.19793837204.jpg")!,
       topChip: "6.80",
-      bottomMetadata: ["Осень 2026"],
+      metadataItems: ["Осень 2026"],
       title: "Mezametara Saikyou Soubi to Uchuusenmochi Datta node, Ikkodate Mezashite Youhei toshite Jiyuu ni Ikitai",
     ),
     .init(
       action: {},
       imageURL: URL(string: "https://smotret-anime.app/posters/43887.15308912024.jpg")!,
       topChip: "8.35",
-      bottomMetadata: ["ONA", "Осень 2026"],
+      metadataItems: ["ONA", "Осень 2026"],
       title: "Fool Night",
     ),
     .init(
       action: {},
       imageURL: URL(string: "https://smotret-anime.app/posters/37484.7695567764.jpg")!,
       topChip: "7.40",
-      bottomMetadata: ["Осень 2026"],
+      metadataItems: ["Осень 2026"],
       title: "Romelia Senki",
     ),
   ]

@@ -200,7 +200,7 @@ struct CalendarView: View {
         imageURL: entry.show.posterURL,
         smallImageURL: entry.show.smallPosterURL,
         topChip: String(localized: "\(entry.episode) эп."),
-        bottomMetadata: [self.releaseTime(entry.releaseDate)],
+        metadataItems: [self.releaseTime(entry.releaseDate)],
         title: entry.show.title.preferredTitle(using: self.titleLanguages),
       )
     }

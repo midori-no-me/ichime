@@ -82,7 +82,7 @@ struct RecentVideoCard: View {
       imageURL: self.video.posterURL,
       smallImageURL: self.video.smallPosterURL,
       topChip: nil,
-      bottomMetadata: [self.video.translation.author, self.video.episodeTitle],
+      metadataItems: [self.video.translation.author, self.video.episodeTitle],
       title: self.video.showTitle.preferredTitle(using: self.titleLanguages),
     )
     .showCardContextMenu {
