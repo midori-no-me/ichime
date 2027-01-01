@@ -222,12 +222,9 @@ struct SearchView: View {
       secondaryTitle: show.title.secondaryTitle(using: self.titleLanguages),
     ) {
       if let score = show.myAnimeListScore {
-        let formattedScore = ShowScoreFormatter.string(for: score)
-
-        Label(formattedScore, image: "MyAnimeList")
+        MyAnimeListScoreLabel(score: score)
           .labelStyle(.titleAndIcon)
           .labelIconToTitleSpacing(LayoutSpacing.metadataIcon)
-          .accessibilityLabel(Text("Оценка MyAnimeList \(formattedScore)"))
       }
       if let kind = show.kind {
         Text(verbatim: kind.cardLabel)

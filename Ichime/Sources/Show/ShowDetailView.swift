@@ -390,11 +390,8 @@ struct ShowDetailView: View {
           self.factChip {
             switch fact {
             case .score(let score):
-              let formattedScore = ShowScoreFormatter.string(for: score)
-
-              Label(formattedScore, image: "MyAnimeList")
+              MyAnimeListScoreLabel(score: score)
                 .labelIconToTitleSpacing(self.factChipsLabelToIconSpacing)
-                .accessibilityLabel(Text("Оценка MyAnimeList \(formattedScore)"))
             case .rating(let rating):
               Text(verbatim: rating.label)
                 .accessibilityLabel(Text("Возрастной рейтинг \(rating.label)"))
