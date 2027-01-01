@@ -157,19 +157,14 @@ struct SearchView: View {
     ForEach(shows, id: \.id) { show in
       let loadsMore = hasMore && show == shows.last
 
-      Button {
-        self.recentSearches.record(results.request.query)
-        self.appNavigationPath.wrappedValue.append(.show(id: show.id, title: show.title))
-      } label: {
-        self.showLabel(show)
-      }
-      .task(id: loadsMore) {
-        if loadsMore {
-          await results.pages.loadMore { offset in
-            try await self.loadPage(for: results.request, offset: offset)
+      self.resultButton(show, query: results.request.query)
+        .task(id: loadsMore) {
+          if loadsMore {
+            await results.pages.loadMore { offset in
+              try await self.loadPage(for: results.request, offset: offset)
+            }
           }
         }
-      }
     }
   }
 
@@ -215,8 +210,12 @@ struct SearchView: View {
     }
   }
 
-  private func showLabel(_ show: ShowPreview) -> some View {
-    ShowTableRow(
+  private func resultButton(_ show: ShowPreview, query: String) -> some View {
+    ShowListItem.Button(
+      action: {
+        self.recentSearches.record(query)
+        self.appNavigationPath.wrappedValue.append(.show(id: show.id, title: show.title))
+      },
       imageURL: show.posterURL,
       smallImageURL: show.smallPosterURL,
       primaryTitle: show.title.preferredTitle(using: self.titleLanguages),

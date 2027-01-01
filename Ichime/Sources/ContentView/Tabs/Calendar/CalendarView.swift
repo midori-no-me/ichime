@@ -206,23 +206,22 @@ struct CalendarView: View {
     }
   #else
     private func row(_ entry: CalendarEpisode) -> some View {
-      NavigationLink(value: AppRoute.show(id: entry.show.id, title: entry.show.title)) {
-        ShowTableRow(
-          imageURL: entry.show.posterURL,
-          smallImageURL: entry.show.smallPosterURL,
-          primaryTitle: entry.show.title.preferredTitle(using: self.titleLanguages),
-          secondaryTitle: entry.show.title.secondaryTitle(using: self.titleLanguages),
-        ) {
-          if let myListEntry = self.myListEntries[entry.show.id] {
-            MyListStatusLabel(status: myListEntry.status)
-              .labelStyle(.titleAndIcon)
-              .labelIconToTitleSpacing(LayoutSpacing.metadataIcon)
-          }
-
-          Text(verbatim: self.releaseTime(entry.releaseDate))
-
-          Text("\(entry.episode) эп.")
+      ShowListItem.NavigationLink(
+        value: AppRoute.show(id: entry.show.id, title: entry.show.title),
+        imageURL: entry.show.posterURL,
+        smallImageURL: entry.show.smallPosterURL,
+        primaryTitle: entry.show.title.preferredTitle(using: self.titleLanguages),
+        secondaryTitle: entry.show.title.secondaryTitle(using: self.titleLanguages),
+      ) {
+        if let myListEntry = self.myListEntries[entry.show.id] {
+          MyListStatusLabel(status: myListEntry.status)
+            .labelStyle(.titleAndIcon)
+            .labelIconToTitleSpacing(LayoutSpacing.metadataIcon)
         }
+
+        Text(verbatim: self.releaseTime(entry.releaseDate))
+
+        Text("\(entry.episode) эп.")
       }
     }
   #endif

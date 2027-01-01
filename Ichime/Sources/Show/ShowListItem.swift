@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct ShowTableRow<MetadataItems: View>: View {
+struct ShowListItem<MetadataItems: View>: View {
   // MARK: Properties
 
   let imageURL: URL?
@@ -25,11 +25,27 @@ struct ShowTableRow<MetadataItems: View>: View {
     private let metadataSpacing: CGFloat = 6
   #endif
 
+  // MARK: Lifecycle
+
+  private init(
+    imageURL: URL?,
+    smallImageURL: URL?,
+    primaryTitle: String,
+    secondaryTitle: String?,
+    @ViewBuilder metadataItems: @escaping () -> MetadataItems,
+  ) {
+    self.imageURL = imageURL
+    self.smallImageURL = smallImageURL
+    self.primaryTitle = primaryTitle
+    self.secondaryTitle = secondaryTitle
+    self.metadataItems = metadataItems
+  }
+
   // MARK: Content Properties
 
   var body: some View {
     HStack(spacing: self.artworkAndTextSpacing) {
-      ShowTableRowArtwork(imageURL: self.imageURL, smallImageURL: self.smallImageURL)
+      ShowListItemArtwork(imageURL: self.imageURL, smallImageURL: self.smallImageURL)
 
       VStack(alignment: .leading, spacing: self.metadataSpacing) {
         VStack(alignment: .leading, spacing: self.titlesSpacing) {
@@ -71,10 +87,84 @@ struct ShowTableRow<MetadataItems: View>: View {
         }
       }
     }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .contentShape(Rectangle())
   }
 }
 
-private struct ShowTableRowArtwork: View {
+extension ShowListItem {
+  struct NavigationLink<Value: Hashable>: View {
+    // MARK: Properties
+
+    private let value: Value?
+    private let item: ShowListItem<MetadataItems>
+
+    // MARK: Lifecycle
+
+    init(
+      value: Value?,
+      imageURL: URL?,
+      smallImageURL: URL? = nil,
+      primaryTitle: String,
+      secondaryTitle: String?,
+      @ViewBuilder metadataItems: @escaping () -> MetadataItems,
+    ) {
+      self.value = value
+      self.item = ShowListItem(
+        imageURL: imageURL,
+        smallImageURL: smallImageURL,
+        primaryTitle: primaryTitle,
+        secondaryTitle: secondaryTitle,
+        metadataItems: metadataItems,
+      )
+    }
+
+    // MARK: Content Properties
+
+    var body: some View {
+      SwiftUI.NavigationLink(value: self.value) {
+        self.item
+      }
+    }
+  }
+
+  struct Button: View {
+    // MARK: Properties
+
+    private let action: @MainActor @Sendable () -> Void
+    private let item: ShowListItem<MetadataItems>
+
+    // MARK: Lifecycle
+
+    init(
+      action: @escaping @MainActor @Sendable () -> Void,
+      imageURL: URL?,
+      smallImageURL: URL? = nil,
+      primaryTitle: String,
+      secondaryTitle: String?,
+      @ViewBuilder metadataItems: @escaping () -> MetadataItems,
+    ) {
+      self.action = action
+      self.item = ShowListItem(
+        imageURL: imageURL,
+        smallImageURL: smallImageURL,
+        primaryTitle: primaryTitle,
+        secondaryTitle: secondaryTitle,
+        metadataItems: metadataItems,
+      )
+    }
+
+    // MARK: Content Properties
+
+    var body: some View {
+      SwiftUI.Button(action: self.action) {
+        self.item
+      }
+    }
+  }
+}
+
+private struct ShowListItemArtwork: View {
   // MARK: Properties
 
   let imageURL: URL?
@@ -130,9 +220,9 @@ private struct ShowTableRowArtwork: View {
   #Preview("Table and compact rows") {
     VStack(alignment: .leading) {
       ForEach([UserInterfaceSizeClass.regular, .compact], id: \.self) { sizeClass in
-        ShowTableRow(
+        ShowListItem.Button(
+          action: {},
           imageURL: nil,
-          smallImageURL: nil,
           primaryTitle: "Fool Night",
           secondaryTitle: "Ночь дурака",
         ) {
@@ -145,6 +235,7 @@ private struct ShowTableRowArtwork: View {
               .foregroundStyle(.secondary)
           }
         }
+        .buttonStyle(.plain)
         .environment(\.horizontalSizeClass, sizeClass)
       }
     }

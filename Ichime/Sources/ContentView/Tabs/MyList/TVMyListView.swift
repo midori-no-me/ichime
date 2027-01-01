@@ -245,24 +245,15 @@
       }
     }
 
-    private func row(_ entry: MyListEntry) -> some View {
-      Button {
-        self.selectedEntry = entry
-      } label: {
-        self.rowDetails(entry)
-          .contentShape(Rectangle())
-      }
-    }
-
     private func statusPlaceholder<Content: View>(@ViewBuilder content: () -> Content) -> some View {
       content()
         .focusable()
     }
 
-    private func rowDetails(_ entry: MyListEntry) -> some View {
-      ShowTableRow(
+    private func row(_ entry: MyListEntry) -> some View {
+      ShowListItem.Button(
+        action: { self.selectedEntry = entry },
         imageURL: entry.posterURL,
-        smallImageURL: nil,
         primaryTitle: entry.title.preferredTitle(using: self.titleLanguages),
         secondaryTitle: entry.title.secondaryTitle(using: self.titleLanguages),
       ) {
@@ -281,7 +272,6 @@
           MyListScoreLabel(score: score, iconSpacing: LayoutSpacing.metadataIcon)
         }
       }
-      .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: Functions
