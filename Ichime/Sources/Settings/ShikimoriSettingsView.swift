@@ -40,7 +40,7 @@ struct ShikimoriSettingsView: View {
       VStack(alignment: .leading, spacing: 16) {
         let outline = RoundedRectangle(cornerRadius: self.logoCornerRadius, style: .continuous)
 
-        Image(.shikimoriLogo)
+        Image(.shikimori)
           .resizable()
           .scaledToFit()
           .frame(width: self.logoSize, height: self.logoSize)
