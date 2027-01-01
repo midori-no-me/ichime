@@ -3,6 +3,8 @@ import Foundation
 public struct ShikimoriGraphQLClient: Sendable {
   // MARK: Nested Types
 
+  public typealias AccessTokenProvider = @Sendable (_ rejectedToken: String?) async throws -> String?
+
   public enum OrderEnum: String, Encodable, Sendable {
     case id
     case idDescending = "id_desc"
@@ -20,6 +22,28 @@ public struct ShikimoriGraphQLClient: Sendable {
     case createdAtDescending = "created_at_desc"
     case updatedAt = "updated_at"
     case updatedAtDescending = "updated_at_desc"
+  }
+
+  private enum RequestError: LocalizedError {
+    case invalidResponse
+    case httpStatus(Int)
+    case graphQL([String])
+
+    // MARK: Computed Properties
+
+    var errorDescription: String? {
+      switch self {
+      case .invalidResponse: String(localized: "Shikimori вернул некорректный ответ.")
+      case .httpStatus(let code): String(localized: "Shikimori вернул статус-код \(code).")
+      case .graphQL: String(localized: "Shikimori вернул ошибку GraphQL.")
+      }
+    }
+
+    var failureReason: String? {
+      guard case .graphQL(let messages) = self else { return nil }
+
+      return messages.joined(separator: "\n")
+    }
   }
 
   private struct Query<Variables: Encodable>: Encodable {
@@ -58,37 +82,21 @@ public struct ShikimoriGraphQLClient: Sendable {
     let errors: [GraphQLError]?
   }
 
-  private enum RequestError: LocalizedError {
-    case invalidResponse
-    case httpStatus(Int)
-    case graphQL([String])
-
-    // MARK: Computed Properties
-
-    var errorDescription: String? {
-      switch self {
-      case .invalidResponse: String(localized: "Shikimori вернул некорректный ответ.")
-      case .httpStatus(let code): String(localized: "Shikimori вернул статус-код \(code).")
-      case .graphQL: String(localized: "Shikimori вернул ошибку GraphQL.")
-      }
-    }
-
-    var failureReason: String? {
-      guard case .graphQL(let messages) = self else { return nil }
-
-      return messages.joined(separator: "\n")
-    }
-  }
-
   // MARK: Properties
 
   private let endpoint: URL
   private let userAgent: String
+  private let accessTokenProvider: AccessTokenProvider?
   private let session: URLSession
 
   // MARK: Lifecycle
 
-  public init(baseURL: URL, userAgent: String, session: URLSession = .shared) {
+  public init(
+    baseURL: URL,
+    userAgent: String,
+    accessTokenProvider: AccessTokenProvider? = nil,
+    session: URLSession = .shared,
+  ) {
     self.endpoint =
       baseURL
       .appendingPathComponent("api", isDirectory: true)
@@ -96,6 +104,7 @@ public struct ShikimoriGraphQLClient: Sendable {
       .appendingPathComponent("titles", isDirectory: true)
       .appendingPathComponent("graphql", isDirectory: false)
     self.userAgent = userAgent
+    self.accessTokenProvider = accessTokenProvider
     self.session = session
   }
 
@@ -178,7 +187,30 @@ public struct ShikimoriGraphQLClient: Sendable {
     request.setValue(self.userAgent, forHTTPHeaderField: "User-Agent")
     request.httpBody = try JSONEncoder().encode(query)
 
-    let (data, response) = try await self.session.data(for: request)
+    guard let accessTokenProvider = self.accessTokenProvider else {
+      return try await self.send(request, accessToken: nil)
+    }
+
+    let token = try await accessTokenProvider(nil)
+    do {
+      return try await self.send(request, accessToken: token)
+    }
+    catch RequestError.httpStatus(401) where token != nil {
+      try Task.checkCancellation()
+      let refreshedToken = try await accessTokenProvider(token)
+      return try await self.send(request, accessToken: refreshedToken)
+    }
+  }
+
+  private func send(_ request: URLRequest, accessToken: String?) async throws -> [Anime] {
+    try Task.checkCancellation()
+    var request = request
+    if let accessToken {
+      request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+    }
+
+    let delegate = accessToken.map { _ in ShikimoriNoRedirects() }
+    let (data, response) = try await self.session.data(for: request, delegate: delegate)
     guard let response = response as? HTTPURLResponse else { throw RequestError.invalidResponse }
     guard (200..<300).contains(response.statusCode) else { throw RequestError.httpStatus(response.statusCode) }
 

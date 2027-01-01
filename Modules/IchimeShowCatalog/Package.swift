@@ -9,6 +9,7 @@ let package = Package(
   ],
   dependencies: [
     .package(path: "../Anime365Kit"),
+    .package(path: "../IchimeAuthSession"),
     .package(path: "../IchimeCore"),
     .package(path: "../IchimeSettings"),
     .package(path: "../IchimeShow"),
@@ -18,7 +19,9 @@ let package = Package(
   targets: [
     .target(
       name: "IchimeShowCatalog",
-      dependencies: ["Anime365Kit", "IchimeCore", "IchimeSettings", "IchimeShow", "IchimeUtils", "ShikimoriKit"],
+      dependencies: [
+        "Anime365Kit", "IchimeAuthSession", "IchimeCore", "IchimeSettings", "IchimeShow", "IchimeUtils", "ShikimoriKit",
+      ],
     )
   ],
 )

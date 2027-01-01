@@ -13,6 +13,143 @@ public import Foundation
 extension Components {
     /// Types generated from the `#/components/schemas` section of the OpenAPI document.
     public enum Schemas {
+        /// - Remark: Generated from `#/components/schemas/OAuthCodeGrant`.
+        public struct OAuthCodeGrant: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/OAuthCodeGrant/grant_type`.
+            @frozen public enum GrantTypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case authorizationCode = "authorization_code"
+            }
+            /// - Remark: Generated from `#/components/schemas/OAuthCodeGrant/grant_type`.
+            public var grantType: Components.Schemas.OAuthCodeGrant.GrantTypePayload
+            /// - Remark: Generated from `#/components/schemas/OAuthCodeGrant/client_id`.
+            public var clientId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/OAuthCodeGrant/redirect_uri`.
+            public var redirectUri: Swift.String
+            /// - Remark: Generated from `#/components/schemas/OAuthCodeGrant/code`.
+            public var code: Swift.String
+            /// - Remark: Generated from `#/components/schemas/OAuthCodeGrant/code_verifier`.
+            public var codeVerifier: Swift.String
+            /// Creates a new `OAuthCodeGrant`.
+            ///
+            /// - Parameters:
+            ///   - grantType:
+            ///   - clientId:
+            ///   - redirectUri:
+            ///   - code:
+            ///   - codeVerifier:
+            public init(
+                grantType: Components.Schemas.OAuthCodeGrant.GrantTypePayload,
+                clientId: Swift.String,
+                redirectUri: Swift.String,
+                code: Swift.String,
+                codeVerifier: Swift.String
+            ) {
+                self.grantType = grantType
+                self.clientId = clientId
+                self.redirectUri = redirectUri
+                self.code = code
+                self.codeVerifier = codeVerifier
+            }
+            public enum CodingKeys: String, CodingKey {
+                case grantType = "grant_type"
+                case clientId = "client_id"
+                case redirectUri = "redirect_uri"
+                case code
+                case codeVerifier = "code_verifier"
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/OAuthRefreshGrant`.
+        public struct OAuthRefreshGrant: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/OAuthRefreshGrant/grant_type`.
+            @frozen public enum GrantTypePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case refreshToken = "refresh_token"
+            }
+            /// - Remark: Generated from `#/components/schemas/OAuthRefreshGrant/grant_type`.
+            public var grantType: Components.Schemas.OAuthRefreshGrant.GrantTypePayload
+            /// - Remark: Generated from `#/components/schemas/OAuthRefreshGrant/client_id`.
+            public var clientId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/OAuthRefreshGrant/refresh_token`.
+            public var refreshToken: Swift.String
+            /// Creates a new `OAuthRefreshGrant`.
+            ///
+            /// - Parameters:
+            ///   - grantType:
+            ///   - clientId:
+            ///   - refreshToken:
+            public init(
+                grantType: Components.Schemas.OAuthRefreshGrant.GrantTypePayload,
+                clientId: Swift.String,
+                refreshToken: Swift.String
+            ) {
+                self.grantType = grantType
+                self.clientId = clientId
+                self.refreshToken = refreshToken
+            }
+            public enum CodingKeys: String, CodingKey {
+                case grantType = "grant_type"
+                case clientId = "client_id"
+                case refreshToken = "refresh_token"
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/OAuthTokens`.
+        public struct OAuthTokens: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/OAuthTokens/access_token`.
+            public var accessToken: Swift.String
+            /// - Remark: Generated from `#/components/schemas/OAuthTokens/refresh_token`.
+            public var refreshToken: Swift.String
+            /// - Remark: Generated from `#/components/schemas/OAuthTokens/expires_in`.
+            public var expiresIn: Swift.Int
+            /// Creates a new `OAuthTokens`.
+            ///
+            /// - Parameters:
+            ///   - accessToken:
+            ///   - refreshToken:
+            ///   - expiresIn:
+            public init(
+                accessToken: Swift.String,
+                refreshToken: Swift.String,
+                expiresIn: Swift.Int
+            ) {
+                self.accessToken = accessToken
+                self.refreshToken = refreshToken
+                self.expiresIn = expiresIn
+            }
+            public enum CodingKeys: String, CodingKey {
+                case accessToken = "access_token"
+                case refreshToken = "refresh_token"
+                case expiresIn = "expires_in"
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/OAuthError`.
+        public struct OAuthError: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/OAuthError/error`.
+            public var error: Swift.String
+            /// Creates a new `OAuthError`.
+            ///
+            /// - Parameters:
+            ///   - error:
+            public init(error: Swift.String) {
+                self.error = error
+            }
+            public enum CodingKeys: String, CodingKey {
+                case error
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/CurrentUser`.
+        public struct CurrentUser: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/CurrentUser/nickname`.
+            public var nickname: Swift.String
+            /// Creates a new `CurrentUser`.
+            ///
+            /// - Parameters:
+            ///   - nickname:
+            public init(nickname: Swift.String) {
+                self.nickname = nickname
+            }
+            public enum CodingKeys: String, CodingKey {
+                case nickname
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/CalendarEntry`.
         public struct CalendarEntry: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/CalendarEntry/next_episode`.

@@ -2,8 +2,6 @@ import Anime365Kit
 import Foundation
 import IchimeUtils
 
-import struct ShikimoriKit.ShikimoriGraphQLClient
-
 @MainActor
 public struct ShowService {
   // MARK: Nested Types
@@ -29,24 +27,6 @@ public struct ShowService {
   public struct Page: Sendable {
     public let shows: [Show]
     public let nextOffset: Int?
-  }
-
-  public enum ShikimoriOrder: String, Sendable {
-    case popularity
-    case random
-
-    // MARK: Computed Properties
-
-    fileprivate var graphQLValue: ShikimoriGraphQLClient.OrderEnum {
-      switch self {
-      case .popularity: .popularity
-      case .random: .random
-      }
-    }
-  }
-
-  public enum ShikimoriStatus: String, Sendable {
-    case announced = "anons"
   }
 
   public enum LookupError: LocalizedError {
@@ -155,43 +135,6 @@ public struct ShowService {
     case .undocumented(let statusCode, _):
       throw UnexpectedStatusCode(code: statusCode)
     }
-  }
-
-  /// Matches Shikimori results to the 365 catalog in Shikimori order. Offsets count Shikimori results.
-  public func list(
-    baseURL: URL,
-    shikimoriBaseURL: URL,
-    hentaiOnly: Bool,
-    order: ShikimoriOrder,
-    status: ShikimoriStatus? = nil,
-    season: AiringSeason? = nil,
-    offset: Int = 0,
-    limit: Int = 24,
-    fields: Set<Field>? = nil,
-  ) async throws -> Page {
-    let limit = min(max(limit, 1), 50)
-    let offset = max(offset, 0)
-    let seasonFilter = season.map { season in
-      switch season.season {
-      case .winter: "winter_\(season.year)"
-      case .spring: "spring_\(season.year)"
-      case .summer: "summer_\(season.year)"
-      case .autumn: "fall_\(season.year)"
-      }
-    }
-    let client = ShikimoriGraphQLClient(baseURL: shikimoriBaseURL, userAgent: AppInfo.userAgent)
-    let ids = try await client.animeIDs(
-      rating: hentaiOnly ? "rx" : "!rx",
-      censored: !hentaiOnly,
-      order: order.graphQLValue,
-      page: offset / limit + 1,
-      limit: limit,
-      season: seasonFilter,
-      status: status?.rawValue,
-    )
-    var showsByID = try await self.showsByMyAnimeListID(ids, baseURL: baseURL, fields: fields)
-    let nextOffset = ids.count == limit ? offset + limit : nil
-    return Page(shows: ids.compactMap { showsByID.removeValue(forKey: $0) }, nextOffset: nextOffset)
   }
 
   public func showsByMyAnimeListID(_ ids: [Int], baseURL: URL, fields: Set<Field>?) async throws -> [Int: Show] {

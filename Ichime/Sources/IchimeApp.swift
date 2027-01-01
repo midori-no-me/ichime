@@ -27,6 +27,7 @@ struct IchimeApp: App {
 
   @UIApplicationDelegateAdaptor(AnalyticsAppDelegate.self) private var analyticsAppDelegate
   @State private var authSession: AuthSession
+  @State private var shikimoriAuthModel: ShikimoriAuthModel
   @State private var anime365BaseURLRepository: Anime365BaseURLRepository
   @State private var hentai365BaseURLRepository = Hentai365BaseURLRepository()
   @State private var shikimoriBaseURLRepository: ShikimoriBaseURLRepository
@@ -49,6 +50,7 @@ struct IchimeApp: App {
     WindowGroup {
       ContentView()
         .environment(self.authSession)
+        .environment(self.shikimoriAuthModel)
         .environment(self.myListSyncService)
         .environment(self.currentlyWatchingService)
         .environment(self.showDetailsService)
@@ -98,7 +100,14 @@ struct IchimeApp: App {
     let authSession = AuthSession.animated()
     let anime365BaseURLRepository = Anime365BaseURLRepository()
     let shikimoriBaseURLRepository = ShikimoriBaseURLRepository()
+    let shikimoriAuthService = ShikimoriAuthService(
+      clientID: Bundle.main.object(forInfoDictionaryKey: "ShikimoriOAuthClientID") as? String ?? ""
+    )
     self.authSession = authSession
+    self.shikimoriAuthModel = ShikimoriAuthModel(
+      service: shikimoriAuthService,
+      baseURLRepository: shikimoriBaseURLRepository,
+    )
     self.anime365BaseURLRepository = anime365BaseURLRepository
     self.shikimoriBaseURLRepository = shikimoriBaseURLRepository
     let showService = ShowService()
@@ -112,11 +121,13 @@ struct IchimeApp: App {
     )
     self.showDetailsService = ShowDetailsService(
       shikimoriBaseURLRepository: shikimoriBaseURLRepository,
+      shikimoriAuthService: shikimoriAuthService,
       showService: showService,
     )
     self.episodeTranslationService = EpisodeTranslationService(authSession: authSession)
     self.catalogService = CatalogService(
       shikimoriBaseURLRepository: shikimoriBaseURLRepository,
+      shikimoriAuthService: shikimoriAuthService,
       showService: showService,
     )
   }

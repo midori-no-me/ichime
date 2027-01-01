@@ -5,6 +5,56 @@ info:
   version: '1.0'
 
 paths:
+  /oauth/token:
+    post:
+      operationId: requestOAuthTokens
+      summary: 'Exchange an authorization code or refresh OAuth tokens for a public client'
+      externalDocs:
+        url: https://shikimori.io/oauth
+      parameters:
+        - $ref: '#/components/parameters/UserAgent'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/OAuthCodeGrant'
+                - $ref: '#/components/schemas/OAuthRefreshGrant'
+      responses:
+        '200':
+          description: 'Issued access and refresh tokens'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OAuthTokens' }
+        '400':
+          description: 'Invalid OAuth request or grant'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OAuthError' }
+
+  /api/users/whoami:
+    get:
+      operationId: getCurrentUser
+      summary: 'Get the user associated with the OAuth access token'
+      description: |
+        Requires a valid OAuth access token in the `Authorization: Bearer <access_token>` header.
+        No additional scopes are required.
+      externalDocs:
+        url: https://shikimori.io/oauth
+      security:
+        - ShikimoriOAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserAgent'
+      responses:
+        '200':
+          description: 'Current user'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CurrentUser' }
+        '401':
+          description: 'Invalid or expired access token'
+
   /api/v3/titles/calendar:
     get:
       operationId: getCalendar
@@ -23,6 +73,17 @@ paths:
                 items: { $ref: '#/components/schemas/CalendarEntry' }
 
 components:
+  securitySchemes:
+    ShikimoriOAuth:
+      type: oauth2
+      description: 'Public clients use PKCE S256.'
+      flows:
+        authorizationCode:
+          authorizationUrl: https://shikimori.io/oauth/authorize
+          tokenUrl: https://shikimori.io/oauth/token
+          refreshUrl: https://shikimori.io/oauth/token
+          scopes: {}
+
   parameters:
     UserAgent:
       name: User-Agent
@@ -37,6 +98,44 @@ components:
       schema: { type: string }
 
   schemas:
+    OAuthCodeGrant:
+      type: object
+      required: [grant_type, client_id, redirect_uri, code, code_verifier]
+      properties:
+        grant_type: { type: string, enum: [authorization_code] }
+        client_id: { type: string }
+        redirect_uri: { type: string }
+        code: { type: string }
+        code_verifier: { type: string }
+
+    OAuthRefreshGrant:
+      type: object
+      required: [grant_type, client_id, refresh_token]
+      properties:
+        grant_type: { type: string, enum: [refresh_token] }
+        client_id: { type: string }
+        refresh_token: { type: string }
+
+    OAuthTokens:
+      type: object
+      required: [access_token, refresh_token, expires_in]
+      properties:
+        access_token: { type: string }
+        refresh_token: { type: string }
+        expires_in: { type: integer, minimum: 1 }
+
+    OAuthError:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+
+    CurrentUser:
+      type: object
+      required: [nickname]
+      properties:
+        nickname: { type: string }
+
     CalendarEntry:
       type: object
       required: [anime]

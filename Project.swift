@@ -2,6 +2,7 @@ import ProjectDescription
 
 let developmentTeam = Environment.developmentTeam.getString(default: "")
 let anime365AppID = Environment.anime365AppId.getString(default: "")
+let shikimoriOAuthClientID = Environment.shikimoriOauthClientId.getString(default: "")
 let appMetricaAPIKey = Environment.appmetricaApiKey.getString(default: "")
 let appVersion = Environment.appVersion.getString(default: "1.0")
 let buildNumber = Environment.buildNumber.getString(default: "1")
@@ -35,6 +36,7 @@ let project: Project = .init(
       deploymentTargets: .multiplatform(iOS: "27.2", tvOS: "27.2"),
       infoPlist: .extendingDefault(with: [
         "Anime365AppID": .string(anime365AppID),
+        "ShikimoriOAuthClientID": .string(shikimoriOAuthClientID),
         "AppMetricaAPIKey": .string(appMetricaAPIKey),
         "CFBundleShortVersionString": "$(MARKETING_VERSION)",
         "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",

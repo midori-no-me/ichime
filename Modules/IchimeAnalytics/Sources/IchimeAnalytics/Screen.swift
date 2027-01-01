@@ -6,6 +6,8 @@ public enum Screen {
   case settingsWebsiteDomain(website: Website)
   case settingsEpisodeTranslations(website: Website)
   case settingsTitleLanguageOrder(website: Website)
+  case settingsShikimori
+  case settingsShikimoriDetails
   case settingsShikimoriDomain
   case settingsImageThumbnails
   case home(website: Website)
@@ -38,6 +40,8 @@ public enum Screen {
       case .settingsWebsiteDomain(let website): ("settings_website_domain", website)
       case .settingsEpisodeTranslations(let website): ("settings_episode_translations", website)
       case .settingsTitleLanguageOrder(let website): ("settings_title_language_order", website)
+      case .settingsShikimori: ("settings_shikimori", nil)
+      case .settingsShikimoriDetails: ("settings_shikimori_details", nil)
       case .settingsShikimoriDomain: ("settings_shikimori_domain", nil)
       case .settingsImageThumbnails: ("settings_image_thumbnails", nil)
       case .home(let website): ("home", website)

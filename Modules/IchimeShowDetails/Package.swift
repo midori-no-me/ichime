@@ -8,12 +8,16 @@ let package = Package(
     .library(name: "IchimeShowDetails", targets: ["IchimeShowDetails"])
   ],
   dependencies: [
+    .package(path: "../IchimeAuthSession"),
     .package(path: "../IchimeSettings"),
     .package(path: "../IchimeShow"),
     .package(path: "../IchimeUtils"),
     .package(path: "../ShikimoriKit"),
   ],
   targets: [
-    .target(name: "IchimeShowDetails", dependencies: ["IchimeSettings", "IchimeShow", "IchimeUtils", "ShikimoriKit"])
+    .target(
+      name: "IchimeShowDetails",
+      dependencies: ["IchimeAuthSession", "IchimeSettings", "IchimeShow", "IchimeUtils", "ShikimoriKit"],
+    )
   ],
 )

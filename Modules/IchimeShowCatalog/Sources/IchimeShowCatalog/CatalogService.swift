@@ -1,5 +1,6 @@
 import Anime365Kit
 import Foundation
+import IchimeAuthSession
 import IchimeCore
 import IchimeSettings
 import IchimeShow
@@ -24,8 +25,12 @@ public struct CatalogService {
     // MARK: Lifecycle
 
     fileprivate init(_ page: ShowService.Page) {
-      self.shows = page.shows.compactMap(ShowPreview.init(show:))
-      self.nextOffset = page.nextOffset
+      self.init(shows: page.shows, nextOffset: page.nextOffset)
+    }
+
+    fileprivate init(shows: [Show], nextOffset: Int?) {
+      self.shows = shows.compactMap(ShowPreview.init(show:))
+      self.nextOffset = nextOffset
     }
   }
 
@@ -48,12 +53,18 @@ public struct CatalogService {
   // MARK: Properties
 
   private let shikimoriBaseURLRepository: ShikimoriBaseURLRepository
+  private let shikimoriAuthService: ShikimoriAuthService
   private let showService: ShowService
 
   // MARK: Lifecycle
 
-  public init(shikimoriBaseURLRepository: ShikimoriBaseURLRepository, showService: ShowService) {
+  public init(
+    shikimoriBaseURLRepository: ShikimoriBaseURLRepository,
+    shikimoriAuthService: ShikimoriAuthService,
+    showService: ShowService,
+  ) {
     self.shikimoriBaseURLRepository = shikimoriBaseURLRepository
+    self.shikimoriAuthService = shikimoriAuthService
     self.showService = showService
   }
 
@@ -171,7 +182,7 @@ public struct CatalogService {
   }
 
   public func loadMostAnticipated(website: Website, baseURL: URL, offset: Int = 0) async throws -> Page {
-    try await self.loadShikimoriPage(website: website, baseURL: baseURL, status: .announced, offset: offset)
+    try await self.loadShikimoriPage(website: website, baseURL: baseURL, status: "anons", offset: offset)
   }
 
   public func loadRandom(baseURL: URL, offset: Int = 0) async throws -> Page {
@@ -181,21 +192,39 @@ public struct CatalogService {
   private func loadShikimoriPage(
     website: Website,
     baseURL: URL,
-    order: ShowService.ShikimoriOrder = .popularity,
-    status: ShowService.ShikimoriStatus? = nil,
+    order: ShikimoriGraphQLClient.OrderEnum = .popularity,
+    status: String? = nil,
     season: AiringSeason? = nil,
     offset: Int = 0,
   ) async throws -> Page {
-    let page = try await self.showService.list(
-      baseURL: baseURL,
-      shikimoriBaseURL: self.shikimoriBaseURLRepository.baseURL,
-      hentaiOnly: website == .hentai365,
-      order: order,
-      status: status,
-      season: season,
-      offset: offset,
-      fields: Self.previewFields,
+    let shikimoriBaseURL = self.shikimoriBaseURLRepository.baseURL
+    let hentaiOnly = website == .hentai365
+    let client = ShikimoriGraphQLClient(
+      baseURL: shikimoriBaseURL,
+      userAgent: AppInfo.userAgent,
+      accessTokenProvider: self.shikimoriAuthService.accessTokenProvider(for: shikimoriBaseURL),
     )
-    return Page(page)
+    let limit = 24
+    let offset = max(offset, 0)
+    let seasonFilter = season.map { season in
+      switch season.season {
+      case .winter: "winter_\(season.year)"
+      case .spring: "spring_\(season.year)"
+      case .summer: "summer_\(season.year)"
+      case .autumn: "fall_\(season.year)"
+      }
+    }
+    let ids = try await client.animeIDs(
+      rating: hentaiOnly ? "rx" : "!rx",
+      censored: !hentaiOnly,
+      order: order,
+      page: offset / limit + 1,
+      limit: limit,
+      season: seasonFilter,
+      status: status,
+    )
+    var showsByID = try await self.showService.showsByMyAnimeListID(ids, baseURL: baseURL, fields: Self.previewFields)
+    let nextOffset = ids.count == limit ? offset + limit : nil
+    return Page(shows: ids.compactMap { showsByID.removeValue(forKey: $0) }, nextOffset: nextOffset)
   }
 }

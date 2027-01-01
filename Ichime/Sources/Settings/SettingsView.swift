@@ -1,4 +1,5 @@
 import IchimeAnalytics
+import IchimeAuthSession
 import IchimeCore
 import IchimeSettings
 import IchimeUtils
@@ -9,8 +10,6 @@ struct SettingsView: View {
 
   @Environment(.reportAnalyticsEvent) private var reportAnalyticsEvent
   @Environment(\.dismiss) private var dismiss
-
-  @Environment(.shikimoriBaseURLRepository) private var shikimoriBaseURLRepository
 
   // MARK: Content Properties
 
@@ -42,25 +41,10 @@ struct SettingsView: View {
         PlayerPicker()
       }
 
-      Section {
-        NavigationLink {
-          ShikimoriBaseURLView(baseURL: self.shikimoriBaseURLRepository.baseURL)
-        } label: {
-          HStack {
-            Text(verbatim: "Шикимори")
-
-            Spacer()
-
-            Text(verbatim: self.shikimoriBaseURLRepository.baseURL.host() ?? "")
-              .foregroundStyle(.secondary)
-          }
+      Section("Интеграции") {
+        NavigationLink("Шикимори") {
+          ShikimoriSettingsView()
         }
-      } header: {
-        Text("Адреса прочих сайтов")
-      } footer: {
-        Text(
-          "Данные из Шикимори используются для загрузки некоторых секций на главной, а также для получения информации о тайтлах, которой нет в Anime 365."
-        )
       }
 
       Section {
@@ -92,13 +76,20 @@ struct SettingsView: View {
 
 #Preview {
   let defaults = UserDefaults(suiteName: "SettingsPreview") ?? .standard
+  let shikimoriBaseURLRepository = ShikimoriBaseURLRepository(userDefaults: defaults)
 
   NavigationStack {
     SettingsView()
   }
   .environment(Anime365BaseURLRepository(userDefaults: defaults))
   .environment(Hentai365BaseURLRepository(userDefaults: defaults))
-  .environment(ShikimoriBaseURLRepository(userDefaults: defaults))
+  .environment(shikimoriBaseURLRepository)
+  .environment(
+    ShikimoriAuthModel(
+      service: ShikimoriAuthService(clientID: ""),
+      baseURLRepository: shikimoriBaseURLRepository,
+    )
+  )
   .environment(WebsitePreferences(userDefaults: defaults))
   .environment(PlaybackPlayerRepository(userDefaults: defaults))
   .environment(ImageQualityPreferenceRepository(userDefaults: defaults))

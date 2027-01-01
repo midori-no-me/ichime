@@ -12,6 +12,20 @@
 public import Foundation
 /// A type that performs HTTP operations defined by the OpenAPI document.
 public protocol APIProtocol: Sendable {
+    /// Exchange an authorization code or refresh OAuth tokens for a public client
+    ///
+    /// - Remark: HTTP `POST /oauth/token`.
+    /// - Remark: Generated from `#/paths//oauth/token/post(requestOAuthTokens)`.
+    func requestOAuthTokens(_ input: Operations.RequestOAuthTokens.Input) async throws -> Operations.RequestOAuthTokens.Output
+    /// Get the user associated with the OAuth access token
+    ///
+    /// Requires a valid OAuth access token in the `Authorization: Bearer <access_token>` header.
+    /// No additional scopes are required.
+    ///
+    ///
+    /// - Remark: HTTP `GET /api/users/whoami`.
+    /// - Remark: Generated from `#/paths//api/users/whoami/get(getCurrentUser)`.
+    func getCurrentUser(_ input: Operations.GetCurrentUser.Input) async throws -> Operations.GetCurrentUser.Output
     /// Show a calendar
     ///
     /// - Remark: HTTP `GET /api/v3/titles/calendar`.
@@ -21,6 +35,30 @@ public protocol APIProtocol: Sendable {
 
 /// Convenience overloads for operation inputs.
 extension APIProtocol {
+    /// Exchange an authorization code or refresh OAuth tokens for a public client
+    ///
+    /// - Remark: HTTP `POST /oauth/token`.
+    /// - Remark: Generated from `#/paths//oauth/token/post(requestOAuthTokens)`.
+    public func requestOAuthTokens(
+        headers: Operations.RequestOAuthTokens.Input.Headers,
+        body: Operations.RequestOAuthTokens.Input.Body
+    ) async throws -> Operations.RequestOAuthTokens.Output {
+        try await requestOAuthTokens(Operations.RequestOAuthTokens.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Get the user associated with the OAuth access token
+    ///
+    /// Requires a valid OAuth access token in the `Authorization: Bearer <access_token>` header.
+    /// No additional scopes are required.
+    ///
+    ///
+    /// - Remark: HTTP `GET /api/users/whoami`.
+    /// - Remark: Generated from `#/paths//api/users/whoami/get(getCurrentUser)`.
+    public func getCurrentUser(headers: Operations.GetCurrentUser.Input.Headers) async throws -> Operations.GetCurrentUser.Output {
+        try await getCurrentUser(Operations.GetCurrentUser.Input(headers: headers))
+    }
     /// Show a calendar
     ///
     /// - Remark: HTTP `GET /api/v3/titles/calendar`.

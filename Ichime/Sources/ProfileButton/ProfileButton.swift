@@ -99,6 +99,7 @@ struct ProfileButton: View {
       var body: some View {
         self.button
           .environment(self.inheritedEnvironment[AuthSession.self])
+          .environment(self.inheritedEnvironment[ShikimoriAuthModel.self])
           .environment(self.inheritedEnvironment[Anime365BaseURLRepository.self])
           .environment(self.inheritedEnvironment[Hentai365BaseURLRepository.self])
           .environment(self.inheritedEnvironment[ShikimoriBaseURLRepository.self])

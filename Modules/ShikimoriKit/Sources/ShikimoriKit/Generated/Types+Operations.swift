@@ -12,6 +12,390 @@
 public import Foundation
 /// API operations, with input and output types, generated from `#/paths` in the OpenAPI document.
 public enum Operations {
+    /// Exchange an authorization code or refresh OAuth tokens for a public client
+    ///
+    /// - Remark: HTTP `POST /oauth/token`.
+    /// - Remark: Generated from `#/paths//oauth/token/post(requestOAuthTokens)`.
+    public enum RequestOAuthTokens {
+        public static let id: Swift.String = "requestOAuthTokens"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/oauth/token/POST/header`.
+            public struct Headers: Sendable, Hashable {
+                /// Set the `User-Agent` header to your application name, including for public requests.
+                ///
+                /// Don’t mimic a browser.
+                ///
+                /// Your IP address may be banned if you use API without properly set `User-Agent` header.
+                ///
+                ///
+                /// - Remark: Generated from `#/paths/oauth/token/POST/header/User-Agent`.
+                public var userAgent: Components.Parameters.UserAgent
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RequestOAuthTokens.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - userAgent: Set the `User-Agent` header to your application name, including for public requests.
+                ///   - accept:
+                public init(
+                    userAgent: Components.Parameters.UserAgent,
+                    accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RequestOAuthTokens.AcceptableContentType>] = .defaultValues()
+                ) {
+                    self.userAgent = userAgent
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.RequestOAuthTokens.Input.Headers
+            /// - Remark: Generated from `#/paths/oauth/token/POST/requestBody`.
+            @frozen public enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/oauth/token/POST/requestBody/urlEncodedForm`.
+                @frozen public enum UrlEncodedFormPayload: Codable, Hashable, Sendable {
+                    /// - Remark: Generated from `#/paths/oauth/token/POST/requestBody/urlEncodedForm/case1`.
+                    case OAuthCodeGrant(Components.Schemas.OAuthCodeGrant)
+                    /// - Remark: Generated from `#/paths/oauth/token/POST/requestBody/urlEncodedForm/case2`.
+                    case OAuthRefreshGrant(Components.Schemas.OAuthRefreshGrant)
+                    public init(from decoder: any Swift.Decoder) throws {
+                        var errors: [any Swift.Error] = []
+                        do {
+                            self = .OAuthCodeGrant(try .init(from: decoder))
+                            return
+                        } catch {
+                            errors.append(error)
+                        }
+                        do {
+                            self = .OAuthRefreshGrant(try .init(from: decoder))
+                            return
+                        } catch {
+                            errors.append(error)
+                        }
+                        throw Swift.DecodingError.failedToDecodeOneOfSchema(
+                            type: Self.self,
+                            codingPath: decoder.codingPath,
+                            errors: errors
+                        )
+                    }
+                    public func encode(to encoder: any Swift.Encoder) throws {
+                        switch self {
+                        case let .OAuthCodeGrant(value):
+                            try value.encode(to: encoder)
+                        case let .OAuthRefreshGrant(value):
+                            try value.encode(to: encoder)
+                        }
+                    }
+                }
+                /// - Remark: Generated from `#/paths/oauth/token/POST/requestBody/content/application\/x-www-form-urlencoded`.
+                case urlEncodedForm(Operations.RequestOAuthTokens.Input.Body.UrlEncodedFormPayload)
+            }
+            public var body: Operations.RequestOAuthTokens.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            ///   - body:
+            public init(
+                headers: Operations.RequestOAuthTokens.Input.Headers,
+                body: Operations.RequestOAuthTokens.Input.Body
+            ) {
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/oauth/token/POST/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/oauth/token/POST/responses/200/content/application\/json`.
+                    case json(Components.Schemas.OAuthTokens)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.OAuthTokens {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.RequestOAuthTokens.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.RequestOAuthTokens.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Issued access and refresh tokens
+            ///
+            /// - Remark: Generated from `#/paths//oauth/token/post(requestOAuthTokens)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.RequestOAuthTokens.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.RequestOAuthTokens.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/oauth/token/POST/responses/400/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/oauth/token/POST/responses/400/content/application\/json`.
+                    case json(Components.Schemas.OAuthError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.OAuthError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.RequestOAuthTokens.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.RequestOAuthTokens.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// Invalid OAuth request or grant
+            ///
+            /// - Remark: Generated from `#/paths//oauth/token/post(requestOAuthTokens)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.RequestOAuthTokens.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            public var badRequest: Operations.RequestOAuthTokens.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Get the user associated with the OAuth access token
+    ///
+    /// Requires a valid OAuth access token in the `Authorization: Bearer <access_token>` header.
+    /// No additional scopes are required.
+    ///
+    ///
+    /// - Remark: HTTP `GET /api/users/whoami`.
+    /// - Remark: Generated from `#/paths//api/users/whoami/get(getCurrentUser)`.
+    public enum GetCurrentUser {
+        public static let id: Swift.String = "getCurrentUser"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/api/users/whoami/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                /// Set the `User-Agent` header to your application name, including for public requests.
+                ///
+                /// Don’t mimic a browser.
+                ///
+                /// Your IP address may be banned if you use API without properly set `User-Agent` header.
+                ///
+                ///
+                /// - Remark: Generated from `#/paths/api/users/whoami/GET/header/User-Agent`.
+                public var userAgent: Components.Parameters.UserAgent
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetCurrentUser.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - userAgent: Set the `User-Agent` header to your application name, including for public requests.
+                ///   - accept:
+                public init(
+                    userAgent: Components.Parameters.UserAgent,
+                    accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetCurrentUser.AcceptableContentType>] = .defaultValues()
+                ) {
+                    self.userAgent = userAgent
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.GetCurrentUser.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            public init(headers: Operations.GetCurrentUser.Input.Headers) {
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/api/users/whoami/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/api/users/whoami/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.CurrentUser)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.CurrentUser {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetCurrentUser.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetCurrentUser.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Current user
+            ///
+            /// - Remark: Generated from `#/paths//api/users/whoami/get(getCurrentUser)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetCurrentUser.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.GetCurrentUser.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct Unauthorized: Sendable, Hashable {
+                /// Creates a new `Unauthorized`.
+                public init() {}
+            }
+            /// Invalid or expired access token
+            ///
+            /// - Remark: Generated from `#/paths//api/users/whoami/get(getCurrentUser)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.GetCurrentUser.Output.Unauthorized)
+            /// Invalid or expired access token
+            ///
+            /// - Remark: Generated from `#/paths//api/users/whoami/get(getCurrentUser)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            public static var unauthorized: Self {
+                .unauthorized(.init())
+            }
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            public var unauthorized: Operations.GetCurrentUser.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
     /// Show a calendar
     ///
     /// - Remark: HTTP `GET /api/v3/titles/calendar`.

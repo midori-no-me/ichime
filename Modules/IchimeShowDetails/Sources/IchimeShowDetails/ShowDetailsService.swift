@@ -1,4 +1,5 @@
 import Foundation
+import IchimeAuthSession
 import IchimeSettings
 import IchimeShow
 import IchimeUtils
@@ -9,12 +10,18 @@ public struct ShowDetailsService {
   // MARK: Properties
 
   private let shikimoriBaseURLRepository: ShikimoriBaseURLRepository
+  private let shikimoriAuthService: ShikimoriAuthService
   private let showService: ShowService
 
   // MARK: Lifecycle
 
-  public init(shikimoriBaseURLRepository: ShikimoriBaseURLRepository, showService: ShowService) {
+  public init(
+    shikimoriBaseURLRepository: ShikimoriBaseURLRepository,
+    shikimoriAuthService: ShikimoriAuthService,
+    showService: ShowService,
+  ) {
     self.shikimoriBaseURLRepository = shikimoriBaseURLRepository
+    self.shikimoriAuthService = shikimoriAuthService
     self.showService = showService
   }
 
@@ -32,11 +39,7 @@ public struct ShowDetailsService {
 
     var metadata: ShikimoriGraphQLClient.Anime?
     if let myAnimeListID = show.myAnimeListID, myAnimeListID > 0 {
-      let client = ShikimoriGraphQLClient(
-        baseURL: self.shikimoriBaseURLRepository.baseURL,
-        userAgent: AppInfo.userAgent,
-      )
-      metadata = try? await client.animeMetadata(myAnimeListID: myAnimeListID)
+      metadata = try? await self.loadMetadata(myAnimeListID: myAnimeListID)
       try Task.checkCancellation()
     }
 
@@ -57,6 +60,16 @@ public struct ShowDetailsService {
       fields: [.id, .titles, .posterURL, .smallPosterURL, .kind, .myAnimeListScore, .airingSeason],
     )
     return showsByID.compactMapValues(ShowDetails.RelatedShowPreview.init(show:))
+  }
+
+  private func loadMetadata(myAnimeListID: Int) async throws -> ShikimoriGraphQLClient.Anime? {
+    let baseURL = self.shikimoriBaseURLRepository.baseURL
+    let client = ShikimoriGraphQLClient(
+      baseURL: baseURL,
+      userAgent: AppInfo.userAgent,
+      accessTokenProvider: self.shikimoriAuthService.accessTokenProvider(for: baseURL),
+    )
+    return try await client.animeMetadata(myAnimeListID: myAnimeListID)
   }
 
   private func relatedShowGroups(from relations: [ShikimoriGraphQLClient.Anime.Related]) -> [ShowDetails

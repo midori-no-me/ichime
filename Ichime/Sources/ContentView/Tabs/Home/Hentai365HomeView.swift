@@ -14,6 +14,7 @@ struct Hentai365HomeView: View {
   #endif
 
   @Environment(\.myListSyncService) private var myListSyncService
+  @Environment(ShikimoriAuthModel.self) private var shikimoriAuthModel
 
   @State private var refreshRevision = 0
 
@@ -28,12 +29,15 @@ struct Hentai365HomeView: View {
   var body: some View {
     let currentYear = AiringSeason.current().year
     let periods: [CatalogService.Period] = [.year(currentYear), .year(currentYear - 1)]
+    let isSignedInToShikimori = self.shikimoriAuthModel.accountName != nil
 
     ScrollView(.vertical) {
       VStack(spacing: LayoutSpacing.section) {
         RecentVideosSection()
 
-        RandomShowsSection()
+        if isSignedInToShikimori {
+          RandomShowsSection()
+        }
 
         ForEach(periods, id: \.self) { period in
           SeasonalSection(period: period)
@@ -41,9 +45,10 @@ struct Hentai365HomeView: View {
 
         TopScoredSection()
 
-        MostPopularSection()
-
-        MostAnticipatedSection()
+        if isSignedInToShikimori {
+          MostPopularSection()
+          MostAnticipatedSection()
+        }
       }
       .horizontalSafeAreaPadding()
       #if !os(tvOS)
