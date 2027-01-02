@@ -13,19 +13,24 @@ struct ShowCharactersSection: View {
       Section(header: SectionHeader("Персонажи")) {
         ScrollView(.horizontal) {
           ShowCreditCardHStack(cards: self.characters) { character in
-            Button(action: {}) {
-              CharacterCard(
+            #if os(tvOS)
+              CharacterCard.Button(
+                action: {},
                 imageURL: character.posterURL,
                 smallImageURL: character.smallPosterURL,
                 name: character.name,
                 rolesRu: character.rolesRu,
                 rolesEn: character.rolesEn,
               )
-            }
-            #if os(tvOS)
-              .buttonStyle(.borderless)
             #else
-              .buttonStyle(.plain)
+              CharacterCard.Link(
+                destination: character.url,
+                imageURL: character.posterURL,
+                smallImageURL: character.smallPosterURL,
+                name: character.name,
+                rolesRu: character.rolesRu,
+                rolesEn: character.rolesEn,
+              )
             #endif
           }
         }

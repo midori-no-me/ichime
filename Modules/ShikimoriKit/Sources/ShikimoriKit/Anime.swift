@@ -128,11 +128,13 @@ extension ShikimoriGraphQLClient {
 
     public struct Person: Decodable, Sendable {
       public let name: String
+      public let url: URL
       public let poster: Poster?
     }
 
     public struct Character: Decodable, Sendable {
       public let name: String
+      public let url: URL
       public let poster: Poster?
     }
 

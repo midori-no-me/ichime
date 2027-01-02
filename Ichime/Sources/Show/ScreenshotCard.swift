@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct ShowScreenshotCard: View {
+struct ScreenshotCard: View {
   // MARK: SwiftUI Properties
 
   #if os(tvOS)
@@ -9,8 +9,8 @@ struct ShowScreenshotCard: View {
 
   // MARK: Properties
 
-  let imageURL: URL
-  let previewURL: URL?
+  private let imageURL: URL
+  private let previewURL: URL?
 
   #if os(tvOS)
     // Match the borderless button's image corner radius.
@@ -67,5 +67,37 @@ struct ShowScreenshotCard: View {
         }
         .clipShape(.rect(cornerRadius: self.cornerRadius, style: .circular))
       #endif
+  }
+}
+
+extension ScreenshotCard {
+  struct Button: View {
+    // MARK: Properties
+
+    private let action: @MainActor @Sendable () -> Void
+    private let card: ScreenshotCard
+    private let accessibilityLabel: Text
+
+    // MARK: Lifecycle
+
+    init(
+      action: @escaping @MainActor @Sendable () -> Void,
+      imageURL: URL,
+      previewURL: URL?,
+      accessibilityLabel: Text,
+    ) {
+      self.action = action
+      self.card = ScreenshotCard(imageURL: imageURL, previewURL: previewURL)
+      self.accessibilityLabel = accessibilityLabel
+    }
+
+    // MARK: Content Properties
+
+    var body: some View {
+      SwiftUI.Button(action: self.action) {
+        self.card
+          .accessibilityLabel(self.accessibilityLabel)
+      }
+    }
   }
 }

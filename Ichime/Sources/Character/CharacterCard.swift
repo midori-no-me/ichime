@@ -9,11 +9,11 @@ struct CharacterCard: View {
 
   // MARK: Properties
 
-  let imageURL: URL?
-  let smallImageURL: URL?
-  let name: String
-  let rolesRu: [String]
-  let rolesEn: [String]
+  private let imageURL: URL?
+  private let smallImageURL: URL?
+  private let name: String
+  private let rolesRu: [String]
+  private let rolesEn: [String]
 
   #if !os(tvOS)
     private let cornerRadius: CGFloat = 12
@@ -85,3 +85,81 @@ struct CharacterCard: View {
     ShowCreditCardCaption(name: self.name, rolesRu: self.rolesRu, rolesEn: self.rolesEn, roleLineLimit: 1)
   }
 }
+
+#if os(tvOS)
+  extension CharacterCard {
+    struct Button: View {
+      // MARK: Properties
+
+      private let action: @MainActor @Sendable () -> Void
+      private let card: CharacterCard
+
+      // MARK: Lifecycle
+
+      init(
+        action: @escaping @MainActor @Sendable () -> Void,
+        imageURL: URL?,
+        smallImageURL: URL?,
+        name: String,
+        rolesRu: [String],
+        rolesEn: [String],
+      ) {
+        self.action = action
+        self.card = CharacterCard(
+          imageURL: imageURL,
+          smallImageURL: smallImageURL,
+          name: name,
+          rolesRu: rolesRu,
+          rolesEn: rolesEn,
+        )
+      }
+
+      // MARK: Content Properties
+
+      var body: some View {
+        SwiftUI.Button(action: self.action) {
+          self.card
+        }
+        .buttonStyle(.borderless)
+      }
+    }
+  }
+#else
+  extension CharacterCard {
+    struct Link: View {
+      // MARK: Properties
+
+      private let destination: URL
+      private let card: CharacterCard
+
+      // MARK: Lifecycle
+
+      init(
+        destination: URL,
+        imageURL: URL?,
+        smallImageURL: URL?,
+        name: String,
+        rolesRu: [String],
+        rolesEn: [String],
+      ) {
+        self.destination = destination
+        self.card = CharacterCard(
+          imageURL: imageURL,
+          smallImageURL: smallImageURL,
+          name: name,
+          rolesRu: rolesRu,
+          rolesEn: rolesEn,
+        )
+      }
+
+      // MARK: Content Properties
+
+      var body: some View {
+        SwiftUI.Link(destination: self.destination) {
+          self.card
+        }
+        .buttonStyle(.plain)
+      }
+    }
+  }
+#endif

@@ -5,7 +5,7 @@ struct ShowScreenshotsSection: View {
   // MARK: Properties
 
   let screenshots: [ShowDetails.Screenshot]
-  let onSelect: (Int) -> Void
+  let onSelect: @MainActor @Sendable (Int) -> Void
 
   // MARK: Content Properties
 
@@ -14,13 +14,14 @@ struct ShowScreenshotsSection: View {
       Section(header: SectionHeader("Скриншоты")) {
         ScrollView(.horizontal) {
           ShowScreenshotCardHStack(cards: Array(self.screenshots.indices)) { index in
-            Button {
-              self.onSelect(index)
-            } label: {
-              let screenshot = self.screenshots[index]
-              ShowScreenshotCard(imageURL: screenshot.originalURL, previewURL: screenshot.previewURL)
-                .accessibilityLabel(Text("Скриншот \(index + 1)"))
-            }
+            let screenshot = self.screenshots[index]
+
+            ScreenshotCard.Button(
+              action: { self.onSelect(index) },
+              imageURL: screenshot.originalURL,
+              previewURL: screenshot.previewURL,
+              accessibilityLabel: Text("Скриншот \(index + 1)"),
+            )
           }
         }
         .scrollIndicators(.hidden)

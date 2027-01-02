@@ -163,13 +163,13 @@ public struct ShikimoriGraphQLClient: Sendable {
             id
             rolesRu
             rolesEn
-            person { name poster { mainAlt2xUrl mainAltUrl } }
+            person { name url poster { mainAlt2xUrl mainAltUrl } }
           }
           characterRoles {
             id
             rolesRu
             rolesEn
-            character { name poster { mainAlt2xUrl mainAltUrl } }
+            character { name url poster { mainAlt2xUrl mainAltUrl } }
           }
         }
       }

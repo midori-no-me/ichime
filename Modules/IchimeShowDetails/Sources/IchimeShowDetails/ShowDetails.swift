@@ -174,6 +174,7 @@ public struct ShowDetails: Sendable {
     public let rolesRu: [String]
     public let rolesEn: [String]
     public let name: String
+    public let url: URL
     public let posterURL: URL?
     public let smallPosterURL: URL?
   }
@@ -183,6 +184,7 @@ public struct ShowDetails: Sendable {
     public let rolesRu: [String]
     public let rolesEn: [String]
     public let name: String
+    public let url: URL
     public let posterURL: URL?
     public let smallPosterURL: URL?
   }
@@ -255,6 +257,7 @@ public struct ShowDetails: Sendable {
         rolesRu: Self.trimmedRoles(role.rolesRu),
         rolesEn: Self.trimmedRoles(role.rolesEn),
         name: person.name.trimmingCharacters(in: .whitespacesAndNewlines),
+        url: person.url,
         posterURL: person.poster?.mainAlt2xUrl,
         smallPosterURL: person.poster?.mainAltUrl,
       )
@@ -267,6 +270,7 @@ public struct ShowDetails: Sendable {
         rolesRu: Self.trimmedRoles(role.rolesRu),
         rolesEn: Self.trimmedRoles(role.rolesEn),
         name: character.name.trimmingCharacters(in: .whitespacesAndNewlines),
+        url: character.url,
         posterURL: character.poster?.mainAlt2xUrl,
         smallPosterURL: character.poster?.mainAltUrl,
       )
