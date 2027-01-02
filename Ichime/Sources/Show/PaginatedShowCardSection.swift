@@ -128,7 +128,7 @@ struct PaginatedShowCardSection<Item: Hashable & Sendable, Cursor, Card: View>: 
       SectionHeader(self.title)
     #else
       if case .paginated(_, _, let route) = self.source {
-        SectionHeader.Link(self.title, value: route)
+        SectionHeader.NavigationLink(self.title, value: route)
       }
       else {
         SectionHeader(self.title)

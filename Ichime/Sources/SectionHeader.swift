@@ -4,7 +4,7 @@ struct SectionHeader: View {
   // MARK: Nested Types
 
   #if !os(tvOS)
-    struct Link<Value: Hashable>: View {
+    struct NavigationLink<Value: Hashable>: View {
       // MARK: Properties
 
       let title: LocalizedStringKey
@@ -20,7 +20,7 @@ struct SectionHeader: View {
       // MARK: Content Properties
 
       var body: some View {
-        NavigationLink(value: self.value) {
+        SwiftUI.NavigationLink(value: self.value) {
           SectionHeader(Text(self.title), showsChevron: true)
             .contentShape(Rectangle())
         }

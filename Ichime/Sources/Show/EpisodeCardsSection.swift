@@ -36,7 +36,7 @@ struct EpisodeCardsSection: View {
     #if os(tvOS)
       SectionHeader("Эпизоды")
     #else
-      SectionHeader.Link("Эпизоды", value: AppRoute.episodes(self.episodes, title: self.title))
+      SectionHeader.NavigationLink("Эпизоды", value: AppRoute.episodes(self.episodes, title: self.title))
     #endif
   }
 }
